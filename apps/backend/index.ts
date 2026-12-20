@@ -27,7 +27,7 @@ const app = express();
 
 const frontendDist = path.resolve(
   process.cwd(),
-  "apps/frontend/dist"
+  "../frontend/dist"
 );
 
 // Serve React frontend static assets
