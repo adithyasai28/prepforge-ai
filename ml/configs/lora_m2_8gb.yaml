@@ -1,0 +1,23 @@
+# Qwen2.5-3B-Instruct LoRA configuration optimized for Apple M2 (8 GB unified memory)
+model: Qwen/Qwen2.5-3B-Instruct
+quantization: 4bit
+train: true
+data: ml/datasets/v1
+adapter_path: ml/adapters/interviewer-lora
+
+# Starting experimental LoRA settings per specification
+lora_parameters:
+  rank: 4
+  alpha: 8
+  dropout: 0.05
+  scale: 2.0
+
+batch_size: 1
+iters: 400
+learning_rate: 0.0001
+max_seq_length: 512
+grad_checkpoint: true
+steps_per_report: 10
+steps_per_eval: 50
+save_every: 100
+seed: 42

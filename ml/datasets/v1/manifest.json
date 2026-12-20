@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "total": 93,
+  "splits": {
+    "train": 71,
+    "valid": 14,
+    "test": 8
+  },
+  "note": "Seed conversational dataset with topic-level split. Expand toward 2,000 curated examples (DSA 600, CS 450, Resume 300, HR 350, Shared 300) before full LoRA training."
+}

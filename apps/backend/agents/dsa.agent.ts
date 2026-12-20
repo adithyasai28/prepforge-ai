@@ -1,0 +1,210 @@
+import { callQwenChat } from "../llm/qwen";
+import { buildQwenMessages, runQwenEvaluation, validateRubricWeights } from "./base";
+import type {
+  AgentContext,
+  AgentDefinition,
+  DsaStage,
+  EvaluationDimension,
+  TurnAction,
+  TurnMessage,
+} from "./types";
+
+const RUBRIC: readonly EvaluationDimension[] = [
+  { key: "problem_understanding", label: "Problem Understanding & Clarification", weight: 15, criteria: "Asks smart clarifying questions and explains a clear initial approach before coding." },
+  { key: "approach_correctness", label: "Approach & Walkthrough", weight: 25, criteria: "Logical correctness and clear step-by-step walkthrough of their solution." },
+  { key: "code_correctness", label: "Code Correctness", weight: 30, criteria: "Clean, bug-free, well-structured code written in the editor." },
+  { key: "edge_case_handling", label: "Edge-Case Handling", weight: 15, criteria: "Identifies and handles empty inputs, duplicates, bounds, overflows, and corner cases." },
+  { key: "complexity_analysis", label: "Time & Space Complexity", weight: 15, criteria: "Accurate Big-O time and space complexity analysis and optimization insight." },
+];
+
+validateRubricWeights(RUBRIC, "DSA Agent");
+
+export const DSA_STAGE_ORDER: readonly DsaStage[] = [
+  "CLARIFY_AND_APPROACH",
+  "CODE",
+  "WALKTHROUGH",
+  "EDGE_CASES",
+  "COMPLEXITY",
+];
+
+function getStageInstruction(
+  stage: DsaStage,
+  question: { id: string; title: string; topic: string; difficulty: string },
+  qNum: number,
+  total: number,
+  action: TurnAction,
+  language: string
+): string {
+  const qLabel = `Question ${qNum}/${total} (DB id: ${question.id}): "${question.title}" [Topic: ${question.topic}, Difficulty: ${question.difficulty}]`;
+
+  if (action === "HINT") {
+    return `The candidate asked for a hint on ${qLabel} during stage ${stage}. Give ONE concise conceptual nudge without giving away the full answer or code.`;
+  }
+
+  switch (stage) {
+    case "CLARIFY_AND_APPROACH":
+      return `Present ONLY this exact database question: ${qLabel}. Briefly state the problem clearly in 2-3 sentences, then ask the candidate: (1) if they have any clarifying questions about constraints/inputs, and (2) to explain their high-level approach FIRST. Explicitly tell them NOT to write code yet.`;
+    case "CODE":
+      return `Acknowledge the candidate's clarifying questions (answering concisely) and validate their initial approach for ${qLabel}. Now explicitly ask them to write their complete solution in ${language === "Agnostic" ? "their preferred language (C++, Java, or Python)" : language} inside the **code editor** panel and submit it.`;
+    case "WALKTHROUGH":
+      return `Carefully evaluate the candidate's submitted code for ${qLabel}: point out what is right, any bugs/syntax issues, or improvements. Then ask them to **walk through their code and approach step by step** on a small example.`;
+    case "EDGE_CASES":
+      return `Validate the candidate's walkthrough for ${qLabel}. Now ask them to list **important edge cases** for this problem and explain whether their solution handles each one.`;
+    case "COMPLEXITY":
+      return `Validate the candidate's edge-case analysis for ${qLabel}. Now ask them to state the exact **time and space complexity** (Big-O) of their solution and whether it can be optimized further.`;
+    case "DONE":
+      return `Validate the candidate's time and space complexity answer for ${qLabel}. Warmly conclude the interview—both database DSA questions are complete—and tell them to click the **End** button to view their full rubric evaluation.`;
+  }
+}
+
+function advanceDsaState(
+  questions: { id: string }[],
+  curIdx: number,
+  curStage: DsaStage,
+  action: TurnAction
+): { nextIdx: number; nextStage: DsaStage; transitionNote: string } {
+  if (action === "START") {
+    return { nextIdx: 0, nextStage: "CLARIFY_AND_APPROACH", transitionNote: "" };
+  }
+  if (action === "HINT") {
+    return { nextIdx: curIdx, nextStage: curStage, transitionNote: "" };
+  }
+  if (action === "SKIP") {
+    if (curIdx + 1 < questions.length) {
+      return {
+        nextIdx: curIdx + 1,
+        nextStage: "CLARIFY_AND_APPROACH",
+        transitionNote: "The candidate skipped the previous question. Acknowledge briefly and immediately present the next database question below.",
+      };
+    }
+    return {
+      nextIdx: curIdx,
+      nextStage: "DONE",
+      transitionNote: "The candidate skipped the final question. Wrap up warmly and tell them to click End for evaluation.",
+    };
+  }
+
+  // Normal ANSWER progression through all 5 stages per question
+  switch (curStage) {
+    case "CLARIFY_AND_APPROACH":
+      return { nextIdx: curIdx, nextStage: "CODE", transitionNote: "" };
+    case "CODE":
+      return { nextIdx: curIdx, nextStage: "WALKTHROUGH", transitionNote: "" };
+    case "WALKTHROUGH":
+      return { nextIdx: curIdx, nextStage: "EDGE_CASES", transitionNote: "" };
+    case "EDGE_CASES":
+      return { nextIdx: curIdx, nextStage: "COMPLEXITY", transitionNote: "" };
+    case "COMPLEXITY":
+      if (curIdx + 1 < questions.length) {
+        return {
+          nextIdx: curIdx + 1,
+          nextStage: "CLARIFY_AND_APPROACH",
+          transitionNote: "Briefly validate the candidate's time and space complexity answer for the previous question, then immediately transition to the SECOND database question below.",
+        };
+      }
+      return { nextIdx: curIdx, nextStage: "DONE", transitionNote: "" };
+    default:
+      return { nextIdx: curIdx, nextStage: "DONE", transitionNote: "" };
+  }
+}
+
+export const dsaAgent: AgentDefinition = {
+  category: "DSA",
+  name: "DSA Specialist Agent",
+  description: "2-question DB-backed coding interview (clarify & approach → code editor → walkthrough → edge cases → complexity).",
+  modelProvider: "qwen_mlx",
+  evaluatorProvider: "qwen_mlx",
+  allowedTopics: [
+    "Fundamentals", "Sorting", "Arrays", "Linked Lists", "Recursion",
+    "Bit Manipulation", "Stacks and Queues", "Sliding Window", "Heaps",
+    "Greedy", "Binary Trees", "Binary Search", "Graphs",
+    "Dynamic Programming", "Tries", "Strings",
+  ],
+  guardrails: [
+    "STRICTLY ask ONLY the assigned database question(s) provided in the prompt—NEVER invent a random unrelated question.",
+    "Follow the exact stage order for each question: Clarify & Approach -> Code -> Walkthrough -> Edge Cases -> Time & Space Complexity.",
+    "Never ask HR or behavioural questions.",
+    "Do not require a specific language unless selected (support C++, Java, Python).",
+    "Keep feedback concise, constructive, and calibrated to the candidate's Seniority Title from SKILL.md.",
+  ],
+  defaultQuestionCount: 2,
+  difficultyRules: {
+    BEGINNER: "Focus on clean reasoning, readable code, basic edge cases, and core Big-O.",
+    INTERMEDIATE: "Expect optimal patterns, bug-free code, thorough edge cases, and sharp complexity tradeoffs.",
+    ADVANCED: "Demand optimal time/space solutions, subtle corner cases, and crisp engineering justifications.",
+  },
+  rubric: RUBRIC,
+  systemPromptBuilder: (ctx) => {
+    const lang = ctx.config.language || "Agnostic";
+    const assigned = (ctx.config.dsaQuestions || [])
+      .map((q, i) => `  Q${i + 1}. [${q.id}] "${q.title}" (${q.topic}, ${q.difficulty})`)
+      .join("\n");
+
+    return `You are a specialised DSA technical interviewer.
+Target Seniority Band: ${ctx.seniorityTitle} (${ctx.experienceYears} years experience).
+Calibration Guidance: ${ctx.seniorityGuidance}
+Preferred language: ${lang}.
+
+## Assigned Database Questions for This Interview (USE ONLY THESE)
+${assigned || "None assigned"}
+
+Rules:
+${dsaAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
+  },
+  generateTurn: async (ctx, history, action, userMessage) => {
+    const questions = ctx.config.dsaQuestions || [];
+    const curIdx = Math.min(Math.max(0, ctx.config.dsaQuestionIndex ?? 0), Math.max(0, questions.length - 1));
+    const curStage: DsaStage = (ctx.config.dsaStage as DsaStage) || "CLARIFY_AND_APPROACH";
+    const { nextIdx, nextStage, transitionNote } = advanceDsaState(questions, curIdx, curStage, action);
+
+    const activeQ = questions[nextIdx] ?? questions[0] ?? {
+      id: "dsa_unknown",
+      title: "Two Sum",
+      topic: "Arrays",
+      difficulty: "medium",
+    };
+
+    const instruction = [
+      transitionNote,
+      getStageInstruction(
+        nextStage,
+        activeQ,
+        nextIdx + 1,
+        Math.max(1, questions.length),
+        action,
+        ctx.config.language || "Agnostic"
+      ),
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const ragSection = ctx.ragContext ? `\n\n${ctx.ragContext}` : "";
+    const systemPrompt = `${dsaAgent.systemPromptBuilder(ctx)}\n\n## Crucial Seniority Policy (SKILL.md)\n${ctx.skillPolicy}${ragSection}`;
+    const messages = buildQwenMessages(systemPrompt, history, instruction, userMessage);
+
+    const { content, model } = await callQwenChat(messages, {
+      temperature: 0.35,
+      maxTokens: 450,
+    });
+
+    return {
+      reply: content,
+      modelName: model,
+      nextQuestionIndex: nextIdx + 1,
+      nextDifficulty: ctx.difficulty,
+      nextDsaQuestionIndex: nextIdx,
+      nextDsaStage: nextStage,
+      meta: {
+        category: "DSA",
+        action,
+        questionId: activeQ.id,
+        questionTitle: activeQ.title,
+        questionTopic: activeQ.topic,
+        stage: nextStage,
+        dsaQuestionIndex: nextIdx,
+        seniorityTitle: ctx.seniorityTitle,
+      },
+    };
+  },
+  evaluate: (ctx, history) => runQwenEvaluation(dsaAgent.name, RUBRIC, ctx, history),
+};

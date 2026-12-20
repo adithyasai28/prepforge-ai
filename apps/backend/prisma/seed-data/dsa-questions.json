@@ -1,0 +1,6149 @@
+[
+  {
+    "id": "dsa_0001",
+    "title": "Input Output",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/c-input-output2432/1",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0002",
+    "title": "Cpp Basics",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/what-are-arrays-strings",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0003",
+    "title": "If ElseIf",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/if-else/if-else-statements/",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0004",
+    "title": "Switch Case",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/switch-case/switch-case-statements/",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0005",
+    "title": "What are arrays, strings?",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/dsa/array-data-structure-guide/",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0006",
+    "title": "For loops",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/cpp/cpp-for-loop/",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0007",
+    "title": "While loops",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/while-loop-printtable-java/1",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0008",
+    "title": "Functions (Pass by Reference and Value)",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/pass-by-reference-and-value/1",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0009",
+    "title": "Theory with examples",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/time-complexity/time-and-space-complexity-strivers-a2z-dsa-course/",
+    "tags": [
+      "fundamentals",
+      "things-to-know-in-c-java-python-or-any-language",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0010",
+    "title": "Easy and Medium",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
+    "tags": [
+      "fundamentals",
+      "build-up-logical-thinking",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0011",
+    "title": "Hard",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/strivers-a2z-dsa-course/must-do-pattern-problems-before-starting-dsa/",
+    "tags": [
+      "fundamentals",
+      "build-up-logical-thinking",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0012",
+    "title": "Pattern 1",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/n-forest_6570177",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0013",
+    "title": "Pattern 2",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/n-2-forest_6570178",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0014",
+    "title": "Pattern 3",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/n-triangles_6573689",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0015",
+    "title": "Pattern 4",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/triangle_6573690",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0016",
+    "title": "Pattern 5",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/seeding_6581892",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0017",
+    "title": "Pattern 6",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/reverse-number-triangle_6581889",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0018",
+    "title": "Pattern 7",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/star-triangle_6573671",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0019",
+    "title": "Pattern 8",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/reverse-star-triangle_6573685",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0020",
+    "title": "Pattern 9",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/star-diamond_6573686",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0021",
+    "title": "Pattern 10",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/rotated-triangle_6573688",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0022",
+    "title": "Pattern 11",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/binary-number-triangle_6581890",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0023",
+    "title": "Pattern 12",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/number-crown_6581894",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0024",
+    "title": "Pattern 13",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/increasing-number-triangle_6581893",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0025",
+    "title": "Pattern 14",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/increasing-letter-triangle_6581897",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0026",
+    "title": "Pattern 15",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/reverse-letter-triangle_6581906",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0027",
+    "title": "Pattern 16",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/alpha-ramp_6581888",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0028",
+    "title": "Pattern 17",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/alpha-hill_6581921",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0029",
+    "title": "Pattern 18",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/alpha-triangle_6581429",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0030",
+    "title": "Pattern 19",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/symmetric-void_6581919",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0031",
+    "title": "Pattern 20",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/symmetry_6581914",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0032",
+    "title": "Pattern 21",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/ninja-and-the-star-pattern-i_6581920",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0033",
+    "title": "Pattern 22",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/ninja-and-the-number-pattern-i_6581959",
+    "tags": [
+      "fundamentals",
+      "patterns",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0034",
+    "title": "STL",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.youtube.com/watch?v=RRVYpIET_RU",
+    "tags": [
+      "fundamentals",
+      "learn-stl-java-collections-or-similar-thing-in-your-language",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0035",
+    "title": "Java Collections",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/java/java-collection-tutorial/",
+    "tags": [
+      "fundamentals",
+      "learn-stl-java-collections-or-similar-thing-in-your-language",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0036",
+    "title": "Count all Digits of a Number",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/all-divisors-of-a-number/1\\&utm_medium=collab_striver_ytdescription\\&utm_campaign=all-divisors-of-a-number",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0037",
+    "title": "Reverse a number",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/reverse-digit0316/1",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0038",
+    "title": "Palindrome Number",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/check-if-a-number-is-palindrome-or-not/",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0039",
+    "title": "GCD of Two Numbers",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/find-gcd-of-two-numbers/",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0040",
+    "title": "Check if the Number is Armstrong",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/maths/check-if-a-number-is-armstrong-number-or-not/",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0041",
+    "title": "Print all Divisors",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/sum-of-all-divisors-from-1-to-n4738/1",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0042",
+    "title": "Check for Prime Number",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/prime-number2314/1",
+    "tags": [
+      "fundamentals",
+      "know-basic-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0043",
+    "title": "Understand recursion by print something N times",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/recursion/introduction-to-recursion-understand-recursion-by-printing-something-n-times/",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0044",
+    "title": "Print name N times using recursion",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/print-gfg-n-times/1",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0045",
+    "title": "Print 1 to N using Recursion",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/print-1-to-n-without-using-loops-1587115620/1",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0046",
+    "title": "Print N to 1 using Recursion",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/print-n-to-1-without-loop/1",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0047",
+    "title": "Sum of First N Numbers",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/sum-of-series2811/1",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0048",
+    "title": "Factorial of a given number",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/factorial5739/1",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0049",
+    "title": "Reverse an array",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/reverse-an-array/0",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0050",
+    "title": "Check if String is Palindrome or Not",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/valid-palindrome/",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0051",
+    "title": "Fibonacci Number",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/fibonacci-number/",
+    "tags": [
+      "fundamentals",
+      "learn-basic-recursion",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0052",
+    "title": "Basic Hashing",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/hashing/hashing-maps-time-complexity-collisions-division-rule-of-hashing-strivers-a2z-dsa-course/",
+    "tags": [
+      "fundamentals",
+      "learn-basic-hashing",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0053",
+    "title": "Counting Frequencies of Array Elements",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/frequency-of-array-elements-1587115620/0",
+    "tags": [
+      "fundamentals",
+      "learn-basic-hashing",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0054",
+    "title": "Highest Occurring Element in an Array",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1",
+    "tags": [
+      "fundamentals",
+      "learn-basic-hashing",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0055",
+    "title": "Selection Sort",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/selection-sort/1",
+    "tags": [
+      "sorting",
+      "sorting-i",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0056",
+    "title": "Bubble Sort",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/bubble-sort/1",
+    "tags": [
+      "sorting",
+      "sorting-i",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0057",
+    "title": "Insertion Sorting",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/insertion-sort/1?category%5B%5D=Algorithms&query=category%5B%5DAlgorithmspage1&page=1",
+    "tags": [
+      "sorting",
+      "sorting-i",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0058",
+    "title": "Merge Sorting",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/merge-sort/1",
+    "tags": [
+      "sorting",
+      "sorting-ii",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0059",
+    "title": "Recursive Bubble Sort",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/arrays/recursive-bubble-sort-algorithm/",
+    "tags": [
+      "sorting",
+      "sorting-ii",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0060",
+    "title": "Recursive Insertion Sort",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/insertion-sort/1",
+    "tags": [
+      "sorting",
+      "sorting-ii",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0061",
+    "title": "Quick Sorting",
+    "topic": "Sorting",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/quick-sort/1",
+    "tags": [
+      "sorting",
+      "sorting-ii",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0062",
+    "title": "Largest Element",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/find-the-largest-element-in-an-array/",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0063",
+    "title": "Second Largest Element",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/find-second-smallest-and-second-largest-element-in-an-array/",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0064",
+    "title": "Check if the Array is Sorted II",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/#:\\~:text=Input%3A%20nums%20%3D%20%5B2%2C,no%20rotation)%20to%20make%20nums.",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0065",
+    "title": "Remove duplicates from Sorted array",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/#:\\~:text=Input%3A%20nums%20%3D%20%5B0%2C,%2C%203%2C%20and%204%20respectively.",
+    "tags": [
+      "arrays",
+      "easy",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0066",
+    "title": "Left Rotate Array by One",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/cyclically-rotate-an-array-by-one2614/1",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0067",
+    "title": "Left Rotate Array by K Places",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/rotate-array/",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0068",
+    "title": "Move Zeros to End",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/move-zeroes/",
+    "tags": [
+      "arrays",
+      "easy",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0069",
+    "title": "Linear Search",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/who-will-win-1587115621/1",
+    "tags": [
+      "arrays",
+      "easy",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0070",
+    "title": "Union of two sorted arrays",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0071",
+    "title": "Find missing number",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/find-the-missing-number/",
+    "tags": [
+      "arrays",
+      "easy",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0072",
+    "title": "Maximum Consecutive Ones",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/max-consecutive-ones/",
+    "tags": [
+      "arrays",
+      "easy",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0073",
+    "title": "Find the number that appears once, and other numbers twice.",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/single-number/",
+    "tags": [
+      "arrays",
+      "easy",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0074",
+    "title": "Longest subarray with given sum K(positives)",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.naukri.com/code360/problems/longest-subarray-with-sum-k_6682399",
+    "tags": [
+      "arrays",
+      "easy",
+      "coding-ninjas"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0075",
+    "title": "Longest subarray with sum K",
+    "topic": "Arrays",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/largest-subarray-with-0-sum/1&category%5B%5D=Hash&query=category%5B%5DHashcompany%5B%5DAmazonpage1company%5B%5DAmazoncategory%5B%5DHash&page=1&company%5B%5D=Amazon",
+    "tags": [
+      "arrays",
+      "easy",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0076",
+    "title": "Two Sum",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/two-sum-check-if-a-pair-with-given-sum-exists-in-array/",
+    "tags": [
+      "arrays",
+      "medium",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0077",
+    "title": "Sort an array of 0's 1's and 2's",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/sort-colors/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0078",
+    "title": "Majority Element-I",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/majority-element-ii/",
+    "tags": [
+      "arrays",
+      "medium",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0079",
+    "title": "Kadane's Algorithm",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/strongly-connected-components-kosarajus-algo/1",
+    "tags": [
+      "arrays",
+      "medium",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0080",
+    "title": "Print subarray with maximum subarray sum (extended version of above problem)",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/max-sum-in-sub-arrays0824/1&category=",
+    "tags": [
+      "arrays",
+      "medium",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0081",
+    "title": "Stock Buy and Sell",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0082",
+    "title": "Rearrange array elements by sign",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/arrays/rearrange-array-elements-by-sign/",
+    "tags": [
+      "arrays",
+      "medium",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0083",
+    "title": "Next Permutation",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/next-permutation/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0084",
+    "title": "Leaders in an Array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1",
+    "tags": [
+      "arrays",
+      "medium",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0085",
+    "title": "Longest Consecutive Sequence in an Array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/longest-consecutive-sequence/solution/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0086",
+    "title": "Set Matrix Zeroes",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/set-matrix-zeroes/",
+    "tags": [
+      "arrays",
+      "medium",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0087",
+    "title": "Rotate matrix by 90 degrees",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/rotate-image/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0088",
+    "title": "Print the matrix in spiral manner",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/spiral-matrix/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0089",
+    "title": "Count subarrays with given sum",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "tags": [
+      "arrays",
+      "medium",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0090",
+    "title": "Pascal's Triangle I",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/pascals-triangle/",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0091",
+    "title": "Majority Element-II",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/majority-element-ii/",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0092",
+    "title": "3 Sum",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/3-sum-find-triplets-that-add-up-to-a-zero/",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0093",
+    "title": "4 Sum",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/4-sum-find-quads-that-add-up-to-a-target-value/",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0094",
+    "title": "Largest Subarray with Sum 0",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/largest-subarray-with-0-sum/1&category%5B%5D=Hash&query=category%5B%5DHashcompany%5B%5DAmazonpage1company%5B%5DAmazoncategory%5B%5DHash&page=1&company%5B%5D=Amazon",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0095",
+    "title": "Count subarrays with given xor K",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0096",
+    "title": "Merge Overlapping Subintervals",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/merge-intervals/",
+    "tags": [
+      "arrays",
+      "hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0097",
+    "title": "Merge two sorted arrays without extra space",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/merge-sorted-array/",
+    "tags": [
+      "arrays",
+      "hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0098",
+    "title": "Find the repeating and missing number",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1",
+    "tags": [
+      "arrays",
+      "hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0099",
+    "title": "Count Inversions",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1",
+    "tags": [
+      "arrays",
+      "hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0100",
+    "title": "Reverse Pairs",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/reverse-pairs/",
+    "tags": [
+      "arrays",
+      "hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0101",
+    "title": "Maximum Product Subarray in an Array",
+    "topic": "Arrays",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/maximum-product-subarray/",
+    "tags": [
+      "arrays",
+      "hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0102",
+    "title": "Search X in sorted array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0103",
+    "title": "Lower Bound",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/arrays/implement-lower-bound-bs-2/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0104",
+    "title": "Upper Bound",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/arrays/implement-upper-bound/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0105",
+    "title": "Search insert position",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-insert-position/#:\\~:text=Search%20Insert%20Position%20%2D%20LeetCode&text=Given%20a%20sorted%20array%20of,(log%20n)%20runtime%20complexity.",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0106",
+    "title": "Floor and Ceil in Sorted Array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.codingninjas.com/codestudio/problems/ceiling-in-a-sorted-array_1825401",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0107",
+    "title": "First and last occurrence",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/last-occurrence-in-a-sorted-array/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0108",
+    "title": "Count Occurrences in a Sorted Array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/count-occurrences-in-sorted-array/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0109",
+    "title": "Search in rotated sorted array-I",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0110",
+    "title": "Search in rotated sorted array-II",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array-ii/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0111",
+    "title": "Find minimum in Rotated Sorted Array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0112",
+    "title": "Find out how many times the array is rotated",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/rotation4723/1",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0113",
+    "title": "Single element in a Sorted Array",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/single-element-in-a-sorted-array/",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0114",
+    "title": "Find peak element",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/find-peak-element/#:\\~:text=Find%20Peak%20Element%20%2D%20LeetCode&text=A%20peak%20element%20is%20an,to%20any%20of%20the%20peaks.",
+    "tags": [
+      "arrays",
+      "bs-on-1d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0115",
+    "title": "Find square root of a number",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/square-root/1",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0116",
+    "title": "Find Nth root of a number",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/nth-root-of-a-number-using-binary-search/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0117",
+    "title": "Koko eating bananas",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0118",
+    "title": "Minimum days to make M bouquets",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0119",
+    "title": "Find the smallest divisor",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0120",
+    "title": "Capacity to Ship Packages Within D Days",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0121",
+    "title": "Kth Missing Positive Number",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/kth-missing-positive-number/#:\\~:text=Given%20an%20array%20arr%20of,13%2C...%5D.",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0122",
+    "title": "Aggressive Cows",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/aggressive-cows/1",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0123",
+    "title": "Book Allocation Problem",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/allocate-minimum-number-of-pages0937/1",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0124",
+    "title": "Split array - largest sum",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0125",
+    "title": "Painter's Partition",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/the-painters-partition-problem1535/1",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0126",
+    "title": "Minimize Max Distance to Gas Station",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/minimize-max-distance-to-gas-station/",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0127",
+    "title": "Median of 2 sorted arrays",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "leetcode"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0128",
+    "title": "Kth element of 2 sorted arrays",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/k-th-element-of-two-sorted-array1317/1",
+    "tags": [
+      "arrays",
+      "bs-on-answers",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0129",
+    "title": "Find row with maximum 1's",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/row-with-max-1s0023/1",
+    "tags": [
+      "arrays",
+      "bs-on-2d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0130",
+    "title": "Search in a 2D matrix",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "tags": [
+      "arrays",
+      "bs-on-2d-arrays",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0131",
+    "title": "Search in 2D matrix - II",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "tags": [
+      "arrays",
+      "bs-on-2d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0132",
+    "title": "Find Peak Element - II",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/find-peak-element/#:\\~:text=Find%20Peak%20Element%20%2D%20LeetCode&text=A%20peak%20element%20is%20an,to%20any%20of%20the%20peaks.",
+    "tags": [
+      "arrays",
+      "bs-on-2d-arrays",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0133",
+    "title": "Matrix Median",
+    "topic": "Arrays",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/median-in-a-row-wise-sorted-matrix1527/1",
+    "tags": [
+      "arrays",
+      "bs-on-2d-arrays",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0134",
+    "title": "Remove Outermost Parentheses",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/remove-outermost-parentheses/",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0135",
+    "title": "Reverse words in a given string / Palindrome Check",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/reverse-words-in-a-string/",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0136",
+    "title": "Largest Odd Number in a String",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/largest-odd-number-in-string/",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0137",
+    "title": "Longest Common Prefix",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/longest-common-prefix/",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0138",
+    "title": "Isomorphic String",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/isomorphic-strings/",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0139",
+    "title": "Rotate String",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/check-if-one-string-is-rotation-of-another",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0140",
+    "title": "Check if two strings are anagram of each other",
+    "topic": "Fundamentals",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/valid-anagram/#:\\~:text=Given%20two%20strings%20s%20and,the%20original%20letters%20exactly%20once.&text=Constraints%3A,.length%20%3C%3D%205%20*%2010",
+    "tags": [
+      "fundamentals",
+      "basic-and-easy-string-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0141",
+    "title": "Sort Characters by Frequency",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/sort-characters-by-frequency/",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0142",
+    "title": "Maximum Nesting Depth of the Parentheses",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0143",
+    "title": "Roman to Integer",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/roman-numerals-to-integer",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0144",
+    "title": "String to Integer (atoi)",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/recursive-implementation-of-atoi",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0145",
+    "title": "Count Number of Substrings",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/count-number-of-substrings4528/1",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0146",
+    "title": "Longest Palindromic Substring",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0147",
+    "title": "Sum of Beauty of All Substrings",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/sum-of-beauty-of-all-substrings/",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0148",
+    "title": "Reverse every word in a string",
+    "topic": "Fundamentals",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/reverse-words-in-a-string/",
+    "tags": [
+      "fundamentals",
+      "medium-string-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0149",
+    "title": "Introduction to Singly LinkedList",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/linked-list/linked-list-introduction",
+    "tags": [
+      "linked-lists",
+      "learn-1d-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0150",
+    "title": "Insertion at the head of Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/linked-list-insertion-1587115620/1",
+    "tags": [
+      "linked-lists",
+      "learn-1d-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0151",
+    "title": "Deletion of the head of LL",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/delete-last-node-of-linked-list/",
+    "tags": [
+      "linked-lists",
+      "learn-1d-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0152",
+    "title": "Find the length of the Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/count-nodes-of-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "learn-1d-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0153",
+    "title": "Search in Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/linked-list/search-an-element-in-a-linked-list",
+    "tags": [
+      "linked-lists",
+      "learn-1d-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0154",
+    "title": "Introduction to Doubly LL",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/linked-list/introduction-to-doubly-linked-list",
+    "tags": [
+      "linked-lists",
+      "learn-doubly-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0155",
+    "title": "Insert node before head in Doubly Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/insert-at-end-of-doubly-linked-list/",
+    "tags": [
+      "linked-lists",
+      "learn-doubly-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0156",
+    "title": "Delete head of Doubly Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/delete-last-node-of-a-doubly-linked-list/",
+    "tags": [
+      "linked-lists",
+      "learn-doubly-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0157",
+    "title": "Reverse a Doubly Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/reverse-a-doubly-linked-list/",
+    "tags": [
+      "linked-lists",
+      "learn-doubly-linkedlist",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0158",
+    "title": "Middle of a LinkedList [TortoiseHare Method]",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/middle-of-the-linked-list/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0159",
+    "title": "Reverse a LinkedList [Iterative]",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/reverse-linked-list/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0160",
+    "title": "Reverse a LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/reverse-a-doubly-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0161",
+    "title": "Detect a loop in LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/linked-list-cycle/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0162",
+    "title": "Find the starting point in LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/linked-list-cycle-ii/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0163",
+    "title": "Length of loop in LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/find-length-of-loop/1",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0164",
+    "title": "Check if LL is palindrome or not",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/palindrome-linked-list/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0165",
+    "title": "Segregate odd and even nodes in Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/odd-even-linked-list/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0166",
+    "title": "Remove Nth node from the back of the LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0167",
+    "title": "Delete the middle node in LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/#:\\~:text=You%20are%20given%20the%20head,than%20or%20equal%20to%20x%20.",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0168",
+    "title": "Sort LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/sort-list/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0169",
+    "title": "Sort a Linked List of 0's 1's and 2's",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/sort-colors/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0170",
+    "title": "Find the intersection point of Y LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/intersection-of-two-linked-lists/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0171",
+    "title": "Add one to a number represented by LL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/add-1-to-a-number-represented-as-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0172",
+    "title": "Add two numbers in Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/add-two-numbers/",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0173",
+    "title": "Delete all occurrences of a key in DLL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/delete-all-occurrences-of-a-given-key-in-a-doubly-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-dll",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0174",
+    "title": "Find Pairs with Given Sum in Doubly Linked List",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/find-pairs-with-given-sum-in-doubly-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-dll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0175",
+    "title": "Remove duplicates from sorted DLL",
+    "topic": "Linked Lists",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/remove-duplicates-from-a-sorted-doubly-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "medium-problems-of-dll",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0176",
+    "title": "Reverse LL in group of given size K",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+    "tags": [
+      "linked-lists",
+      "hard-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0177",
+    "title": "Rotate a LL",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/rotate-list/description/",
+    "tags": [
+      "linked-lists",
+      "hard-problems-of-ll",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0178",
+    "title": "Flattening of LL",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/flattening-a-linked-list/1",
+    "tags": [
+      "linked-lists",
+      "hard-problems-of-ll",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0179",
+    "title": "Clone a LL with random and next pointer",
+    "topic": "Linked Lists",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+    "tags": [
+      "linked-lists",
+      "hard-problems-of-ll",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0180",
+    "title": "Recursive Implementation of atoi()",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/string-to-integer-atoi/",
+    "tags": [
+      "recursion",
+      "get-a-strong-hold",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0181",
+    "title": "Pow(x, n)",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/powx-n/",
+    "tags": [
+      "recursion",
+      "get-a-strong-hold",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0182",
+    "title": "Count Good Numbers",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/count-good-numbers/",
+    "tags": [
+      "recursion",
+      "get-a-strong-hold",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0183",
+    "title": "Sort a stack using recursion",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/sort-a-stack/1",
+    "tags": [
+      "recursion",
+      "get-a-strong-hold",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0184",
+    "title": "Reverse a Stack",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/reverse-a-stack-using-recursion",
+    "tags": [
+      "recursion",
+      "get-a-strong-hold",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0185",
+    "title": "Generate Binary Strings Without Consecutive 1s",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/generate-all-binary-strings",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0186",
+    "title": "Generate Parentheses",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/generate-parentheses/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0187",
+    "title": "Power Set",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/subsets/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0188",
+    "title": "Learn All Patterns of Subsequences (Theory)",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/better-string/1",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0189",
+    "title": "Count all subsequences with sum K",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0190",
+    "title": "Check if there exists a subsequence with sum K",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/check-if-there-exists-a-subsequence-with-sum-k/1",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0191",
+    "title": "Combination Sum",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/combination-sum/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0192",
+    "title": "Combination Sum II",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/combination-sum-ii/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0193",
+    "title": "Subsets I",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/subset-sums2234/1",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0194",
+    "title": "Subsets II",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/subsets-ii/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0195",
+    "title": "Combination Sum III",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/combination-sum-iii/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0196",
+    "title": "Letter Combinations of a Phone Number",
+    "topic": "Recursion",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+    "tags": [
+      "recursion",
+      "subsequences-pattern",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0197",
+    "title": "Palindrome partitioning",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "leetcode"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0198",
+    "title": "Word Search",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/word-search/",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0199",
+    "title": "N Queen",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/n-queens/",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0200",
+    "title": "Rat in a Maze",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0201",
+    "title": "Word Break",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "leetcode"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0202",
+    "title": "M Coloring Problem",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/m-coloring-problem-1587115620/1",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0203",
+    "title": "Sudoku Solver",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/sudoku-solver/",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0204",
+    "title": "Expression Add Operators",
+    "topic": "Recursion",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/expression-add-operators/",
+    "tags": [
+      "recursion",
+      "trying-out-all-combos-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0205",
+    "title": "Introduction to Bits and Tricks",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/introduction-to-trees/1",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0206",
+    "title": "Check if the i-th bit is Set or Not",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/check-if-the-i-th-bit-is-set-or-not",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0207",
+    "title": "Check if a Number is Odd or Not",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/odd-or-even3618/1",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0208",
+    "title": "Check if a Number is Power of 2 or Not",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/power-of-two/",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0209",
+    "title": "Count the Number of Set Bits",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/count-total-set-bits-1587115620/1",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0210",
+    "title": "Set/Unset the rightmost unset bit",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/set-the-rightmost-unset-bit4436/1",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0211",
+    "title": "Swap Two Numbers",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/swap-two-numbers3844/1",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0212",
+    "title": "Divide two numbers without multiplication and division",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/divide-two-integers/",
+    "tags": [
+      "bit-manipulation",
+      "learn-bit-manipulation",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0213",
+    "title": "Minimum Bit Flips to Convert Number",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/count-number-of-bits-to-be-flipped-to-convert-a-to-b",
+    "tags": [
+      "bit-manipulation",
+      "interview-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0214",
+    "title": "Single Number - I",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/arrays/find-the-number-that-appears-once-and-the-other-numbers-twice/",
+    "tags": [
+      "bit-manipulation",
+      "interview-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0215",
+    "title": "Power Set Bit Manipulation",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/bit-manipulation/power-set-bit-manipulation",
+    "tags": [
+      "bit-manipulation",
+      "interview-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0216",
+    "title": "XOR of numbers in a given range",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/find-xor-of-numbers-from-l-to-r",
+    "tags": [
+      "bit-manipulation",
+      "interview-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0217",
+    "title": "Single Number - III",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/find-the-two-numbers-appearing-odd-number-of-times",
+    "tags": [
+      "bit-manipulation",
+      "interview-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0218",
+    "title": "Print Prime Factors of a Number",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/prime-factors5052/1",
+    "tags": [
+      "bit-manipulation",
+      "advanced-maths",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0219",
+    "title": "Divisors of a Number",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/all-divisors-of-a-number/1\\&utm_medium=collab_striver_ytdescription\\&utm_campaign=all-divisors-of-a-number",
+    "tags": [
+      "bit-manipulation",
+      "advanced-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0220",
+    "title": "Count primes in range L to R",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/sieve-of-eratosthenes",
+    "tags": [
+      "bit-manipulation",
+      "advanced-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0221",
+    "title": "Prime factorisation of a Number",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/prime-factors5052/1",
+    "tags": [
+      "bit-manipulation",
+      "advanced-maths",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0222",
+    "title": "Pow(x,n)",
+    "topic": "Bit Manipulation",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/powx-n/",
+    "tags": [
+      "bit-manipulation",
+      "advanced-maths",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0223",
+    "title": "Implement Stack using Arrays",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/implement-stack-using-array/1",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0224",
+    "title": "Implement Queue using Arrays",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/implement-queue-using-array/1",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0225",
+    "title": "Implement Stack using Queue",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/implement-stack-using-queues/",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0226",
+    "title": "Implement Queue using Stack",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/implement-queue-using-stacks/",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0227",
+    "title": "Implement stack using Linkedlist",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/implement-stack-using-linked-list/1",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0228",
+    "title": "Implement queue using Linkedlist",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/implement-queue-using-linked-list/1",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0229",
+    "title": "Balanced Paranthesis",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/valid-parentheses/",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0230",
+    "title": "Implement Min Stack",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/min-stack/",
+    "tags": [
+      "stacks-and-queues",
+      "learning",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0231",
+    "title": "Infix to Postfix Conversion",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/prefix-to-postfix-conversion/1",
+    "tags": [
+      "stacks-and-queues",
+      "prefix-infix-postfix-conversion-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0232",
+    "title": "Prefix to Infix Conversion",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/prefix-to-infix-conversion/1",
+    "tags": [
+      "stacks-and-queues",
+      "prefix-infix-postfix-conversion-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0233",
+    "title": "Prefix to Postfix Conversion",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/prefix-to-postfix-conversion/1",
+    "tags": [
+      "stacks-and-queues",
+      "prefix-infix-postfix-conversion-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0234",
+    "title": "Postfix to Prefix Conversion",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/postfix-to-prefix-conversion/1",
+    "tags": [
+      "stacks-and-queues",
+      "prefix-infix-postfix-conversion-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0235",
+    "title": "Postfix to Infix Conversion",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/postfix-to-prefix-conversion/1",
+    "tags": [
+      "stacks-and-queues",
+      "prefix-infix-postfix-conversion-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0236",
+    "title": "Infix to Prefix Conversion",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/postfix-to-prefix-conversion/1",
+    "tags": [
+      "stacks-and-queues",
+      "prefix-infix-postfix-conversion-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0237",
+    "title": "Next Greater Element",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/next-greater-element-i/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0238",
+    "title": "Next Greater Element - 2",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/next-greater-element-ii/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0239",
+    "title": "Next Smaller Element",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/immediate-smaller-element1142/1",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0240",
+    "title": "Number of Greater Elements to the Right",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/number-of-nges-to-the-right/1",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0241",
+    "title": "Trapping Rainwater",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/trapping-rain-water/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0242",
+    "title": "Sum of Subarray Minimums",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/sum-of-subarray-minimums/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0243",
+    "title": "Asteroid Collision",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/asteroid-collision/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0244",
+    "title": "Sum of Subarray Ranges",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/sum-of-subarray-ranges/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0245",
+    "title": "Remove K Digits",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/remove-k-digits/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0246",
+    "title": "Largest rectangle in a histogram",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0247",
+    "title": "Maximum Rectangles",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/maximal-rectangle/",
+    "tags": [
+      "stacks-and-queues",
+      "monotonic-stack-queue-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0248",
+    "title": "Sliding Window Maximum",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/sliding-window-maximum/",
+    "tags": [
+      "stacks-and-queues",
+      "implementation-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0249",
+    "title": "Stock span problem",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/online-stock-span/",
+    "tags": [
+      "stacks-and-queues",
+      "implementation-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0250",
+    "title": "Celebrity Problem",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/find-the-celebrity/",
+    "tags": [
+      "stacks-and-queues",
+      "implementation-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0251",
+    "title": "LRU Cache",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/lfu-cache/",
+    "tags": [
+      "stacks-and-queues",
+      "implementation-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0252",
+    "title": "LFU Cache",
+    "topic": "Stacks and Queues",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/lfu-cache/",
+    "tags": [
+      "stacks-and-queues",
+      "implementation-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0253",
+    "title": "Longest Substring Without Repeating Characters",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0254",
+    "title": "Max Consecutive Ones III",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0255",
+    "title": "Fruit Into Baskets",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/longest-subarray-with-atmost-two-distinct-integers/1",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0256",
+    "title": "Longest Repeating Character Replacement",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0257",
+    "title": "Binary Subarrays With Sum",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/binary-subarrays-with-sum/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0258",
+    "title": "Count number of Nice subarrays",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/count-number-of-nice-subarrays/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0259",
+    "title": "Number of Substrings Containing All Three Characters",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0260",
+    "title": "Maximum Points You Can Obtain from Cards",
+    "topic": "Sliding Window",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/",
+    "tags": [
+      "sliding-window",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0261",
+    "title": "Longest Substring With At Most K Distinct Characters",
+    "topic": "Sliding Window",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/",
+    "tags": [
+      "sliding-window",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0262",
+    "title": "Subarrays with K Different Integers",
+    "topic": "Sliding Window",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/subarrays-with-k-different-integers/",
+    "tags": [
+      "sliding-window",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0263",
+    "title": "Minimum Window Substring",
+    "topic": "Sliding Window",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "sliding-window",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0264",
+    "title": "Minimum Window Subsequence",
+    "topic": "Sliding Window",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "sliding-window",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0265",
+    "title": "Heaps (Theory Video)",
+    "topic": "Heaps",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/introduction-to-priority-queues-using-binary-heaps",
+    "tags": [
+      "heaps",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0266",
+    "title": "Implement Min Heap",
+    "topic": "Heaps",
+    "difficulty": "easy",
+    "sourceUrl": "",
+    "tags": [
+      "heaps",
+      "learning"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0267",
+    "title": "Check if an array represents a min heap",
+    "topic": "Heaps",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/does-array-represent-heap4345/1",
+    "tags": [
+      "heaps",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0268",
+    "title": "Convert Min Heap to Max Heap",
+    "topic": "Heaps",
+    "difficulty": "easy",
+    "sourceUrl": "",
+    "tags": [
+      "heaps",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0269",
+    "title": "K-th Largest element in an array",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0270",
+    "title": "Kth smallest element in an array [use priority queue]",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/kth-smallest-element5635/1",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0271",
+    "title": "Sort K sorted array",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/merge-k-sorted-arrays/1",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0272",
+    "title": "Merge K sorted Lists",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/merge-k-sorted-lists/",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0273",
+    "title": "Replace Elements by Their Rank",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/replace-elements-by-its-rank-in-the-array/",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0274",
+    "title": "Task Scheduler",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/task-scheduler/",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0275",
+    "title": "Hand of Straights",
+    "topic": "Heaps",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/hand-of-straights/",
+    "tags": [
+      "heaps",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0276",
+    "title": "Design Twitter",
+    "topic": "Heaps",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/design-twitter/",
+    "tags": [
+      "heaps",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0277",
+    "title": "Minimum Cost to Connect Sticks",
+    "topic": "Heaps",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/minimum-cost-to-cut-a-stick/",
+    "tags": [
+      "heaps",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0278",
+    "title": "Kth largest element in a stream of running integers",
+    "topic": "Heaps",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/kth-largest-element-in-a-stream/#:\\~:text=Implement%20KthLargest%20class%3A,largest%20element%20in%20the%20stream.",
+    "tags": [
+      "heaps",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0279",
+    "title": "Maximum Sum Combination",
+    "topic": "Heaps",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/maximum-sum-combination/1",
+    "tags": [
+      "heaps",
+      "hard-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0280",
+    "title": "Find Median from Data Stream",
+    "topic": "Heaps",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/find-median-from-data-stream/",
+    "tags": [
+      "heaps",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0281",
+    "title": "Top K Frequent Elements",
+    "topic": "Heaps",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/top-k-frequent-elements/",
+    "tags": [
+      "heaps",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0282",
+    "title": "Assign Cookies",
+    "topic": "Greedy",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/assign-cookies/",
+    "tags": [
+      "greedy",
+      "easy-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0283",
+    "title": "Fractional Knapsack",
+    "topic": "Greedy",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/fractional-knapsack-1587115620/1",
+    "tags": [
+      "greedy",
+      "easy-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0284",
+    "title": "Lemonade Change",
+    "topic": "Greedy",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/lemonade-change/",
+    "tags": [
+      "greedy",
+      "easy-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0285",
+    "title": "Valid Paranthesis Checker",
+    "topic": "Greedy",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/valid-parenthesis-string/",
+    "tags": [
+      "greedy",
+      "easy-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0286",
+    "title": "N meetings in one room",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/n-meetings-in-one-room-1587115620/1",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0287",
+    "title": "Jump Game - I",
+    "topic": "Greedy",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/jump-game-ii/",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0288",
+    "title": "Jump Game II",
+    "topic": "Greedy",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/jump-game-ii/",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0289",
+    "title": "Minimum number of platforms required for a railway",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0290",
+    "title": "Job sequencing Problem",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/job-sequencing-problem-1587115620/1",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0291",
+    "title": "Candy",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/candy/",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0292",
+    "title": "Shortest Job First",
+    "topic": "Greedy",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/Greedy/shortest-job-first-or-sjf-cpu-scheduling",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0293",
+    "title": "Program for Least Recently Used (LRU) Page Replacement Algorithm",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/page-faults-in-lru5603/1",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0294",
+    "title": "Insert Interval",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/insert-interval/",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0295",
+    "title": "Merge Intervals",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/merge-intervals/",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0296",
+    "title": "Non-overlapping Intervals",
+    "topic": "Greedy",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/non-overlapping-intervals/",
+    "tags": [
+      "greedy",
+      "medium-hard",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0297",
+    "title": "Introduction to Trees",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/introduction-to-trees/1",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0298",
+    "title": "Binary Tree Representation in Java",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/binary-tree-representation/1",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0299",
+    "title": "Pre, Post, Inorder in one traversal",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/preorder-inorder-postorder-traversals-in-one-traversal/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0300",
+    "title": "Preorder Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/preorder-traversal-of-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0301",
+    "title": "Inorder Traversal of Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-preorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0302",
+    "title": "Postorder Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/iterative-postorder-traversal-of-binary-tree-using-2-stack",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0303",
+    "title": "Level Order Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/level-order-traversal-of-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0304",
+    "title": "Iterative Preorder Traversal of Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-preorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0305",
+    "title": "Iterative Inorder Traversal of Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0306",
+    "title": "Post-order Traversal of Binary Tree using 2 stack",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-postorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0307",
+    "title": "Post-order Traversal of Binary Tree using 1 stack",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-postorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0308",
+    "title": "Preorder, Inorder, and Postorder Traversal in one Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/postorder-traversal-iterative/1",
+    "tags": [
+      "binary-trees",
+      "traversals",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0309",
+    "title": "Maximum Depth in BT",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/maximum-depth-of-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0310",
+    "title": "Check for balanced binary tree",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/valid-parentheses/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0311",
+    "title": "Diameter of Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/diameter-of-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0312",
+    "title": "Maximum path sum",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0313",
+    "title": "Check if two trees are identical or not",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/same-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0314",
+    "title": "Zig Zag or Spiral Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/zig-zag-traversal-of-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0315",
+    "title": "Boundary Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/boundary-traversal-of-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0316",
+    "title": "Vertical Order Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0317",
+    "title": "Top View of BT",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/top-view-of-binary-tree/1",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0318",
+    "title": "Bottom view of BT",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/bottom-view-of-binary-tree/1",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0319",
+    "title": "Right/Left View of Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-right-side-view/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0320",
+    "title": "Symmetric Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/symmetric-tree/",
+    "tags": [
+      "binary-trees",
+      "medium-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0321",
+    "title": "Print root to leaf path in BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/root-to-leaf-paths/1",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0322",
+    "title": "LCA in BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0323",
+    "title": "Maximum Width of BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/maximum-width-of-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0324",
+    "title": "Children Sum Property in Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/check-for-children-sum-property-in-a-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0325",
+    "title": "Print all nodes at a distance of K in BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0326",
+    "title": "Minimum time taken to burn the BT from a given Node",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/burning-tree/1",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0327",
+    "title": "Count total nodes in a complete BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/count-complete-tree-nodes/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0328",
+    "title": "Requirements needed to construct a unique BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "binary-trees",
+      "hard-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0329",
+    "title": "Construct a BT from Preorder and Inorder",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0330",
+    "title": "Construct the Binary Tree from Postorder and Inorder Traversal",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0331",
+    "title": "Serialize and De-serialize BT",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0332",
+    "title": "Morris Preorder Traversal of a Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-preorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0333",
+    "title": "Morris Inorder Traversal of a Binary Tree",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/binary-tree-postorder-traversal/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0334",
+    "title": "Flatten Binary Tree to Linked List",
+    "topic": "Binary Trees",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/",
+    "tags": [
+      "binary-trees",
+      "hard-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0335",
+    "title": "Introduction to BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/introduction-to-trees/1",
+    "tags": [
+      "binary-search",
+      "concepts",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0336",
+    "title": "Search in a Binary Search Tree",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/search-in-a-binary-search-tree/",
+    "tags": [
+      "binary-search",
+      "concepts",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0337",
+    "title": "Find Min/Max in BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/minimum-element-in-bst/1",
+    "tags": [
+      "binary-search",
+      "concepts",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0338",
+    "title": "Floor and Ceil in a BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0339",
+    "title": "Floor in a Binary Search Tree",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/closest-neighbor-in-bst/1",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0340",
+    "title": "Insert a given node in BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0341",
+    "title": "Delete a node in BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0342",
+    "title": "Kth Smallest and Largest element in BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0343",
+    "title": "Check if a tree is a BST or not",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0344",
+    "title": "LCA in BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0345",
+    "title": "Construct a BST from a preorder traversal",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "leetcode"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0346",
+    "title": "Inorder Successor/Predecessor in BST",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/inorder-successor-in-bst/",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0347",
+    "title": "Merge 2 BST's",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/binary-search-tree-iterator/",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0348",
+    "title": "Two Sum In BST | Check if there exists a pair with Sum K",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/two-sum-iv-input-is-a-bst/",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0349",
+    "title": "Correct BST with two nodes swapped",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0350",
+    "title": "Largest BST in Binary Tree",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "binary-search",
+      "practice-problems",
+      "geeksforgeeks"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0351",
+    "title": "Introduction to Graph",
+    "topic": "Graphs",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/introduction-to-trees/1",
+    "tags": [
+      "graphs",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0352",
+    "title": "Graph Representation | C++",
+    "topic": "Graphs",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/print-adjacency-list-1587115620/1",
+    "tags": [
+      "graphs",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0353",
+    "title": "Graph Representation | Java",
+    "topic": "Graphs",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/print-adjacency-list-1587115620/1",
+    "tags": [
+      "graphs",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0354",
+    "title": "Connected Components",
+    "topic": "Graphs",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/connected-components",
+    "tags": [
+      "graphs",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0355",
+    "title": "Traversal Techniques",
+    "topic": "Graphs",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/depth-first-search-dfs/",
+    "tags": [
+      "graphs",
+      "learning",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0356",
+    "title": "DFS",
+    "topic": "Graphs",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/depth-first-traversal-for-a-graph/1",
+    "tags": [
+      "graphs",
+      "learning",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0357",
+    "title": "Number of provinces",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/number-of-provinces/#:\\~:text=A%20province%20is%20a%20group,the%20total%20number%20of%20provinces.",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0358",
+    "title": "Connected Components Problem in Matrix",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/number-of-provinces/1",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0359",
+    "title": "Rotten Oranges",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/rotting-oranges/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0360",
+    "title": "Flood fill algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0361",
+    "title": "Cycle Detection in Undirected Graph (bfs)",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0362",
+    "title": "Detect a cycle in an undirected graph",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/detect-cycle-in-an-undirected-graph-using-dfs/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0363",
+    "title": "Distance of nearest cell having one",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/graph/distance-of-nearest-cell-having-1/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0364",
+    "title": "Surrounded Regions",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/surrounded-regions/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0365",
+    "title": "Number of enclaves",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/graph/number-of-enclaves/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0366",
+    "title": "Word ladder I",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/word-ladder-ii/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0367",
+    "title": "Word ladder II",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/word-ladder-ii/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0368",
+    "title": "Number of islands",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/number-of-islands-ii/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0369",
+    "title": "Bipartite Graph (DFS)",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/is-graph-bipartite/",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0370",
+    "title": "Cycle Detection in Directed Graph (DFS)",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/course-schedule-ii/discuss/293048/detecting-cycle-in-directed-graph-problem",
+    "tags": [
+      "graphs",
+      "problems-on-bfs-dfs",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0371",
+    "title": "Topo Sort",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/topological-sort/1",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0372",
+    "title": "Topological sort or Kahn's algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/topological-sort-algorithm-dfs-g-21/",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0373",
+    "title": "Detect a cycle in a directed graph",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/detect-a-cycle-in-directed-graph-topological-sort-kahns-algorithm-g-23/",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0374",
+    "title": "Course Schedule I",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/course-schedule/",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0375",
+    "title": "Course Schedule II",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/course-schedule-ii/",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0376",
+    "title": "Find eventual safe states",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/find-eventual-safe-states/",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0377",
+    "title": "Alien Dictionary",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/alien-dictionary/solution/",
+    "tags": [
+      "graphs",
+      "topo-sort-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0378",
+    "title": "Shortest path in undirected graph with unit weights",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/shortest-path-in-undirected-graph-having-unit-distance/1",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0379",
+    "title": "Shortest path in DAG",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/shortest-path-in-directed-acyclic-graph/1",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0380",
+    "title": "Djisktra's Algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0381",
+    "title": "Why priority Queue is used in Djisktra's Algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/dijkstras-algorithm-using-priority-queue-g-32/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0382",
+    "title": "Shortest Distance in a Binary Maze",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0383",
+    "title": "Path with minimum effort",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/path-with-minimum-effort/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0384",
+    "title": "Cheapest flight within K stops",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0385",
+    "title": "Network Delay Time",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/network-delay-time/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0386",
+    "title": "Number of ways to arrive at destination",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0387",
+    "title": "Minimum multiplications to reach end",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/graph/g-39-minimum-multiplications-to-reach-end/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0388",
+    "title": "Bellman Ford Algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/distance-from-the-source-bellman-ford-algorithm/1",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0389",
+    "title": "Floyd warshall algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/implementing-floyd-warshall2042/1",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0390",
+    "title": "Find the city with the smallest number of neighbors",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
+    "tags": [
+      "graphs",
+      "shortest-path-algorithms-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0391",
+    "title": "MST theory",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/minimum-spanning-tree-theory-g-44/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0392",
+    "title": "Prim's Algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/strongly-connected-components-kosarajus-algo/1",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0393",
+    "title": "Disjoint Set",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/disjoint-set-union-by-rank-union-by-size-path-compression-g-46/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0394",
+    "title": "Find the MST weight",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/prims-algorithm-minimum-spanning-tree-c-and-java-g-45/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0395",
+    "title": "Number of operations to make network connected",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0396",
+    "title": "Most stones removed with same row or column",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0397",
+    "title": "Accounts merge",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/accounts-merge/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0398",
+    "title": "Number of islands II",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/number-of-islands-ii/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0399",
+    "title": "Making a large island",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/making-a-large-island/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0400",
+    "title": "Swim in Rising Water",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/swim-in-rising-water/",
+    "tags": [
+      "graphs",
+      "minimumspanningtree-disjoint-set-and-problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0401",
+    "title": "Bridges in graph",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/critical-connections-in-a-network/discuss/382385/find-bridges-in-a-graph",
+    "tags": [
+      "graphs",
+      "other-algorithms",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0402",
+    "title": "Articulation point in graph",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/articulation-point2616/1",
+    "tags": [
+      "graphs",
+      "other-algorithms",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0403",
+    "title": "Kosaraju's algorithm",
+    "topic": "Graphs",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/strongly-connected-components-kosarajus-algo/1",
+    "tags": [
+      "graphs",
+      "other-algorithms",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0404",
+    "title": "Introduction to DP",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/introduction-to-trees/1",
+    "tags": [
+      "dynamic-programming",
+      "introduction-to-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0405",
+    "title": "Climbing stairs",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/climbing-stairs/",
+    "tags": [
+      "dynamic-programming",
+      "1d-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0406",
+    "title": "Frog Jump",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/geek-jump/1",
+    "tags": [
+      "dynamic-programming",
+      "1d-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0407",
+    "title": "Frog jump with K distances",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/minimal-cost/1",
+    "tags": [
+      "dynamic-programming",
+      "1d-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0408",
+    "title": "Maximum sum of non adjacent elements",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/house-robber/",
+    "tags": [
+      "dynamic-programming",
+      "1d-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0409",
+    "title": "House robber",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/house-robber-ii/",
+    "tags": [
+      "dynamic-programming",
+      "1d-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0410",
+    "title": "Ninja's training",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/geeks-training/1",
+    "tags": [
+      "dynamic-programming",
+      "2d-3d-dp-and-dp-on-grids",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0411",
+    "title": "Grid Unique Paths : DP on Grids (DP8)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/unique-paths/",
+    "tags": [
+      "dynamic-programming",
+      "2d-3d-dp-and-dp-on-grids",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0412",
+    "title": "Unique paths II",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/grid-unique-paths-2-dp-9/",
+    "tags": [
+      "dynamic-programming",
+      "2d-3d-dp-and-dp-on-grids",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0413",
+    "title": "Minimum Falling Path Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/minimum-falling-path-sum/",
+    "tags": [
+      "dynamic-programming",
+      "2d-3d-dp-and-dp-on-grids",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0414",
+    "title": "Triangle",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/minimum-path-sum-in-triangular-grid-dp-11/",
+    "tags": [
+      "dynamic-programming",
+      "2d-3d-dp-and-dp-on-grids",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0415",
+    "title": "Ninja and his Friends",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/chocolates-pickup/1",
+    "tags": [
+      "dynamic-programming",
+      "2d-3d-dp-and-dp-on-grids",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0416",
+    "title": "Subset sum equal to target (DP- 14)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0417",
+    "title": "Partition equal subset sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0418",
+    "title": "Partition a set into two subsets with minimum absolute sum difference",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0419",
+    "title": "Count subsets with sum K",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0420",
+    "title": "Count partitions with given difference",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/partitions-with-given-difference/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0421",
+    "title": "Assign Cookies",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/assign-cookies/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0422",
+    "title": "Minimum Coins (DP - 20)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/coin-change/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0423",
+    "title": "Target sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/target-sum/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0424",
+    "title": "Coin Change 2 (DP - 22)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/coin-change-ii/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0425",
+    "title": "Unbounded knapsack",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/knapsack-with-duplicate-items4201/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0426",
+    "title": "Rod Cutting Problem | (DP - 24)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/rod-cutting0840/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-subsequences",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0427",
+    "title": "Longest common subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/longest-common-subsequence/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0428",
+    "title": "Print Longest Common Subsequence | (DP - 26)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/print-all-lcs-sequences3413/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0429",
+    "title": "Longest common substring",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/longest-common-substring1452/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0430",
+    "title": "Longest palindromic subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/longest-palindromic-subsequence/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0431",
+    "title": "Minimum insertions to make string palindrome | DP-29",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0432",
+    "title": "Minimum insertions or deletions to convert string A to B",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/delete-operation-for-two-strings/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0433",
+    "title": "Shortest common supersequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/shortest-common-supersequence/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0434",
+    "title": "Distinct subsequences",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/distinct-subsequences/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0435",
+    "title": "Edit distance",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/edit-distance/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0436",
+    "title": "Wildcard matching",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/wildcard-matching/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-strings",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0437",
+    "title": "Best time to buy and sell stock",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-stocks",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0438",
+    "title": "Best time to buy and sell stock II",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-stocks",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0439",
+    "title": "Best time to buy and sell stock III",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-stocks",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0440",
+    "title": "Best time to buy and sell stock IV",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-stocks",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0441",
+    "title": "Best Time to Buy and Sell Stock with Cooldown",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-stocks",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0442",
+    "title": "Best time to buy and sell stock with transaction fees",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-stocks",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0443",
+    "title": "Longest Increasing Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/longest-increasing-subsequence-1587115620/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0444",
+    "title": "Print Longest Increasing Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/printing-longest-increasing-subsequence/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0445",
+    "title": "Longest Increasing Subsequence |(DP-43)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/longest-increasing-subsequence-1587115620/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0446",
+    "title": "Largest Divisible Subset",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/largest-divisible-subset/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0447",
+    "title": "Longest String Chain",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/longest-string-chain/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0448",
+    "title": "Longest Bitonic Subsequence",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/longest-bitonic-subsequence0824/1",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0449",
+    "title": "Number of Longest Increasing Subsequences",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/number-of-longest-increasing-subsequence/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-lis",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0450",
+    "title": "Matrix chain multiplication",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/matrix-chain-multiplication0303/1",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0451",
+    "title": "Matrix Chain Multiplication | Bottom-Up|(DP-49)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/matrix-chain-multiplication0303/1",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0452",
+    "title": "Minimum cost to cut the stick",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/minimum-cost-to-cut-a-stick/",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0453",
+    "title": "Burst balloons",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/burst-balloons/",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0454",
+    "title": "Different Ways to Evaluate a Boolean Expression",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://takeuforward.org/data-structure/evaluate-boolean-expression-to-true-partition-dp-dp-52/",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0455",
+    "title": "Palindrome partitioning II",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/palindrome-partitioning/",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0456",
+    "title": "Partition Array for Maximum Sum",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/partition-array-for-maximum-sum/",
+    "tags": [
+      "dynamic-programming",
+      "mcm-dp-partition-dp",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0457",
+    "title": "Maximum Rectangle Area with all 1's|(DP-55)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/maximal-rectangle/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-squares",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0458",
+    "title": "Count Square Submatrices with All Ones|(DP-56)",
+    "topic": "Dynamic Programming",
+    "difficulty": "easy",
+    "sourceUrl": "https://leetcode.com/problems/count-square-submatrices-with-all-ones/",
+    "tags": [
+      "dynamic-programming",
+      "dp-on-squares",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0459",
+    "title": "Trie Implementation and Operations",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/implement-trie-1/",
+    "tags": [
+      "tries",
+      "theory",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0460",
+    "title": "Trie Implementation and Advanced Operations",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "https://takeuforward.org/data-structure/implement-trie-ii/",
+    "tags": [
+      "tries",
+      "problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0461",
+    "title": "Longest Word with All Prefixes",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "tries",
+      "problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0462",
+    "title": "Number of distinct substrings in a string",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "https://www.geeksforgeeks.org/problems/count-of-distinct-substrings/1",
+    "tags": [
+      "tries",
+      "problems",
+      "geeksforgeeks"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0463",
+    "title": "Bit PreRequisites for TRIE Problems",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "",
+    "tags": [
+      "tries",
+      "problems",
+      "geeksforgeeks"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0464",
+    "title": "Maximum XOR of two numbers in an array",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/",
+    "tags": [
+      "tries",
+      "problems",
+      "leetcode"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0465",
+    "title": "Maximum Xor with an element from an array",
+    "topic": "Tries",
+    "difficulty": "medium",
+    "sourceUrl": "https://leetcode.com/problems/maximum-xor-with-an-element-from-array/",
+    "tags": [
+      "tries",
+      "problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0466",
+    "title": "Minimum number of bracket reversals to make an expression balanced",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/minimum-number-of-bracket-reversals-needed-to-make-an-expression-balanced",
+    "tags": [
+      "strings",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0467",
+    "title": "Count and say",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/count-and-say",
+    "tags": [
+      "strings",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0468",
+    "title": "Hashing In Strings | Theory",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/hashing-in-strings",
+    "tags": [
+      "strings",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0469",
+    "title": "Rabin Karp Algorithm",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "strings",
+      "hard-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0470",
+    "title": "Z function",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "strings",
+      "hard-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0471",
+    "title": "KMP Algorithm or LPS array",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "https://takeuforward.org/data-structure/kmp-algorithm-or-lps-array",
+    "tags": [
+      "strings",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0472",
+    "title": "Shortest Palindrome",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "strings",
+      "hard-problems"
+    ],
+    "status": "inactive"
+  },
+  {
+    "id": "dsa_0473",
+    "title": "Longest happy prefix",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "https://leetcode.com/problems/longest-common-prefix/",
+    "tags": [
+      "strings",
+      "hard-problems",
+      "takeuforward"
+    ],
+    "status": "active"
+  },
+  {
+    "id": "dsa_0474",
+    "title": "Count Palindromic Subsequences",
+    "topic": "Strings",
+    "difficulty": "hard",
+    "sourceUrl": "",
+    "tags": [
+      "strings",
+      "hard-problems"
+    ],
+    "status": "inactive"
+  }
+]

@@ -1,0 +1,48 @@
+databases:
+  - name: prepforge-db
+    plan: free
+    databaseName: ai_interviewer
+    user: prepforge
+
+services:
+  - type: web
+    name: prepforge-backend
+    runtime: node
+    plan: free
+    rootDir: apps/backend
+    buildCommand: |
+      curl -fsSL https://bun.sh/install | bash
+      export PATH="$HOME/.bun/bin:$PATH"
+      bun install
+      bunx prisma generate
+    startCommand: |
+      export PATH="$HOME/.bun/bin:$PATH"
+      bunx prisma migrate deploy
+      bun run prisma/seed-dsa.ts
+      bun index.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DATABASE_URL
+        fromDatabase:
+          name: prepforge-db
+          property: connectionString
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-4o-mini
+      - key: QWEN_PROVIDER
+        value: openrouter
+      - key: QWEN_OPENROUTER_MODEL
+        value: qwen/qwen-2.5-72b-instruct
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: DEEPGRAM_TTS_MODEL
+        value: aura-2-thalia-en
+      - key: DEEPGRAM_STT_MODEL
+        value: nova-3
