@@ -37,7 +37,7 @@
   },
   "scripts": {
     "dev": "bun --hot index.ts",
-    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
     "start": "bun index.ts"
   }
 }
