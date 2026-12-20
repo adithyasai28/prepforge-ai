@@ -37,6 +37,7 @@
   },
   "scripts": {
     "dev": "bun --hot index.ts",
+    "db:generate": "prisma generate",
     "start": "bun index.ts"
   }
 }
