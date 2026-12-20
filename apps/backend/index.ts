@@ -1,5 +1,6 @@
 import "dotenv/config";
 import http from "http";
+import path from "path";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -22,8 +23,17 @@ import {
   OrchestratorError,
   startInterviewTurn,
 } from "./agents/orchestrator";
-
 const app = express();
+
+const frontendDist = path.resolve(
+  process.cwd(),
+  "apps/frontend/dist"
+);
+
+// Serve React frontend static assets
+app.use(express.static(frontendDist));
+
+app.use(express.static(frontendDist));
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 app.use(
@@ -216,6 +226,19 @@ app.get("/api/v1/result/:interviewId", async (req, res) => {
   }
 });
 
+// Serve React frontend for all non-API routes
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api/")) {
+    return next();
+  }
+
+  res.sendFile(path.join(frontendDist, "index.html"), (err) => {
+    if (err) {
+      next(err);
+    }
+  });
+});
+
 const PORT = Number(process.env.PORT) || 3001;
 const missingEnvVars = [
   "DATABASE_URL",
@@ -227,7 +250,7 @@ const missingEnvVars = [
 const server = http.createServer(app);
 attachDeepgramSttProxy(server);
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
   console.log(`Deepgram STT WebSocket proxy ready at ws://localhost:${PORT}/api/v1/voice/stt`);
   if (missingEnvVars.length > 0) {
