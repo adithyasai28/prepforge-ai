@@ -40,7 +40,7 @@ class ChatMessage(BaseModel):
 class ChatCompletionRequest(BaseModel):
     model: Optional[str] = None
     messages: List[ChatMessage]
-    max_tokens: int = Field(default=384, ge=16, le=1024)
+    max_tokens: int = Field(default=384, ge=16, le=2304)
     temperature: float = Field(default=0.4, ge=0.0, le=1.5)
 
 

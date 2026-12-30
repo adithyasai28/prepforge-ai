@@ -26,7 +26,7 @@ dashboardRouter.get("/", async (req, res) => {
       },
     }),
     prisma.resume.count({ where: { userId: req.user!.id } }),
-    checkQwenHealth(),
+    req.user!.isAdmin ? checkQwenHealth() : null,
   ]);
 
   const agents = listAgentSummaries();
@@ -76,11 +76,11 @@ dashboardRouter.get("/", async (req, res) => {
     totalCompleted: interviews.filter((i) => i.status === "Done").length,
     recentInterviews: interviews.slice(0, 6),
     weakTopics,
-    models: {
+    models: req.user!.isAdmin ? {
       openrouter: Boolean(process.env.OPENROUTER_API_KEY),
       gemini: Boolean(process.env.GEMINI_API_KEY),
       deepgram: Boolean(process.env.DEEPGRAM_API_KEY),
       qwenMlx: qwen,
-    },
+    } : undefined,
   });
 });

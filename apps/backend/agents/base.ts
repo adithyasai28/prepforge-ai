@@ -1,3 +1,4 @@
+import { answerInstructions, gradingTranscript, readAnswerScores } from "./answerScores";
 import { callQwenChat, type QwenMessage } from "../llm/qwen";
 import type {
   AgentContext,
@@ -164,17 +165,17 @@ export async function runQwenEvaluation(
     .map((d) => `- "${d.key}" (${d.label}, ${d.weight}%): ${d.criteria}`)
     .join("\n");
 
-  const transcript = history
-    .map((m) => `${m.type === "Assistant" ? "Interviewer" : "Candidate"}: ${m.message}`)
-    .join("\n");
+  const transcript = gradingTranscript(history);
 
   const prompt = `You are evaluating a ${agentName} interview for a **${ctx.seniorityTitle}** candidate (${ctx.experienceYears} years experience).
 Grade strictly against ${ctx.seniorityTitle} expectations from SKILL.md below:
 ${ctx.seniorityGuidance}
 
+${answerInstructions}
 Return ONLY valid JSON matching this exact structure (scores are 0 to 10):
 {
   "feedback": "overall concise evaluation summary",
+  "answerScores": [{ "turn": 1, "score": 0, "comment": "specific reason" }],
   "dimensionScores": {
 ${rubric.map((d) => `    "${d.key}": { "score": 0, "comment": "brief reason" }`).join(",\n")}
   },
@@ -201,7 +202,7 @@ ${transcript || "(No conversation recorded)"}`;
       },
       { role: "user", content: prompt },
     ],
-    { temperature: 0.2, maxTokens: 700 }
+    { temperature: 0.2, maxTokens: 2200 }
   );
 
   const parsed = extractJsonObject(content);
@@ -214,6 +215,7 @@ ${transcript || "(No conversation recorded)"}`;
 
   return {
     overallScore,
+    answerScores: readAnswerScores(parsed.answerScores, history),
     feedback: String(parsed.feedback || "Evaluation completed."),
     dimensions,
     strengths: coerceStringArray(parsed.strengths),

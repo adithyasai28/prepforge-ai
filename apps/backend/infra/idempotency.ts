@@ -1,45 +1,29 @@
 import { prisma } from "../db";
+import type { Prisma } from "../generated/prisma/client";
 
-export interface IdempotentResult<T> {
-  executed: boolean;
-  result: T;
+// Serialize a candidate's profile changes, while unrelated candidates run concurrently.
+// A crash rolls back the effects, completion marker and cache revision together.
+export async function runIdempotent<T>(
+  userId: string, key: string, operation: string,
+  fn: (tx: Prisma.TransactionClient) => Promise<T>
+) {
+  return prisma.$transaction(async tx => {
+    const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+    if (!rows.length) return { executed: false };
+    const existing = await tx.idempotencyRecord.findUnique({ where: { key } });
+    if (existing?.status === "COMPLETED") return { executed: false, result: existing.result as T };
+
+    const result = await fn(tx);
+    const data = { operation, status: "COMPLETED", result: result as Prisma.InputJsonValue };
+    await tx.idempotencyRecord.upsert({ where: { key }, create: { key, ...data }, update: data });
+    await tx.user.update({ where: { id: userId }, data: { intelligenceRevision: { increment: 1 } } });
+    return { executed: true, result };
+  }, { timeout: 15000 });
 }
 
-/**
- * Executes an operation at most once per unique persistent idempotency key.
- * Uses PostgreSQL `IdempotencyRecord` so duplicate retries across crashes never
- * double-update candidate profiles or evaluations.
- */
-export async function runIdempotent<T>(
-  key: string,
-  operation: string,
-  fn: () => Promise<T>
-): Promise<IdempotentResult<T>> {
-  const existing = await prisma.idempotencyRecord.findUnique({ where: { key } });
-  if (existing?.status === "COMPLETED") {
-    return { executed: false, result: existing.result as T };
-  }
-
-  await prisma.idempotencyRecord.upsert({
-    where: { key },
-    create: { key, operation, status: "PROCESSING" },
-    update: { status: "PROCESSING" },
+export async function cacheRevision(userId: string) {
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId }, select: { intelligenceRevision: true },
   });
-
-  try {
-    const result = await fn();
-    await prisma.idempotencyRecord.update({
-      where: { key },
-      data: { status: "COMPLETED", result: result as any },
-    });
-    return { executed: true, result };
-  } catch (err) {
-    await prisma.idempotencyRecord
-      .update({
-        where: { key },
-        data: { status: "FAILED" },
-      })
-      .catch(() => {});
-    throw err;
-  }
+  return user.intelligenceRevision;
 }

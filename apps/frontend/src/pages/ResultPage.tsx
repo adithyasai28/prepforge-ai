@@ -19,6 +19,7 @@ interface EvaluationData {
   overallScore?: number;
   feedback?: string;
   dimensions?: Dimension[];
+  answerScores?: { turn: number; score: number; comment: string }[];
   strengths?: string[];
   weaknesses?: string[];
   missingConcepts?: string[];
@@ -194,7 +195,8 @@ export function ResultPage() {
           <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">
             <h2 className="mb-4 text-sm font-semibold text-[#F4F5FA]">Full Transcript</h2>
             <div className="space-y-3">
-              {result.transcript.map((m) => {
+              {result.transcript.map((m, turn) => {
+                const grade = evalData?.answerScores?.find(g => g.turn === turn);
                 const isAi = m.type === "Assistant";
                 return (
                   <div
@@ -218,6 +220,7 @@ export function ResultPage() {
                       )}
                     >
                       {m.content}
+                      {grade && <span className="mt-2 block border-t border-white/10 pt-2 text-xs text-cyan-200">Answer score {grade.score}/10 · {grade.comment}</span>}
                     </div>
                   </div>
                 );

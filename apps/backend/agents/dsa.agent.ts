@@ -1,5 +1,5 @@
 import { callQwenChat } from "../llm/qwen";
-import { buildQwenMessages, runQwenEvaluation, validateRubricWeights } from "./base";
+import { computeWeightedScore, buildQwenMessages, runQwenEvaluation, validateRubricWeights } from "./base";
 import type {
   AgentContext,
   AgentDefinition,
@@ -137,7 +137,7 @@ export const dsaAgent: AgentDefinition = {
   systemPromptBuilder: (ctx) => {
     const lang = ctx.config.language || "Agnostic";
     const assigned = (ctx.config.dsaQuestions || [])
-      .map((q, i) => `  Q${i + 1}. [${q.id}] "${q.title}" (${q.topic}, ${q.difficulty})`)
+      .map((q, i) => `  Q${i + 1}. [${q.id}] "${q.title}" (${q.topic}, ${q.difficulty}) ${q.contract || ""}`)
       .join("\n");
 
     return `You are a specialised DSA technical interviewer.
@@ -206,5 +206,22 @@ ${dsaAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
       },
     };
   },
-  evaluate: (ctx, history) => runQwenEvaluation(dsaAgent.name, RUBRIC, ctx, history),
+  evaluate: async (ctx, history) => {
+    const evaluation = await runQwenEvaluation(dsaAgent.name, RUBRIC, ctx, history);
+    const questions = ctx.config.dsaQuestions?.filter(q => q.contract);
+    if (!questions?.length) return evaluation;
+    const results = questions.map(q => {
+      const report = [...history].reverse().find(m => m.tests?.questionId === q.id)?.tests;
+      return {
+        score: report ? 10 * report.passed / report.total : 0,
+        detail: q.title + " — " + (report ? report.passed + "/" + report.total + " passed" : "no submission"),
+      };
+    });
+    const scores = Object.fromEntries(evaluation.dimensions.map(d => [d.key, { score: d.score, comment: d.comment }]));
+    scores.code_correctness = {
+      score: results.reduce((sum, r) => sum + r.score, 0) / results.length,
+      comment: results.map(r => r.detail).join(" · "),
+    };
+    return { ...evaluation, ...computeWeightedScore(RUBRIC, scores) };
+  },
 };

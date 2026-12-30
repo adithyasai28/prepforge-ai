@@ -1,5 +1,7 @@
 # PrepForge AI — Technical Documentation
 
+[Local workers, cache coherence, admin setup and JavaScript grading](LOCAL_SYSTEM_DESIGN.md)
+
 > Dense, source-verified engineering reference for extending PrepForge AI with minimal context scanning.  
 > Canonical folder: `agent-docs/` — [`KNOWLEDGE_GRAPH.json`](./KNOWLEDGE_GRAPH.json) | [`read.md`](./read.md)
 
@@ -81,7 +83,7 @@ flowchart TB
 ### Core & Voice (`apps/backend/index.ts`)
 | Method / Proto | Path | Auth | Purpose |
 |---|---|---|---|
-| `GET` | `/health` | Public | Env presence flags + `checkQwenHealth()` |
+| `GET` | `/health` | Public | Public status, administrator-only environment and provider details |
 | `POST` | `/api/v1/voice/tts` | Public | Body `{ text, model? }` -> streams `audio/mpeg` from Deepgram Aura-2 |
 | `WS` | `/api/v1/voice/stt` | Public | Proxies binary Opus chunks to Deepgram Nova-3 (`endpointing=700`, `utterance_end_ms=1500`); accepts `{"type":"Finalize"}` / `{"type":"CloseStream"}` |
 
@@ -115,8 +117,8 @@ flowchart TB
 - `GET /api/v1/dashboard/` — 6 category cards, avg scores, weakTopics, seniority, resumeCount, model status.
 - `GET /api/v1/intelligence/overview` — skill profiles, recommendations, recent evidence, infra stats.
 - `POST /api/v1/intelligence/search` — hybrid semantic search `{ query, category?, topK? }` (max `topK=15`).
-- `GET /api/v1/intelligence/infra` — JobQueue stats, dead-letter jobs, recent events, LRU cache stats, `VERSION_REGISTRY`, memory.
-- `POST /api/v1/intelligence/jobs/:id/retry` — requeues `DEAD_LETTER` or `FAILED` job.
+- `GET /api/v1/intelligence/infra` — Admin only. JobQueue stats, dead-letter jobs, recent events, LRU cache stats, `VERSION_REGISTRY`, memory.
+- `POST /api/v1/intelligence/jobs/:id/retry` — Admin only. Requeues `DEAD_LETTER` or `FAILED` job.
 
 ### Legacy GitHub Routes (`apps/backend/index.ts`)
 - `POST /api/v1/pre-interview`, `POST /api/v1/session/:interviewId`, `POST /api/v1/session/:interviewId/message`, `POST /api/v1/session/user/response/:interviewId`, `GET /api/v1/result/:interviewId`.
@@ -147,7 +149,7 @@ flowchart TB
 
 ## 5. Admin-Only UI Gating (`apps/frontend/src/lib/api.ts`)
 
-- Central helper: `ADMIN_EMAIL = "adithyasairam19@gmail.com"`, `isAdminUser(user)` (case-insensitive trimmed email match).
+- Central helper: `isAdminUser(user)` reads the server-issued flag based on `ADMIN_USER_ID`. The API enforces administrator access for infrastructure and job retries.
 - **Hidden for regular users (visible only to admin):**
   - `DashboardPage`: model status pills (`Deepgram Voice`, `OpenRouter + Gemini`, `Qwen MLX/API`) and card `modelLabel` badges.
   - `SetupPage`: `modelLabel` badge.
@@ -177,7 +179,7 @@ Seniority bands (`SKILL.md` & `agents/seniority.ts`, mirrored in `apps/frontend/
 - **Infra:** `BackgroundJob` (`BinaryHeap`, concurrency=2, backoff, `DEAD_LETTER`), `DomainEvent`, `IdempotencyRecord`.
 - **Intelligence:** `CandidateSkillProfile`, `SkillEvidence` (256-dim FNV-1a signed-hash embedding + version tags), `Recommendation`.
 - **Caches (`infra/lruCache.ts`):** `profileCache` (200/60s), `retrievalCache` (300/45s), `metadataCache` (100/300s).
-- **Version Registry (`intelligence/versions.ts`):** `embeddingModel="local-hash-ngram-v1"`, `embeddingDimensions=256`, `rubricVersion="rubric-v1.0"`, `promptVersion="skill-policy-v1.0"`, `recommendationVersion="deterministic-v1.0"`.
+- **Version Registry (`intelligence/versions.ts`):** `embeddingModel="local-hash-ngram-v1"`, `embeddingDimensions=256`, `rubricVersion="rubric-v2.0"`, `promptVersion="skill-policy-v2.0"`, `recommendationVersion="deterministic-v1.0"`.
 
 ---
 

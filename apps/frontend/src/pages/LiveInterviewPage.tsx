@@ -39,6 +39,7 @@ interface TranscriptMessage {
 }
 
 interface DsaQuestionRef {
+  contract?: string;
   id: string;
   title: string;
   topic: string;
@@ -238,6 +239,7 @@ export function LiveInterviewPage() {
   const [maxQuestions, setMaxQuestions] = useState(5);
   const [messages, setMessages] = useState<TranscriptMessage[]>([]);
   const [dsaState, setDsaState] = useState<DsaState | null>(null);
+  const [testReport, setTestReport] = useState<string>("");
   const [code, setCode] = useState("");
   const [draft, setDraft] = useState("");
   const [liveTranscript, setLiveTranscript] = useState("");
@@ -860,6 +862,10 @@ export function LiveInterviewPage() {
           ...(submittedCode ? { code: submittedCode } : {}),
           clientTurnId: crypto.randomUUID(),
         });
+        if (res.data.tests) {
+          const { passed, total, errors, example } = res.data.tests;
+          setTestReport(`Last submission · ${passed}/${total} passed${errors ? " · " + errors + " execution errors" : ""}${example ? " · " + example : ""}`);
+        }
         setQuestionIndex(res.data.currentQuestionIndex ?? questionIndex);
         if (res.data.difficulty) setDifficulty(res.data.difficulty);
         if (res.data.dsaState) {
@@ -867,6 +873,7 @@ export function LiveInterviewPage() {
           const nextIdx = res.data.dsaState.currentQuestionIndex;
           setDsaState(res.data.dsaState);
           if (typeof prevIdx === "number" && nextIdx !== prevIdx) {
+            setTestReport("");
             setCode("");
           }
         }
@@ -1341,6 +1348,8 @@ export function LiveInterviewPage() {
                   <h2 className="mt-2 text-base font-semibold text-[#F4F5FA]">
                     {activeDsaQ.title}
                   </h2>
+                  {activeDsaQ.contract && <p className="mt-1 font-mono text-xs text-cyan-200">JavaScript · {activeDsaQ.contract}</p>}
+                  {testReport && <p role="status" className="mt-1 text-xs text-amber-200">{testReport}</p>}
                 </div>
 
                 {showCodeEditor ? (

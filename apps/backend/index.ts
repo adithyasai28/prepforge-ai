@@ -52,7 +52,8 @@ app.use(
 app.use(express.text({ type: ["application/sdp", "text/plain"] }));
 app.use(attachUser);
 
-app.get("/health", async (_req, res) => {
+app.get("/health", async (req, res) => {
+  if (!req.user?.isAdmin) return res.json({ status: "ok" });
   const qwen = await checkQwenHealth();
   res.json({
     status: "ok",

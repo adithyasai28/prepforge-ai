@@ -1,0 +1,151 @@
+import { expect, test } from "bun:test";
+import express from "express";
+import { prisma } from "../db";
+import { createSession } from "../auth/service";
+import { intelligenceRouter } from "../routes/intelligence";
+import { BackgroundJobQueue, jobQueue } from "../infra/jobQueue";
+import { runIdempotent } from "../infra/idempotency";
+import { initializeIntelligenceEngine, enqueueInterviewIntelligence } from "../intelligence/service";
+import { selectDsaQuestionsForInterview } from "../agents/dsaSelector";
+
+const url = new URL(process.env.DATABASE_URL || "postgres://localhost/");
+const enabled = process.env.LOCAL_INTEGRATION === "1" &&
+  ["localhost", "127.0.0.1"].includes(url.hostname) && url.pathname === "/prepforge_test";
+const integration = enabled ? test : test.skip;
+
+async function until(condition: () => Promise<boolean>) {
+  for (let i = 0; i < 80; i++) {
+    if (await condition()) return;
+    await Bun.sleep(40);
+  }
+  throw new Error("Worker did not finish");
+}
+
+integration("competing workers claim once and recover only expired jobs", async () => {
+  const queues = [new BackgroundJobQueue(), new BackgroundJobQueue()];
+  let runs = 0;
+  const type = crypto.randomUUID();
+  for (const queue of queues) queue.registerHandler(type, async () => {
+    runs++;
+    await Bun.sleep(100);
+    return { ok: true };
+  });
+  try {
+    const jobs = await Promise.all(queues.map(q => q.enqueue({ type, payload: {}, idempotencyKey: type })));
+    expect(jobs[0]!.id).toBe(jobs[1]!.id);
+    await prisma.backgroundJob.create({ data: { type, payload: {}, status: "RUNNING",
+      idempotencyKey: type + "stale", updatedAt: new Date(0) } });
+    await prisma.backgroundJob.create({ data: { type, payload: {}, status: "RUNNING",
+      idempotencyKey: type + "live", leaseToken: "live" } });
+    await Promise.all(queues.map(q => q.start()));
+    await until(async () => (await prisma.backgroundJob.count({ where: { type, status: "COMPLETED" } })) === 2);
+    expect(runs).toBe(2);
+    expect(await prisma.backgroundJob.count({ where: { type, status: "RUNNING" } })).toBe(1);
+  } finally {
+    await Promise.all(queues.map(q => q.stop()));
+    await prisma.backgroundJob.deleteMany({ where: { type } });
+  }
+});
+
+integration("real sessions, redaction, atomic replay, evidence and cache revision", async () => {
+  const id = crypto.randomUUID();
+  const previous = process.env.ADMIN_USER_ID;
+  delete process.env.ADMIN_USER_ID;
+  await prisma.user.create({ data: { id, username: id, email: id+"@example.test", passwordHash: "unused" } });
+  const { token } = await createSession(id);
+  const app = express();
+  app.use(intelligenceRouter);
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise<void>(resolve => server.once("listening", resolve));
+  const address = server.address() as { port: number };
+  const api = (path: string, signed = true) => fetch("http://127.0.0.1:"+address.port+path, {
+    method: path.endsWith("retry") ? "POST" : "GET",
+    headers: signed ? { Authorization: "Bearer " + token } : {},
+  });
+  try {
+    expect((await api("/infra", false)).status).toBe(401);
+    expect((await api("/infra")).status).toBe(403);
+    expect((await api("/jobs/missing/retry")).status).toBe(403);
+    expect(await (await api("/overview")).json()).not.toHaveProperty("infra");
+    process.env.ADMIN_USER_ID = id;
+    expect((await api("/infra")).status).toBe(200);
+    expect((await api("/jobs/missing/retry")).status).toBe(404);
+    expect(await (await api("/overview")).json()).toHaveProperty("cacheHit", true);
+    let runs = 0;
+    const replay = () => runIdempotent(id, id, "test", async () => ++runs);
+    await Promise.all([replay(), replay()]);
+    expect(runs).toBe(1);
+    expect(await (await api("/overview")).json()).toHaveProperty("cacheHit", false);
+
+    const qs = await selectDsaQuestionsForInterview(["Arrays","Sliding Window"], "BEGINNER", true);
+    expect(new Set(qs.map(q => q.topic)).size).toBe(2);
+    expect(qs.every(q => q.contract)).toBe(true);
+    await prisma.interview.create({ data: {
+      id, userId: id, category: "DSA", status: "Done", overallScore: 7,
+      evaluation: { answerScores: [{ turn: 1, score: 3, comment: "Missed duplicates" }] },
+      conversations: { create: Array.from({ length: 6 }, (_, i) => ({
+        type: i % 2 ? "User" as const : "Assistant" as const,
+        action: i === 3 ? "HINT" as const : "ANSWER" as const,
+        message: String(i), createdAt: new Date(1000 * i),
+      })) },
+    } });
+    await prisma.$transaction(tx => enqueueInterviewIntelligence(tx,
+      { userId: id, interviewId: id, category: "DSA", overallScore: 7 }));
+    await initializeIntelligenceEngine();
+    await until(async () => !!await prisma.backgroundJob.findFirst({
+      where: { idempotencyKey: "job:intelligence:"+id, status: "COMPLETED" },
+    }));
+    const rows = await prisma.skillEvidence.findMany({ where: { userId: id }, orderBy: { answer: "asc" } });
+    expect(rows.map(row => row.score)).toEqual([3, null]);
+    expect(await prisma.candidateSkillProfile.count({ where: { userId: id } })).toBe(1);
+  } finally {
+    server.close();
+    await jobQueue.stop();
+    if (previous === undefined) delete process.env.ADMIN_USER_ID;
+    else process.env.ADMIN_USER_ID = previous;
+    await prisma.user.delete({ where: { id } });
+    await prisma.backgroundJob.deleteMany({ where: { idempotencyKey: { endsWith: id } } });
+    await prisma.domainEvent.deleteMany({ where: { idempotencyKey: { endsWith: id } } });
+    await prisma.idempotencyRecord.deleteMany({ where: { key: { endsWith: id } } });
+  }
+});
+
+integration("JavaScript submission survives reload and determines the final code score", async () => {
+  const { handleInterviewTurn, completeAndEvaluateInterview } = await import("../agents/orchestrator");
+  const id = crypto.randomUUID();
+  const previous = { QWEN_PROVIDER: process.env.QWEN_PROVIDER, QWEN_MLX_URL: process.env.QWEN_MLX_URL };
+  const mock = Bun.serve({
+    hostname: "127.0.0.1", port: 0,
+    fetch: () => Response.json({ choices: [{ message: {
+      content: JSON.stringify({ feedback: "Good", dimensionScores: { code_correctness: { score: 2 } } }),
+    } }] }),
+  });
+  process.env.QWEN_PROVIDER = "mlx";
+  process.env.QWEN_MLX_URL = mock.url.origin;
+  try {
+    await prisma.user.create({ data: { id, username: id, email: id+"@example.test", passwordHash: "unused" } });
+    await prisma.interview.create({ data: {
+      id, userId: id, category: "DSA", status: "InProgress",
+      config: { language: "JavaScript", dsaStage: "CODE", dsaQuestions: [
+        { id: "dsa_0062", title: "Largest", contract: "solve(nums)" },
+        { id: "dsa_0072", title: "Ones", contract: "solve(nums)" },
+      ] },
+      conversations: { create: { type: "Assistant", message: "Write your code" } },
+    } });
+    const turn = await handleInterviewTurn({
+      interviewId: id, ownerUserId: id, action: "ANSWER", code: "const solve = nums => Math.max(...nums)",
+    });
+    expect(turn.tests?.passed).toBe(4);
+    const result = await completeAndEvaluateInterview(id, id);
+    expect(result.evaluation?.dimensions.find(d => d.key === "code_correctness")?.score).toBe(5);
+    expect(await prisma.backgroundJob.count({ where: { idempotencyKey: "job:intelligence:"+id } })).toBe(1);
+  } finally {
+    mock.stop(true);
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await prisma.user.delete({ where: { id } });
+    await prisma.backgroundJob.deleteMany({ where: { idempotencyKey: "job:intelligence:"+id } });
+  }
+});

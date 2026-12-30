@@ -1,5 +1,7 @@
 # read.md — Agentic Coding Editor Handoff Guide (PrepForge AI)
 
+[Local workers, cache coherence, admin setup and JavaScript grading](LOCAL_SYSTEM_DESIGN.md)
+
 > **Purpose:** Give this file to any agentic coding editor (Cursor, Claude Code, Antigravity, Codex, etc.) at the start of a task to understand and extend **PrepForge AI** with minimal token/credit usage.  
 > **Do NOT scan the whole repository first.** Use the index and read order below.
 
@@ -23,7 +25,7 @@
 | Change seniority bands or human voice tone | `SKILL.md`, `apps/backend/agents/seniority.ts`, `apps/backend/agents/base.ts`, `apps/frontend/src/lib/api.ts` |
 | Change DB schema / client / migrations | `apps/backend/prisma/schema.prisma`, `apps/backend/db.ts` |
 | Change auth / sessions | `apps/backend/auth/service.ts`, `middleware.ts`, `routes.ts`, `apps/frontend/src/contexts/AuthContext.tsx` |
-| Change admin-gated UI visibility | `apps/frontend/src/lib/api.ts` (`ADMIN_EMAIL`, `isAdminUser`) + target page |
+| Change admin-gated UI visibility | `apps/frontend/src/lib/api.ts` (`isAdminUser`) and `apps/backend/auth/service.ts` + target page |
 | Change voice proxy (TTS/STT) | `apps/backend/voice.ts`, `apps/backend/index.ts` |
 | Change job queue / events / cache | `apps/backend/infra/jobQueue.ts`, `eventBus.ts`, `lruCache.ts`, `idempotency.ts` |
 | Change embeddings / RAG / recs | `apps/backend/intelligence/versions.ts`, `embeddings.ts`, `vectorStore.ts`, `rag.ts`, `recommendations.ts`, `service.ts` |
@@ -38,7 +40,7 @@
 4. **Rubric weights must sum to 100:** `validateRubricWeights()` in `base.ts` throws at load time if a rubric's weights != 100.
 5. **Prisma generated path:** Client outputs to `apps/backend/generated/prisma` (import from `./generated/prisma/client`, not `@prisma/client`).
 6. **User isolation everywhere:** Every DB query on user-owned models (`Resume`, `Interview`, `CandidateSkillProfile`, `SkillEvidence`, `Recommendation`) and `VectorStore.search` must filter by `userId`.
-7. **Admin-only technical UI:** `ADMIN_EMAIL` (`adithyasairam19@gmail.com`) via `isAdminUser(user)` in `apps/frontend/src/lib/api.ts` gates all model/vendor/infra telemetry (`OpenRouter`, `Gemini`, `Qwen`, `Deepgram`, `modelName`, `Binary Heap`, `LRU Cache`, `embedding/rubric versions`). Never expose internal jargon to regular candidates.
+7. **Admin-only technical UI:** Server-derived `isAdmin` from `ADMIN_USER_ID` via `isAdminUser(user)` in `apps/frontend/src/lib/api.ts` gates all model/vendor/infra telemetry (`OpenRouter`, `Gemini`, `Qwen`, `Deepgram`, `modelName`, `Binary Heap`, `LRU Cache`, `embedding/rubric versions`). Never expose internal jargon to regular candidates.
 8. **Embedding versioning:** Changing `apps/backend/intelligence/embeddings.ts` requires bumping `VERSION_REGISTRY.embeddingModel` in `versions.ts`.
 9. **Mirrored seniority helper:** `deriveSeniorityFromExperience()` exists in both `apps/backend/agents/seniority.ts` and `apps/frontend/src/lib/api.ts` — keep them in sync.
 10. **Atomic evaluation lock:** `completeAndEvaluateInterview()` uses `updateMany` with `status: { notIn: ["Evaluating", "Done"] }`. Preserve this to prevent double scoring.
@@ -79,7 +81,7 @@ cd apps/backend && bun test
 # Backend TypeScript check
 cd apps/backend && bunx tsc --noEmit
 
-# Frontend TypeScript check (note: apps/frontend/build.ts has 7 pre-existing errors; src/ must have 0)
+# Frontend TypeScript check (note: includes build.ts)
 cd apps/frontend && bunx tsc --noEmit
 
 # Prisma client & migrations

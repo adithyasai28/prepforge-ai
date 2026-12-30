@@ -5,6 +5,7 @@ export const SESSION_COOKIE_NAME = "ai_interview_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 export interface PublicUser {
+  isAdmin: boolean;
   id: string;
   username: string;
   email: string;
@@ -27,6 +28,7 @@ export function toPublicUser(user: {
 }): PublicUser {
   return {
     id: user.id,
+    isAdmin: !!user.id && user.id === process.env.ADMIN_USER_ID?.trim(),
     username: user.username,
     email: user.email,
     experienceYears: user.experienceYears,

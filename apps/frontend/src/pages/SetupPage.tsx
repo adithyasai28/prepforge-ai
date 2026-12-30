@@ -36,7 +36,7 @@ const SYSTEM_DESIGN_TOPICS = [
   "Distributed Job Scheduler",
   "Metrics & Logging Pipeline",
 ];
-const LANGUAGES = ["Agnostic", "Python", "Java", "C++"] as const;
+const LANGUAGES = ["Agnostic", "JavaScript", "Python", "Java", "C++"] as const;
 
 export function SetupPage() {
   const params = useParams();
@@ -74,15 +74,19 @@ export function SetupPage() {
         .catch(() => {});
     }
     if (category === "DSA") {
+      let cancelled = false;
       api
-        .get("/api/v1/interviews/dsa-topics")
+        .get("/api/v1/interviews/dsa-topics", { params: { language } })
         .then((res) => {
           const list = res.data.topics || [];
-          if (list.length > 0) setDsaTopics(list);
+          if (cancelled) return;
+          setDsaTopics(list);
+          setSelectedTopics(prev => prev.filter(t => list.some((row: { topic: string }) => row.topic === t)));
         })
         .catch(() => {});
+      return () => { cancelled = true; };
     }
-  }, [category]);
+  }, [category, language]);
 
   function toggleItem(list: string[], setList: (next: string[]) => void, item: string) {
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
@@ -227,7 +231,12 @@ export function SetupPage() {
               </div>
               <div>
                 <Label className="mb-2 block text-xs text-[#9298A8]">Preferred language</Label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="mb-2 text-xs text-cyan-200">
+                  {language === "JavaScript"
+                    ? "Local tests enabled. Each problem counts equally toward code correctness (30%). Unsubmitted solutions earn zero for that problem."
+                    : "Choose JavaScript for local automated tests. Other languages receive AI review."}
+                </div>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {LANGUAGES.map((l) => (
                     <button
                       key={l}

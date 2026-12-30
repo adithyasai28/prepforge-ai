@@ -1,5 +1,7 @@
 # PrepForge AI — Multi-Agent AI Interview Preparation Platform
 
+[Local workers, cache coherence, admin setup and JavaScript grading](agent-docs/LOCAL_SYSTEM_DESIGN.md)
+
 > An open-source, full-stack technical interview studio powered by **6 specialized AI agents**, **Deepgram Aura-2 + Nova-3 voice**, a **474-question PostgreSQL DSA bank with a 5-stage coding editor workflow**, **dynamic `SKILL.md` seniority calibration**, an **optional local Qwen2.5-3B-Instruct MLX-LM LoRA pipeline**, and a **self-built zero-cost Candidate Intelligence Engine** (custom Binary-Heap Job Queue, EventBus, LRU+TTL Cache, Idempotency, Cosine Vector Store, RAG & Deterministic Recommender).
 
 ---

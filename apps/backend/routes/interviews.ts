@@ -25,9 +25,9 @@ interviewsRouter.get("/agents", (_req, res) => {
   res.json({ agents: listAgentSummaries() });
 });
 
-interviewsRouter.get("/dsa-topics", async (_req, res) => {
+interviewsRouter.get("/dsa-topics", async (req, res) => {
   try {
-    const topics = await getActiveDsaTopics();
+    const topics = await getActiveDsaTopics(req.query.language === "JavaScript");
     res.json({ topics });
   } catch (err) {
     console.error("Failed to fetch DSA topics:", err);
@@ -46,7 +46,7 @@ const CreateInterviewSchema = z.object({
       github: z.string().optional(),
       topics: z.array(z.string()).optional(),
       subjects: z.array(z.string()).optional(),
-      language: z.enum(["C++", "Java", "Python", "Agnostic"]).optional(),
+      language: z.enum(["JavaScript", "C++", "Java", "Python", "Agnostic"]).optional(),
       maxQuestions: z.coerce.number().min(2).max(12).optional(),
       focus: z.string().optional(),
     })
@@ -141,7 +141,7 @@ interviewsRouter.get("/:id", async (req, res) => {
   const interview = await prisma.interview.findFirst({
     where: { id: req.params.id, userId: req.user!.id },
     include: {
-      conversations: { orderBy: { createdAt: "asc" } },
+      conversations: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       resume: { select: { id: true, fileName: true } },
     },
   });
@@ -225,7 +225,7 @@ interviewsRouter.post("/:id/complete", async (req, res) => {
 interviewsRouter.get("/:id/result", async (req, res) => {
   const interview = await prisma.interview.findFirst({
     where: { id: req.params.id, userId: req.user!.id },
-    include: { conversations: { orderBy: { createdAt: "asc" } } },
+    include: { conversations: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
   });
 
   if (!interview) {

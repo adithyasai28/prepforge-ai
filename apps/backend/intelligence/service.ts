@@ -1,6 +1,8 @@
 import { prisma } from "../db";
 import { eventBus } from "../infra/eventBus";
-import { runIdempotent } from "../infra/idempotency";
+import { isAnswer } from "../agents/answerScores";
+import type { Prisma } from "../generated/prisma/client";
+import { cacheRevision, runIdempotent } from "../infra/idempotency";
 import { jobQueue } from "../infra/jobQueue";
 import { invalidateUserCaches, metadataCache, profileCache, retrievalCache } from "../infra/lruCache";
 import { deriveSeniorityFromExperience } from "../agents/seniority";
@@ -24,38 +26,30 @@ interface InterviewCompletedPayload {
  */
 async function handleEvidenceExtraction(payload: InterviewCompletedPayload) {
   await runIdempotent(
+    payload.userId,
     `evidence:${payload.interviewId}`,
     "extract_skill_evidence",
-    async () => {
+    async (prisma) => {
       const interview = await prisma.interview.findUnique({
-        where: { id: payload.interviewId },
-        include: { conversations: { orderBy: { createdAt: "asc" } } },
+        where: { id: payload.interviewId, userId: payload.userId },
+        include: { conversations: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
       });
       if (!interview || !interview.userId) return { skipped: true };
 
       const evaluation = (interview.evaluation ?? null) as StructuredEvaluation | null;
-      const missingConcepts = evaluation?.missingConcepts ?? [];
-      const strengths = evaluation?.strengths ?? [];
-      const improvements = evaluation?.suggestedImprovements ?? [];
-
-      // Pair each Assistant question with the immediately following User answer
-      const pairs: { question: string; answer: string }[] = [];
-      for (let i = 0; i < interview.conversations.length; i++) {
-        const msg = interview.conversations[i]!;
-        if (msg.type === "Assistant") {
-          const next = interview.conversations[i + 1];
-          if (next && next.type === "User") {
-            pairs.push({ question: msg.message, answer: next.message });
-          }
-        }
-      }
-
       const competency = interview.category;
-      const score = interview.overallScore ?? interview.score;
-      const outcome = score >= 7.5 ? "STRONG" : score >= 5 ? "DEVELOPING" : "NEEDS_WORK";
-
       const createdIds: string[] = [];
-      for (const pair of pairs.slice(0, 12)) {
+      for (const [turn, answer] of interview.conversations.entries()) {
+        if (!isAnswer(answer)) continue;
+        const question = interview.conversations[turn - 1];
+        if (question?.type !== "Assistant") continue;
+        const pair = { question: question.message, answer: answer.message };
+        const grade = evaluation?.answerScores?.find(g => g.turn === turn);
+        const score = grade?.score ?? null;
+        const outcome = score === null ? "UNSCORED" : score >= 7.5 ? "STRONG" : score >= 5 ? "DEVELOPING" : "NEEDS_WORK";
+        const strengths = grade && grade.score >= 7.5 ? [grade.comment] : [];
+        const improvements = grade && grade.score < 7.5 ? [grade.comment] : [];
+        const missingConcepts = grade && grade.score < 5 ? [grade.comment] : [];
         const textForEmbed = `${competency} ${pair.question} ${pair.answer} ${missingConcepts.join(" ")}`;
         const vec = toNumberArray(generateLocalEmbedding(textForEmbed));
 
@@ -92,11 +86,12 @@ async function handleEvidenceExtraction(payload: InterviewCompletedPayload) {
  */
 async function handleProfileUpdate(payload: InterviewCompletedPayload) {
   await runIdempotent(
+    payload.userId,
     `profile:${payload.interviewId}`,
     "update_candidate_skill_profile",
-    async () => {
+    async (prisma) => {
       const interview = await prisma.interview.findUnique({
-        where: { id: payload.interviewId },
+        where: { id: payload.interviewId, userId: payload.userId },
       });
       if (!interview || !interview.userId) return { skipped: true };
 
@@ -165,9 +160,15 @@ async function handleProfileUpdate(payload: InterviewCompletedPayload) {
  */
 async function handleRecommendations(payload: InterviewCompletedPayload) {
   await runIdempotent(
+    payload.userId,
     `recommendations:${payload.interviewId}`,
     "update_recommendations",
-    async () => {
+    async (prisma) => {
+      // Event subscribers are isolated. Retry recommendations if the profile write failed.
+      const profile = await prisma.idempotencyRecord.findUnique({
+        where: { key: `profile:${payload.interviewId}` },
+      });
+      if (profile?.status !== "COMPLETED") throw new Error("Awaiting profile update");
       const user = await prisma.user.findUnique({
         where: { id: payload.userId },
         select: { experienceYears: true },
@@ -254,33 +255,33 @@ export async function initializeIntelligenceEngine(): Promise<void> {
   jobQueue.registerHandler<InterviewCompletedPayload>(
     JOB_PROCESS_INTELLIGENCE,
     async (payload) => {
-      return eventBus.publish(
+      const event = await eventBus.publish(
         INTERVIEW_COMPLETED_EVENT,
         payload,
         `event:interview_completed:${payload.interviewId}`
       );
+      if (event.status !== "COMPLETED") throw new Error("Incomplete intelligence event");
+      return event;
     }
   );
 
-  await eventBus.recoverPendingEvents().catch((err) => {
-    console.error("[IntelligenceEngine] Event recovery error:", err);
-  });
+  // A recovered job replays its own event under the same idempotency key.
   await jobQueue.start();
   console.log("[IntelligenceEngine] JobQueue, EventBus, and LRU+TTL caches initialized.");
 }
 
-export async function enqueueInterviewIntelligence(payload: InterviewCompletedPayload) {
-  return jobQueue.enqueue({
-    type: JOB_PROCESS_INTELLIGENCE,
-    payload,
-    idempotencyKey: `job:intelligence:${payload.interviewId}`,
-    priority: 2,
-    maxRetries: 3,
+export async function enqueueInterviewIntelligence(tx: Prisma.TransactionClient, payload: InterviewCompletedPayload) {
+  const idempotencyKey = `job:intelligence:${payload.interviewId}`;
+  await tx.backgroundJob.upsert({
+    where: { idempotencyKey },
+    create: { type: JOB_PROCESS_INTELLIGENCE, payload: { ...payload }, idempotencyKey, priority: 2 },
+    update: {},
   });
+  await tx.user.update({ where: { id: payload.userId }, data: { intelligenceRevision: { increment: 1 } } });
 }
 
 export async function getCandidateIntelligenceOverview(userId: string) {
-  const cacheKey = `profile:${userId}:overview`;
+  const cacheKey = `profile:${userId}:overview:${await cacheRevision(userId)}`;
   const cached = profileCache.get(cacheKey);
   if (cached) return { ...(cached as Record<string, unknown>), cacheHit: true };
 
@@ -308,9 +309,6 @@ export async function getCandidateIntelligenceOverview(userId: string) {
         outcome: true,
         score: true,
         missingConcepts: true,
-        embeddingModelVersion: true,
-        llmModelVersion: true,
-        rubricVersion: true,
         createdAt: true,
       },
     }),

@@ -14,6 +14,10 @@
     ]
   },
   "nodes": [
+    { "id": "judge:cases", "type": "module", "path": "apps/backend/judge/cases.ts", "summary": "JavaScript contracts and numeric test suites." },
+    { "id": "judge:runner", "type": "module", "path": "apps/backend/judge/run.ts", "summary": "Local worker admission and timeout." },
+    { "id": "judge:worker", "type": "module", "path": "apps/backend/judge/worker.ts", "summary": "Fresh QuickJS WebAssembly context per test." },
+    { "id": "be:answerScores", "type": "module", "path": "apps/backend/agents/answerScores.ts", "summary": "Transcript turn numbering and individual answer validation." },
     { "id": "policy:skill", "type": "policy", "path": "SKILL.md", "summary": "Runtime-loaded seniority calibration (Fresher -> Principal) AND Section 4 human conversational style & voice delivery policy. Auto-reloaded every 10s by seniority.ts." },
     { "id": "deploy:render", "type": "config", "path": "render.yaml", "summary": "Render Blueprint: prepforge-db (Postgres free), prepforge-backend (Bun + Express 5), env vars." },
 
@@ -56,7 +60,7 @@
     { "id": "infra:eventBus", "type": "infra", "layer": "infra", "path": "apps/backend/infra/eventBus.ts", "exports": ["EventHandler", "EventDispatcher", "eventBus"], "summary": "Persistent DomainEvent dispatcher with per-handler isolation and recoverPendingEvents()." },
     { "id": "infra:jobQueue", "type": "infra", "layer": "infra", "path": "apps/backend/infra/jobQueue.ts", "exports": ["FailureKind", "PermanentJobError", "JobHandler", "JobQueueStats", "BackgroundJobQueue", "jobQueue"], "summary": "Persistent BackgroundJob queue backed by BinaryHeap, concurrency=2, exponential backoff (1s base), maxQueueSize=500, DEAD_LETTER tracking." },
 
-    { "id": "intel:versions", "type": "intelligence", "layer": "intelligence", "path": "apps/backend/intelligence/versions.ts", "exports": ["VERSION_REGISTRY", "isEmbeddingVersionCompatible"], "summary": "Registry: embeddingModel=local-hash-ngram-v1 (256 dims), rubricVersion=rubric-v1.0, promptVersion=skill-policy-v1.0, recommendationVersion=deterministic-v1.0." },
+    { "id": "intel:versions", "type": "intelligence", "layer": "intelligence", "path": "apps/backend/intelligence/versions.ts", "exports": ["VERSION_REGISTRY", "isEmbeddingVersionCompatible"], "summary": "Registry: embeddingModel=local-hash-ngram-v1 (256 dims), rubricVersion=rubric-v2.0, promptVersion=skill-policy-v2.0, recommendationVersion=deterministic-v1.0." },
     { "id": "intel:embeddings", "type": "intelligence", "layer": "intelligence", "path": "apps/backend/intelligence/embeddings.ts", "exports": ["tokenize", "generateLocalEmbedding", "cosineSimilarity", "toNumberArray"], "summary": "Zero-cost deterministic 256-dim L2-normalized Float32Array signed feature hashing (FNV-1a) with unigrams, bigrams, char 4-grams, CS concept synonym expansion." },
     { "id": "intel:vectorStore", "type": "intelligence", "layer": "intelligence", "path": "apps/backend/intelligence/vectorStore.ts", "exports": ["VectorRecord", "SearchQuery", "RankedSearchResult", "VectorStore", "buildVectorRecordFromEvidence"], "summary": "Exact cosine similarity + BinaryHeap Top-K + strict userId isolation + embedding version check + hybrid scoring." },
     { "id": "intel:rag", "type": "intelligence", "layer": "intelligence", "path": "apps/backend/intelligence/rag.ts", "exports": ["RagResult", "retrieveCandidateRagContext"], "summary": "Loads <=150 compatible SkillEvidence rows for user, builds VectorStore, caches results in retrievalCache, formats <=900-char contextBlock." },
@@ -80,7 +84,7 @@
 
     { "id": "fe:app", "type": "entrypoint", "layer": "frontend", "path": "apps/frontend/src/App.tsx", "summary": "React 19 + React Router 7 routes with ProtectedRoute wrapper and AuthProvider." },
     { "id": "fe:config", "type": "config", "layer": "frontend", "path": "apps/frontend/src/lib/config.ts", "exports": ["BACKEND_URL", "WS_BACKEND_URL"], "summary": "Localhost points to :3001; production uses same-origin relative URLs." },
-    { "id": "fe:api", "type": "module", "layer": "frontend", "path": "apps/frontend/src/lib/api.ts", "exports": ["api", "ADMIN_EMAIL", "isAdminUser", "InterviewCategory", "Difficulty", "SeniorityBand", "deriveSeniorityFromExperience", "PublicUser", "CATEGORY_META", "getApiError"], "summary": "Axios instance (withCredentials: true), central admin gate (adithyasairam19@gmail.com), mirrored seniority helper, category UI metadata." },
+    { "id": "fe:api", "type": "module", "layer": "frontend", "path": "apps/frontend/src/lib/api.ts", "exports": ["api", "isAdminUser", "InterviewCategory", "Difficulty", "SeniorityBand", "deriveSeniorityFromExperience", "PublicUser", "CATEGORY_META", "getApiError"], "summary": "Axios instance (withCredentials: true), server-issued isAdmin flag, mirrored seniority helper, category UI metadata." },
     { "id": "fe:authCtx", "type": "context", "layer": "frontend", "path": "apps/frontend/src/contexts/AuthContext.tsx", "summary": "Provides current user state, login/register/logout/refresh." },
     { "id": "fe:appShell", "type": "component", "layer": "frontend", "path": "apps/frontend/src/components/AppShell.tsx", "summary": "Sidebar/mobile nav ('interview studio', nav label 'Insights' for /intelligence)." },
     { "id": "fe:liveInterview", "type": "page", "layer": "frontend", "path": "apps/frontend/src/pages/LiveInterviewPage.tsx", "summary": "Live voice/text/DSA studio: nullable category init (location.state.category), reload/back-nav guard + localStorage draft/code persistence, Done/Evaluating redirect, DSA code editor gated on stage !== CLARIFY_AND_APPROACH, manual Done Speaking/Pause controls (no auto-cutoff), 20s contextual human check-in with Repeat/Hint buttons, parallel sentence-streamed word-by-word TTS subtitles, admin-only Deepgram badges." },
@@ -98,6 +102,12 @@
     { "id": "ext:github", "type": "external_api", "summary": "GitHub REST API for repository scraping." }
   ],
   "edges": [
+    { "from": "be:agents:orchestrator", "to": "judge:runner", "rel": "runs_javascript_tests" },
+    { "from": "judge:runner", "to": "judge:worker", "rel": "spawns" },
+    { "from": "judge:worker", "to": "judge:cases", "rel": "grades" },
+    { "from": "be:agents:dsaSelector", "to": "judge:cases", "rel": "filters_testable_ids" },
+    { "from": "be:agents:base", "to": "be:answerScores", "rel": "grades_answers" },
+    { "from": "be:result", "to": "be:answerScores", "rel": "grades_answers" },
     { "from": "be:index", "to": "be:auth:middleware", "rel": "uses_middleware" },
     { "from": "be:index", "to": "be:auth:routes", "rel": "mounts" },
     { "from": "be:index", "to": "be:routes:interviews", "rel": "mounts" },
@@ -186,7 +196,7 @@
     "Every agent rubric's weights MUST sum to 100 (validated at module load by validateRubricWeights).",
     "Seniority derivation logic is mirrored in apps/backend/agents/seniority.ts and apps/frontend/src/lib/api.ts; keep them in sync.",
     "All user-owned queries and VectorStore.search MUST filter by userId.",
-    "All model/vendor/infra UI telemetry is gated behind isAdminUser(user) for adithyasairam19@gmail.com.",
+    "All model/vendor/infra UI telemetry is gated behind isAdminUser(user) using ADMIN_USER_ID on the server.",
     "VectorStore only compares vectors matching VERSION_REGISTRY.embeddingModel; bump embeddingModel if changing embeddings.ts.",
     "Interview evaluation uses atomic updateMany (status notIn [Evaluating, Done]) to prevent duplicate concurrent scoring.",
     "DSA interviews always select 2 active DB questions, step CLARIFY_AND_APPROACH -> CODE -> WALKTHROUGH -> EDGE_CASES -> COMPLEXITY -> DONE, and hide the code editor during CLARIFY_AND_APPROACH.",

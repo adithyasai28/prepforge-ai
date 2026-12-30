@@ -59,31 +59,13 @@ export const githubAgent: AgentDefinition = {
     };
   },
   evaluate: async (ctx, history) => {
-    const result = await calculateResult(
-      history.map((h) => ({ type: h.type, message: h.message, createdAt: h.createdAt }))
-    );
-
-    const dimensions = RUBRIC.map((d) => ({
-      key: d.key,
-      label: d.label,
-      weight: d.weight,
-      score: result.score,
-      comment: "Derived from existing Gemini GitHub interview evaluation.",
-    }));
-
+    const result = await calculateResult(ctx, history, RUBRIC);
     return {
-      overallScore: result.score,
-      feedback: result.feedback,
-      dimensions,
-      strengths: [],
-      weaknesses: [],
-      missingConcepts: [],
-      suggestedImprovements: [],
-      topicsToRevise: [],
+      ...result,
       recommendedDifficulty:
-        result.score >= 8 ? "ADVANCED" : result.score >= 5 ? "INTERMEDIATE" : "BEGINNER",
+        result.overallScore >= 8 ? "ADVANCED" : result.overallScore >= 5 ? "INTERMEDIATE" : "BEGINNER",
       modelName: "gemini-3.5-flash",
-      modelVersion: "existing-result-ts",
+      modelVersion: "github-rubric-v2",
     };
   },
 };

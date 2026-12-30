@@ -1,41 +1,41 @@
 import { z } from "zod";
 import { GoogleGenAI } from "@google/genai";
+import { answerInstructions, answerScore, gradingTranscript, readAnswerScores } from "./agents/answerScores";
+import { computeWeightedScore } from "./agents/base";
+import type { AgentContext, EvaluationDimension, TurnMessage } from "./agents/types";
 
-const outputSchema = z.object({
-    feedback: z.string().describe("Feedback for the user"),
-    score: z.int().describe("Score out of 10 for their interview"),
-});
+const dimension = z.object({ score: z.number().min(0).max(10), comment: z.string().trim().min(1) });
 
-const RESULT_PROMPT = `
-    You are an expert evaluator. Your job is to evaluate the users interview. Give them a score out of 10
-    and also let them know any feedback you have about thier interview.
+function schemaFor(rubric: readonly EvaluationDimension[]) {
+  return z.object({
+    dimensionScores: z.object(Object.fromEntries(rubric.map(d => [d.key, dimension]))),
+    feedback: z.string(), answerScores: z.array(answerScore),
+    strengths: z.array(z.string()), weaknesses: z.array(z.string()),
+    missingConcepts: z.array(z.string()), suggestedImprovements: z.array(z.string()),
+    topicsToRevise: z.array(z.string()),
+  });
+}
 
-    Please return only a json which looks like this - 
-    {
-        feedback: string,
-        score: number
-    }
+export function parseGithubResult(raw: unknown, rubric: readonly EvaluationDimension[], history: TurnMessage[]) {
+  const { dimensionScores, answerScores, ...feedback } = schemaFor(rubric).parse(raw);
+  return { ...feedback, ...computeWeightedScore(rubric, dimensionScores),
+    answerScores: readAnswerScores(answerScores, history) };
+}
 
-    DO NOT RETURN ANY OTHER TEXT
-    {{USER_TRANSCRIPT}}
-`
-
-export async function calculateResult(messages: {type: "Assistant" | "User", message: string, createdAt: Date}[]) {
-    if (!process.env.GEMINI_API_KEY) {
-        throw new Error("GEMINI_API_KEY is not set in environment variables");
-    }
-
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
-        contents: RESULT_PROMPT.replace(`{{USER_TRANSCRIPT}}`, JSON.stringify(messages)),
-        config: {
-            responseMimeType: "application/json",
-            responseJsonSchema: z.toJSONSchema(outputSchema),
-        },
-    });
-    console.log(response.text!);
-    const result = outputSchema.parse(JSON.parse(response.text!));
-    return result;
-
+export async function calculateResult(ctx: AgentContext, history: TurnMessage[], rubric: readonly EvaluationDimension[]) {
+  if (!process.env.GEMINI_API_KEY) throw new Error("Missing Gemini API key");
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const response = await ai.models.generateContent({
+    model: "gemini-3.5-flash",
+    contents: gradingTranscript(history),
+    config: {
+      systemInstruction: `Evaluate this GitHub interview at ${ctx.seniorityTitle} level. ${ctx.seniorityGuidance}
+Score each dimension independently from 0 to 10 with transcript evidence. Explain missing evidence.
+Rubric: ${JSON.stringify(rubric)}
+${answerInstructions}`,
+      responseMimeType: "application/json",
+      responseJsonSchema: z.toJSONSchema(schemaFor(rubric)),
+    },
+  });
+  return parseGithubResult(JSON.parse(response.text ?? ""), rubric, history);
 }

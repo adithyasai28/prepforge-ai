@@ -59,8 +59,8 @@ function classifyFailure(err: unknown): FailureKind {
 export class BackgroundJobQueue {
   private readonly handlers = new Map<string, JobHandler>();
   private readonly heap = new BinaryHeap<QueuedEntry>((a, b) => {
-    if (a.nextRunAtMs !== b.nextRunAtMs) return a.nextRunAtMs - b.nextRunAtMs;
     if (a.priority !== b.priority) return a.priority - b.priority;
+    if (a.nextRunAtMs !== b.nextRunAtMs) return a.nextRunAtMs - b.nextRunAtMs;
     return a.enqueuedAtMs - b.enqueuedAtMs;
   });
   private readonly knownIds = new Set<string>();
@@ -72,6 +72,7 @@ export class BackgroundJobQueue {
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private running = false;
+  private polling = false;
   private shuttingDown = false;
 
   private processedCount = 0;
@@ -104,29 +105,13 @@ export class BackgroundJobQueue {
     priority?: number;
     maxRetries?: number;
   }): Promise<{ id: string; status: string; deduplicated: boolean }> {
-    const existing = await prisma.backgroundJob.findUnique({
+    const id = crypto.randomUUID();
+    const job = await prisma.backgroundJob.upsert({
       where: { idempotencyKey: params.idempotencyKey },
+      create: { ...params, id, payload: params.payload as any },
+      update: { idempotencyKey: params.idempotencyKey },
     });
-
-    if (existing) {
-      return { id: existing.id, status: existing.status, deduplicated: true };
-    }
-
-    if (this.heap.size >= this.maxQueueSize) {
-      throw new Error("Background job queue is at bounded capacity");
-    }
-
-    const job = await prisma.backgroundJob.create({
-      data: {
-        type: params.type,
-        payload: params.payload as any,
-        priority: params.priority ?? 5,
-        maxRetries: params.maxRetries ?? 3,
-        idempotencyKey: params.idempotencyKey,
-        status: "PENDING",
-        nextRunAt: new Date(),
-      },
-    });
+    if (job.id !== id) return { id: job.id, status: job.status, deduplicated: true };
 
     this.pushToHeap({
       id: job.id,
@@ -143,8 +128,10 @@ export class BackgroundJobQueue {
     if (this.running) return;
     this.running = true;
     this.shuttingDown = false;
-    await this.recoverFromDatabase();
+    // A temporary database outage at boot must not disable future polling.
+    await this.recoverFromDatabase().catch(err => console.error("[JobQueue] Startup recovery failed", err));
     this.timer = setInterval(() => {
+      void this.recoverFromDatabase().catch(err => console.error("[JobQueue] Poll failed", err));
       void this.drain();
     }, 1000);
   }
@@ -163,54 +150,44 @@ export class BackgroundJobQueue {
   }
 
   async recoverFromDatabase(): Promise<number> {
-    // Reset jobs left RUNNING during an abrupt crash back to PENDING
-    await prisma.backgroundJob.updateMany({
-      where: { status: "RUNNING" },
-      data: { status: "PENDING" },
-    });
-
-    const pending = await prisma.backgroundJob.findMany({
-      where: { status: "PENDING" },
-      orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
-      take: this.maxQueueSize,
-    });
-
-    let loaded = 0;
-    for (const job of pending) {
-      if (!this.knownIds.has(job.id) && !this.activeIds.has(job.id)) {
-        this.pushToHeap({
-          id: job.id,
-          priority: job.priority,
-          nextRunAtMs: job.nextRunAt.getTime(),
-          enqueuedAtMs: job.createdAt.getTime(),
+    if (this.polling) return 0;
+    this.polling = true;
+    try {
+      const stale = { status: "RUNNING" as const, updatedAt: { lt: new Date(Date.now() - 60000) } };
+      await prisma.backgroundJob.updateMany({
+        where: { ...stale, attempts: { gte: prisma.backgroundJob.fields.maxRetries } },
+        data: { status: "DEAD_LETTER", leaseToken: null, lastError: "Worker lease expired" },
+      });
+      await prisma.backgroundJob.updateMany({
+        where: stale, data: { status: "PENDING", leaseToken: null },
+      });
+      const pending = await prisma.backgroundJob.findMany({
+        where: { status: "PENDING", nextRunAt: { lte: new Date() } },
+        orderBy: [{ priority: "asc" }, { nextRunAt: "asc" }],
+        take: this.maxQueueSize,
+        select: { id: true, priority: true, nextRunAt: true, createdAt: true },
+      });
+      const before = this.heap.size;
+      for (const job of pending) {
+        if (!this.activeIds.has(job.id)) this.pushToHeap({
+          id: job.id, priority: job.priority,
+          nextRunAtMs: job.nextRunAt.getTime(), enqueuedAtMs: job.createdAt.getTime(),
         });
-        loaded++;
       }
+      const loaded = this.heap.size - before;
+      if (this.running) void this.drain();
+      return loaded;
+    } finally {
+      this.polling = false;
     }
-
-    if (loaded > 0) {
-      console.log(`[JobQueue] Recovered ${loaded} pending job(s) from PostgreSQL.`);
-      void this.drain();
-    }
-    return loaded;
   }
 
   async retryDeadLetterJob(jobId: string): Promise<boolean> {
-    const job = await prisma.backgroundJob.findUnique({ where: { id: jobId } });
-    if (!job || (job.status !== "DEAD_LETTER" && job.status !== "FAILED")) {
-      return false;
-    }
-
-    const updated = await prisma.backgroundJob.update({
-      where: { id: jobId },
-      data: {
-        status: "PENDING",
-        attempts: 0,
-        lastError: null,
-        failureKind: null,
-        nextRunAt: new Date(),
-      },
+    const [updated] = await prisma.backgroundJob.updateManyAndReturn({
+      where: { id: jobId, status: { in: ["DEAD_LETTER", "FAILED"] } },
+      data: { status: "PENDING", attempts: 0, leaseToken: null, lastError: null, failureKind: null, nextRunAt: new Date() },
     });
+    if (!updated) return false;
 
     this.pushToHeap({
       id: updated.id,
@@ -237,7 +214,8 @@ export class BackgroundJobQueue {
   }
 
   private pushToHeap(entry: QueuedEntry): void {
-    if (this.knownIds.has(entry.id)) return;
+    // Keep delayed retries in PostgreSQL until due so they cannot block ready work.
+    if (entry.nextRunAtMs > Date.now() || this.knownIds.has(entry.id) || this.heap.size >= this.maxQueueSize) return;
     this.knownIds.add(entry.id);
     this.heap.push(entry);
   }
@@ -253,38 +231,36 @@ export class BackgroundJobQueue {
       const entry = this.heap.pop()!;
       this.knownIds.delete(entry.id);
       this.activeIds.add(entry.id);
-      void this.executeJob(entry);
+      void this.executeJob(entry).catch(err => console.error("[JobQueue] Persistence failed", err));
     }
   }
 
   private async executeJob(entry: QueuedEntry): Promise<void> {
     const startMs = Date.now();
+    const leaseToken = crypto.randomUUID();
+    const owner = { id: entry.id, status: "RUNNING" as const, leaseToken };
+    let heartbeat: ReturnType<typeof setInterval> | undefined;
     try {
-      const job = await prisma.backgroundJob.findUnique({ where: { id: entry.id } });
-      if (!job || job.status !== "PENDING") return;
-
-      const handler = this.handlers.get(job.type);
-      if (!handler) {
-        throw new PermanentJobError(`No handler registered for job type '${job.type}'`);
-      }
-
-      await prisma.backgroundJob.update({
-        where: { id: job.id },
-        data: {
-          status: "RUNNING",
-          attempts: job.attempts + 1,
-          startedAt: new Date(),
-        },
+      const [job] = await prisma.backgroundJob.updateManyAndReturn({
+        where: { id: entry.id, status: "PENDING", nextRunAt: { lte: new Date() } },
+        data: { status: "RUNNING", attempts: { increment: 1 }, startedAt: new Date(), leaseToken },
       });
+      if (!job) return;
+      heartbeat = setInterval(() => {
+        void prisma.backgroundJob.updateMany({ where: owner, data: { updatedAt: new Date() } })
+          .catch(err => console.error("[JobQueue] Heartbeat failed", err));
+      }, 15000);
+      const handler = this.handlers.get(job.type);
+      if (!handler) throw new PermanentJobError("Missing job handler");
 
       const waitMs = Math.max(0, startMs - job.createdAt.getTime());
       const result = await handler(job.payload, job.id);
       const execMs = Date.now() - startMs;
 
-      await prisma.backgroundJob.update({
-        where: { id: job.id },
+      const finished = await prisma.backgroundJob.updateMany({
+        where: owner,
         data: {
-          status: "COMPLETED",
+          status: "COMPLETED", leaseToken: null,
           result: (result ?? null) as any,
           lastError: null,
           failureKind: null,
@@ -292,6 +268,7 @@ export class BackgroundJobQueue {
         },
       });
 
+      if (!finished.count) return;
       this.processedCount++;
       this.totalWaitMs += waitMs;
       this.totalExecMs += execMs;
@@ -300,13 +277,14 @@ export class BackgroundJobQueue {
       const kind = classifyFailure(err);
       this.failedCount++;
 
-      const job = await prisma.backgroundJob.findUnique({ where: { id: entry.id } }).catch(() => null);
+      const job = await prisma.backgroundJob.findFirst({ where: owner }).catch(() => null);
       if (job) {
         if (kind === "PERMANENT" || job.attempts >= job.maxRetries) {
           this.deadLetterCount++;
-          await prisma.backgroundJob.update({
-            where: { id: job.id },
+          await prisma.backgroundJob.updateMany({
+            where: owner,
             data: {
+              leaseToken: null,
               status: "DEAD_LETTER",
               failureKind: kind,
               lastError: errorMsg,
@@ -315,25 +293,21 @@ export class BackgroundJobQueue {
         } else {
           const backoffMs = this.baseBackoffMs * Math.pow(2, Math.max(0, job.attempts - 1));
           const nextRunAt = new Date(Date.now() + backoffMs);
-          await prisma.backgroundJob.update({
-            where: { id: job.id },
+          await prisma.backgroundJob.updateMany({
+            where: owner,
             data: {
+              leaseToken: null,
               status: "PENDING",
               failureKind: kind,
               lastError: errorMsg,
               nextRunAt,
             },
           });
-          this.pushToHeap({
-            id: job.id,
-            priority: job.priority,
-            nextRunAtMs: nextRunAt.getTime(),
-            enqueuedAtMs: job.createdAt.getTime(),
-          });
         }
       }
       console.error(`[JobQueue] Job ${entry.id} failed (${kind}):`, errorMsg);
     } finally {
+      if (heartbeat) clearInterval(heartbeat);
       this.activeIds.delete(entry.id);
       if (this.running && !this.shuttingDown) {
         void this.drain();

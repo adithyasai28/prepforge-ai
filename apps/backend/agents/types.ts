@@ -32,6 +32,7 @@ export interface DimensionScore {
 }
 
 export interface StructuredEvaluation {
+  answerScores?: { turn: number; score: number; comment: string }[];
   overallScore: number; // 0..10
   feedback: string;
   dimensions: DimensionScore[];
@@ -48,6 +49,7 @@ export interface StructuredEvaluation {
 export interface TurnMessage {
   type: "Assistant" | "User";
   message: string;
+  tests?: import("../judge/cases").TestReport;
   action?: TurnAction | null;
   createdAt: Date;
 }
@@ -67,6 +69,7 @@ export interface DsaQuestionRef {
   title: string;
   topic: string;
   difficulty: string;
+  contract?: string;
   sourceUrl?: string;
 }
 
@@ -81,7 +84,7 @@ export interface InterviewConfig {
   github?: string;
   topics?: string[];
   subjects?: string[];
-  language?: "C++" | "Java" | "Python" | "Agnostic";
+  language?: "JavaScript" | "C++" | "Java" | "Python" | "Agnostic";
   maxQuestions?: number;
   focus?: string;
   seniorityTitle?: string;

@@ -1,3 +1,4 @@
+import { suites } from "../judge/cases";
 import { prisma } from "../db";
 import type { Difficulty, DsaQuestionRef } from "./types";
 
@@ -14,13 +15,14 @@ function pickOne<T>(items: T[]): T {
 async function pickBestFromTopic(
   topic: string,
   tier: Difficulty,
-  excludeIds: Set<string>
+  excludeIds: Set<string>,
+  tested: boolean
 ): Promise<DsaQuestionRef | null> {
   const candidates = await prisma.dsaQuestion.findMany({
     where: {
       topic,
       status: "active",
-      id: { notIn: Array.from(excludeIds) },
+      id: { notIn: Array.from(excludeIds), ...(tested && { in: Object.keys(suites) }) },
     },
   });
 
@@ -59,11 +61,12 @@ async function pickBestFromTopic(
  */
 export async function selectDsaQuestionsForInterview(
   selectedTopics: string[],
-  tier: Difficulty
+  tier: Difficulty,
+  tested = false
 ): Promise<DsaQuestionRef[]> {
   const dbTopics = await prisma.dsaQuestion.groupBy({
     by: ["topic"],
-    where: { status: "active" },
+    where: { status: "active", ...(tested && { id: { in: Object.keys(suites) } }) },
     orderBy: { topic: "asc" },
   });
   const availableTopics = dbTopics.map((t) => t.topic);
@@ -88,7 +91,7 @@ export async function selectDsaQuestionsForInterview(
     const shuffled = [...normalizedSelected].sort(() => Math.random() - 0.5);
     for (const topic of shuffled) {
       if (chosen.length >= 2) break;
-      const q = await pickBestFromTopic(topic, tier, usedIds);
+      const q = await pickBestFromTopic(topic, tier, usedIds, tested);
       if (q) {
         chosen.push(q);
         usedIds.add(q.id);
@@ -97,7 +100,7 @@ export async function selectDsaQuestionsForInterview(
   } else if (normalizedSelected.length === 1) {
     const topic = normalizedSelected[0]!;
     for (let i = 0; i < 2; i++) {
-      const q = await pickBestFromTopic(topic, tier, usedIds);
+      const q = await pickBestFromTopic(topic, tier, usedIds, tested);
       if (q) {
         chosen.push(q);
         usedIds.add(q.id);
@@ -108,7 +111,7 @@ export async function selectDsaQuestionsForInterview(
     const shuffled = [...availableTopics].sort(() => Math.random() - 0.5);
     for (const topic of shuffled) {
       if (chosen.length >= 2) break;
-      const q = await pickBestFromTopic(topic, tier, usedIds);
+      const q = await pickBestFromTopic(topic, tier, usedIds, tested);
       if (q) {
         chosen.push(q);
         usedIds.add(q.id);
@@ -123,7 +126,7 @@ export async function selectDsaQuestionsForInterview(
     );
     for (const topic of remainingTopics) {
       if (chosen.length >= 2) break;
-      const q = await pickBestFromTopic(topic, tier, usedIds);
+      const q = await pickBestFromTopic(topic, tier, usedIds, tested);
       if (q) {
         chosen.push(q);
         usedIds.add(q.id);
@@ -131,13 +134,14 @@ export async function selectDsaQuestionsForInterview(
     }
   }
 
-  return chosen;
+  if (tested && chosen.length !== 2) throw new Error("Seed the JavaScript practice questions first");
+  return tested ? chosen.map(q => ({ ...q, contract: suites[q.id]!.contract })) : chosen;
 }
 
-export async function getActiveDsaTopics(): Promise<{ topic: string; count: number }[]> {
+export async function getActiveDsaTopics(tested = false): Promise<{ topic: string; count: number }[]> {
   const groups = await prisma.dsaQuestion.groupBy({
     by: ["topic"],
-    where: { status: "active" },
+    where: { status: "active", ...(tested && { id: { in: Object.keys(suites) } }) },
     _count: { _all: true },
     orderBy: { topic: "asc" },
   });

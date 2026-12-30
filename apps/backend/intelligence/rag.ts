@@ -1,3 +1,4 @@
+import { cacheRevision } from "../infra/idempotency";
 import { prisma } from "../db";
 import { retrievalCache } from "../infra/lruCache";
 import { buildVectorRecordFromEvidence, VectorStore, type RankedSearchResult } from "./vectorStore";
@@ -29,14 +30,18 @@ export interface RagResult {
  */
 export async function retrieveCandidateRagContext(params: {
   userId: string;
-  category: string;
+  category?: string;
   queryText: string;
   competency?: string;
   topK?: number;
 }): Promise<RagResult> {
   const start = Date.now();
   const topK = params.topK ?? 3;
-  const cacheKey = `rag:${params.userId}:${VERSION_REGISTRY.embeddingModel}:${params.category}:${params.competency || ""}:${params.queryText.slice(0, 80)}`;
+  const revision = await cacheRevision(params.userId);
+  const cacheKey = `rag:${params.userId}:${JSON.stringify([
+    revision, VERSION_REGISTRY.embeddingModel, params.category, params.competency, topK,
+    Bun.hash(params.queryText).toString(),
+  ])}`;
 
   const cached = retrievalCache.get(cacheKey) as Omit<RagResult, "cacheHit" | "latencyMs"> | undefined;
   if (cached) {

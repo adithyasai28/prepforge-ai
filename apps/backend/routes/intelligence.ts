@@ -14,7 +14,9 @@ intelligenceRouter.use(requireAuth);
 intelligenceRouter.get("/overview", async (req, res) => {
   try {
     const overview = await getCandidateIntelligenceOverview(req.user!.id);
-    res.json(overview);
+    if (req.user!.isAdmin) return res.json(overview);
+    const { infra, versions, cacheHit, ...publicData } = overview as Record<string, unknown>;
+    res.json(publicData);
   } catch (err) {
     console.error("Intelligence overview error:", err);
     res.status(500).json({ error: "Failed to load candidate intelligence" });
@@ -38,11 +40,20 @@ intelligenceRouter.post("/search", async (req, res) => {
       category,
       topK,
     });
-    res.json(result);
+    if (req.user!.isAdmin) return res.json(result);
+    res.json({ items: result.items.map(({ signals, finalScore, ...item }) => item) });
   } catch (err) {
     console.error("Semantic search error:", err);
     res.status(500).json({ error: "Semantic search failed" });
   }
+});
+
+intelligenceRouter.use((req, res, next) => {
+  if (!req.user?.isAdmin) {
+    res.status(403).json({ error: "Administrator access required" });
+    return;
+  }
+  next();
 });
 
 intelligenceRouter.get("/infra", async (_req, res) => {

@@ -83,6 +83,7 @@ export function deriveSeniorityFromExperience(experienceYears: number): Seniorit
 }
 
 export interface PublicUser {
+  isAdmin: boolean;
   id: string;
   username: string;
   email: string;
@@ -91,10 +92,8 @@ export interface PublicUser {
   updatedAt: string;
 }
 
-export const ADMIN_EMAIL = "adithyasairam19@gmail.com";
-
-export function isAdminUser(user?: { email?: string | null } | null): boolean {
-  return (user?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+export function isAdminUser(user?: PublicUser | null): boolean {
+  return user?.isAdmin === true;
 }
 
 export const CATEGORY_META: Record<

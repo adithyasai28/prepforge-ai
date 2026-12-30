@@ -132,7 +132,7 @@ export async function callQwenChat(
         temperature: options?.temperature ?? 0.4,
         max_tokens: options?.maxTokens ?? 400,
       },
-      { timeout: 60000 }
+      { timeout: (options?.maxTokens ?? 400) > 1024 ? 180000 : 60000 }
     );
 
     const content = res.data?.choices?.[0]?.message?.content;

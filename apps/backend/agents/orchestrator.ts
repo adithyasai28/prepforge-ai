@@ -1,3 +1,4 @@
+import { runCases } from "../judge/run";
 import { prisma } from "../db";
 import { scrapeGithub } from "../scrapers/github";
 import { getQwenModelId } from "../llm/qwen";
@@ -77,7 +78,8 @@ export async function createInterviewSession(params: {
   if (category === "DSA") {
     const selected = await selectDsaQuestionsForInterview(
       config.topics ?? [],
-      derivedDifficulty
+      derivedDifficulty,
+      config.language === "JavaScript"
     );
     extraConfig = {
       dsaQuestions: selected,
@@ -137,7 +139,7 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
       ...(ownerUserId ? { userId: ownerUserId } : {}),
     },
     include: {
-      conversations: { orderBy: { createdAt: "asc" } },
+      conversations: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       resume: true,
       user: { select: { experienceYears: true } },
     },
@@ -204,6 +206,7 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
     type: m.type,
     message: m.message,
     action: m.action as TurnAction | null,
+    tests: (m.meta as Pick<TurnMessage, "tests"> | null)?.tests,
     createdAt: m.createdAt,
   }));
 
@@ -318,6 +321,7 @@ export async function handleInterviewTurn(params: {
   const { interview, agent, ctx, history } = await loadScopedContext(interviewId, ownerUserId);
   const config = (interview.config ?? {}) as InterviewConfig;
 
+  if (interview.status === "Evaluating") throw new OrchestratorError(409, "Evaluation in progress.");
   if (interview.status === "Done") {
     throw new OrchestratorError(409, "This interview has already been completed.");
   }
@@ -357,6 +361,22 @@ export async function handleInterviewTurn(params: {
     }
   }
 
+  let tests: TurnMessage["tests"];
+  if (interview.category === "DSA" && config.language === "JavaScript" && action === "ANSWER") {
+    const q = config.dsaQuestions?.[config.dsaQuestionIndex ?? 0];
+    if (config.dsaStage === "CODE" && !trimmedCode) {
+      throw new OrchestratorError(400, "Use Submit Code to run the JavaScript tests.");
+    }
+    if (trimmedCode && q?.contract && config.dsaStage !== "CLARIFY_AND_APPROACH") {
+      if (trimmedCode.length > 16000) throw new OrchestratorError(400, "Limit solutions to 16,000 characters.");
+      try {
+        tests = await runCases(q.id, trimmedCode);
+      } catch {
+        throw new OrchestratorError(503, "Local test runner unavailable. Retry in a moment.");
+      }
+    }
+  }
+
   const displayUserMsg =
     action === "HINT"
       ? trimmedMsg || "Could I get a hint for this question?"
@@ -371,11 +391,14 @@ export async function handleInterviewTurn(params: {
       action,
       clientTurnId: clientTurnId || null,
       message: displayUserMsg,
-      meta: trimmedCode ? ({ hasCode: true, codeLength: trimmedCode.length } as any) : undefined,
+      meta: trimmedCode ? ({ hasCode: true, codeLength: trimmedCode.length, tests } as any) : undefined,
     },
   });
 
-  const turn = await agent.generateTurn(ctx, history, action, displayUserMsg);
+  const agentInput = tests
+    ? displayUserMsg + "\n[Local tests: " + tests.passed + "/" + tests.total + " passed, " + tests.errors + " errors.]"
+    : displayUserMsg;
+  const turn = await agent.generateTurn(ctx, history, action, agentInput);
 
   const assistantMsg = await prisma.message.create({
     data: {
@@ -424,6 +447,7 @@ export async function handleInterviewTurn(params: {
             totalQuestions: updatedConfig.dsaQuestions.length,
           }
         : null,
+    tests,
     duplicate: false,
   };
 }
@@ -464,31 +488,31 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
 
   try {
     const evalResult = await agent.evaluate(ctx, history);
-    await prisma.interview.update({
-      where: { id: interview.id },
-      data: {
-        status: "Done",
-        score: Math.round(evalResult.overallScore),
-        overallScore: evalResult.overallScore,
-        feedback: evalResult.feedback,
-        evaluation: evalResult as any,
-        modelName: evalResult.modelName,
-        modelVersion: evalResult.modelVersion ?? null,
-        completedAt: new Date(),
-      },
-    });
-
-    // Non-blocking background job -> publishes InterviewCompleted event
-    if (interview.userId) {
-      enqueueInterviewIntelligence({
-        interviewId: interview.id,
-        userId: interview.userId,
-        category: interview.category as InterviewCategory,
-        overallScore: evalResult.overallScore,
-      }).catch((err) => {
-        console.error("[Orchestrator] Failed to enqueue intelligence job:", err);
+    await prisma.$transaction(async tx => {
+      await tx.interview.update({
+        where: { id: interview.id },
+        data: {
+          status: "Done",
+          score: Math.round(evalResult.overallScore),
+          overallScore: evalResult.overallScore,
+          feedback: evalResult.feedback,
+          evaluation: evalResult as any,
+          modelName: evalResult.modelName,
+          modelVersion: evalResult.modelVersion ?? null,
+          completedAt: new Date(),
+        },
       });
-    }
+
+      // Persist the job atomically with the result.
+      if (interview.userId) {
+        await enqueueInterviewIntelligence(tx, {
+          interviewId: interview.id,
+          userId: interview.userId,
+          category: interview.category as InterviewCategory,
+          overallScore: evalResult.overallScore,
+        });
+      }
+    });
 
     return {
       status: "Done" as const,
