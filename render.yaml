@@ -1,22 +1,17 @@
-databases:
-  - name: prepforge-db
-    plan: free
-    databaseName: ai_interviewer
-    user: prepforge
-
 services:
   - type: web
     name: prepforge-backend
     runtime: node
     plan: free
-    rootDir: apps/backend
     buildCommand: |
       curl -fsSL https://bun.sh/install | bash
       export PATH="$HOME/.bun/bin:$PATH"
-      bun install
-      bunx prisma generate
+      bun install --frozen-lockfile
+      bun run --filter backend db:generate
+      bun run build
     startCommand: |
       export PATH="$HOME/.bun/bin:$PATH"
+      cd apps/backend
       bunx prisma migrate deploy
       bun run prisma/seed-dsa.ts
       bun index.ts
@@ -27,9 +22,9 @@ services:
       - key: PORT
         value: 3001
       - key: DATABASE_URL
-        fromDatabase:
-          name: prepforge-db
-          property: connectionString
+        sync: false
+      - key: DIRECT_URL
+        sync: false
       - key: OPENROUTER_API_KEY
         sync: false
       - key: OPENROUTER_MODEL

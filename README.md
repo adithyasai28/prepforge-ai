@@ -2,7 +2,9 @@
 
 [Local workers, cache coherence, admin setup and JavaScript grading](agent-docs/LOCAL_SYSTEM_DESIGN.md)
 
-> An open-source, full-stack technical interview studio powered by **6 specialized AI agents**, **Deepgram Aura-2 + Nova-3 voice**, a **474-question PostgreSQL DSA bank with a 5-stage coding editor workflow**, **dynamic `SKILL.md` seniority calibration**, an **optional local Qwen2.5-3B-Instruct MLX-LM LoRA pipeline**, and a **self-built zero-cost Candidate Intelligence Engine** (custom Binary-Heap Job Queue, EventBus, LRU+TTL Cache, Idempotency, Cosine Vector Store, RAG & Deterministic Recommender).
+PrepForge is a voice and text interview coach for GitHub projects, coding, CS fundamentals, system design, résumés and HR. It saves answers, code and feedback in PostgreSQL. Later sessions can revisit weak skills and ask about failures in a candidate’s design.
+
+The hosted app runs on **Render** with **Neon PostgreSQL** and **Prisma 7**. Deepgram handles speech. OpenRouter and optional local Qwen handle interview turns. The GitHub path also uses Gemini. Background jobs, caching and optional MiniLM inference run locally in the application environment.
 
 ---
 
@@ -77,7 +79,7 @@ flowchart TB
         QwenLocal["Qwen2.5-3B-Instruct (4-bit) + LoRA Adapter"]
     end
 
-    DB[("PostgreSQL 16 (Prisma 7)")]
+    DB[("Neon PostgreSQL + pgvector (Prisma 7)")]
 
     UI <--> Auth
     UI <--> Voice <--> DG
@@ -168,6 +170,8 @@ erDiagram
     User ||--o{ CandidateSkillProfile : tracks
     User ||--o{ SkillEvidence : records
     User ||--o{ Recommendation : receives
+    Interview ||--o{ PracticeAttempt : measures
+    User ||--o{ ReviewSchedule : schedules
     Resume ||--o{ Interview : grounds
     Interview ||--o{ Message : contains
 
@@ -377,7 +381,7 @@ bun install
 ### Step 2: Start PostgreSQL & Create Database
 **macOS (Homebrew):**
 ```bash
-brew install postgresql@16
+brew install postgresql@16 pgvector
 brew services start postgresql@16
 /opt/homebrew/opt/postgresql@16/bin/createdb ai_interviewer
 ```
@@ -387,7 +391,7 @@ brew services start postgresql@16
 docker run -d --name ai-interviewer-db \
   -e POSTGRES_PASSWORD=postgres \
   -e POSTGRES_DB=ai_interviewer \
-  -p 5432:5432 postgres:16
+  -p 5432:5432 pgvector/pgvector:pg16
 ```
 
 ### Step 3: Configure Environment Variables
@@ -442,20 +446,13 @@ bunx prisma studio
 
 ## 11. Deploying to Render
 
-This repo includes a ready-to-use [`render.yaml`](render.yaml) Blueprint:
+The hosted app uses a single Render web service, `prepforge-ai`, and a dedicated `prepforge` database on Neon. The backend serves the React build and the API on the same origin. The [Blueprint](render.yaml) describes a **new** service. Manage the existing service through its Render environment settings.
 
-1. Push this repository to GitHub (make sure `.env` is gitignored).
-2. Go to [Render Dashboard](https://dashboard.render.com/) → **New → Blueprint** and connect your repo.
-3. Render provisions:
-   - **PostgreSQL** (`prepforge-db`)
-   - **Backend Web Service** (`prepforge-backend` — runs `prisma migrate deploy`, seeds `DsaQuestion`, and starts `bun index.ts`)
-   - **Frontend Static Site** (`prepforge-frontend` — built from `apps/frontend`)
-4. In the Render dashboard, set the secret environment variables on `prepforge-backend`:
-   - `OPENROUTER_API_KEY`
-   - `GEMINI_API_KEY`
-   - `DEEPGRAM_API_KEY`
-5. Update `BACKEND_URL` in `apps/frontend/src/lib/config.ts` (or set `VITE_BACKEND_URL` / build env) to your deployed `https://prepforge-backend.onrender.com` URL.
-6. Verify health at `https://<your-backend>.onrender.com/health`.
+1. Create a PostgreSQL database on Neon with permission to enable `vector`. For an existing app, pause writes and workers, copy the schema and rows including `_prisma_migrations`, then compare per-table counts and checksums before switching.
+2. Set `DATABASE_URL` in Render using the Neon TLS connection string. The deployed service uses a direct URL. If using a pooled URL for traffic, set `DIRECT_URL` to the unpooled URL for the same database and branch. Prisma CLI falls back to `DATABASE_URL` when `DIRECT_URL` is empty.
+3. Set `OPENROUTER_API_KEY`, `GEMINI_API_KEY` and `DEEPGRAM_API_KEY` as service secrets. Keep development and test connections separate from production.
+4. Build from the repository root with `bun install --frozen-lockfile`, `bun run --filter backend db:generate` and `bun run build`. The Blueprint runs migrations and the DSA seed before startup. For a manually configured service, run `bunx prisma migrate deploy` from `apps/backend` before starting a version with schema changes.
+5. Verify [health](https://prepforge-ai-21cg.onrender.com/health) and the [database-backed topic list](https://prepforge-ai-21cg.onrender.com/api/v1/interviews/dsa-topics). If reverting after users have resumed practice, reconcile new writes before changing the connection back.
 
 ---
 
@@ -463,10 +460,10 @@ This repo includes a ready-to-use [`render.yaml`](render.yaml) Blueprint:
 
 ```bash
 # Backend unit tests (BinaryHeap, LruTtlCache, Embeddings, VectorStore, Recommender)
-cd apps/backend && bun test
+(cd apps/backend && bun test)
 
 # Backend TypeScript check
-cd apps/backend && bunx tsc --noEmit
+(cd apps/backend && bunx tsc --noEmit)
 
 # Optional ML dataset integrity check (duplicates & topic leakage)
 python3 ml/datasets/validate_dataset.py ml/datasets/v1
