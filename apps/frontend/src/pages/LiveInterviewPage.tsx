@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
+  ArrowLeft,
   Bot,
   Code2,
   ExternalLink,
   Lightbulb,
   Loader2,
+  MessageSquare,
   Mic,
   MicOff,
   PhoneOff,
@@ -78,6 +80,54 @@ function createLevelMeter(ctx: AudioContext, stream: MediaStream) {
   };
 }
 
+interface SubtitleState {
+  messageId: string;
+  fullText: string;
+  visibleText: string;
+  phase: "preparing" | "speaking";
+}
+
+interface WeightedToken {
+  text: string;
+  endWeight: number;
+}
+
+function buildWeightedTokens(text: string): { tokens: WeightedToken[]; totalWeight: number } {
+  const parts = text.match(/\S+\s*/g) || [];
+  let acc = 0;
+  const tokens: WeightedToken[] = parts.map((part) => {
+    const trimmed = part.trim();
+    // Base weight proportional to word length + slight natural pause on punctuation
+    let w = Math.max(1.5, trimmed.length * 0.45);
+    if (/[.!?]$/.test(trimmed)) w += 3.2;
+    else if (/[,;:]$/.test(trimmed)) w += 1.6;
+    if (part.includes("\n")) w += 1.8;
+    acc += w;
+    return { text: part, endWeight: acc };
+  });
+  return { tokens, totalWeight: acc || 1 };
+}
+
+function sliceByProgress(
+  tokens: WeightedToken[],
+  totalWeight: number,
+  progress: number
+): string {
+  if (progress <= 0) return "";
+  if (progress >= 1) return tokens.map((t) => t.text).join("");
+  const target = progress * totalWeight;
+  let out = "";
+  for (const t of tokens) {
+    out += t.text;
+    if (t.endWeight >= target) break;
+  }
+  return out.trimEnd();
+}
+
+function getDraftStorageKey(interviewId: string): string {
+  return `prepforge:interview-draft:${interviewId}`;
+}
+
 function getRecorderMimeType(): string | undefined {
   if (typeof MediaRecorder === "undefined") return undefined;
   return ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((t) =>
@@ -103,6 +153,8 @@ export function LiveInterviewPage() {
   const [liveTranscript, setLiveTranscript] = useState("");
   const [sending, setSending] = useState(false);
   const [aiSpeaking, setAiSpeaking] = useState(false);
+  const [subtitleState, setSubtitleState] = useState<SubtitleState | null>(null);
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [muted, setMuted] = useState(false);
   const [listening, setListening] = useState(false);
   const [userVoiceActive, setUserVoiceActive] = useState(false);
@@ -110,6 +162,7 @@ export function LiveInterviewPage() {
   const [userLevel, setUserLevel] = useState(0);
 
   const startedRef = useRef<string | null>(null);
+  const allowExitRef = useRef(false);
   const mutedRef = useRef(muted);
   const aiSpeakingRef = useRef(aiSpeaking);
   const listeningRef = useRef(listening);
@@ -118,6 +171,8 @@ export function LiveInterviewPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
+  const subtitleRafRef = useRef<number | null>(null);
+  const subtitleFallbackTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const sttSocketRef = useRef<WebSocket | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const userStreamRef = useRef<MediaStream | null>(null);
@@ -135,6 +190,78 @@ export function LiveInterviewPage() {
   listeningRef.current = listening;
   userVoiceActiveRef.current = userVoiceActive;
 
+  // Restore any unsaved draft/code for this interview on reload
+  useEffect(() => {
+    if (!interviewId) return;
+    try {
+      const raw = localStorage.getItem(getDraftStorageKey(interviewId));
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { draft?: string; code?: string };
+      if (typeof saved.draft === "string" && saved.draft) {
+        setDraft(saved.draft);
+        baseDraftRef.current = saved.draft;
+      }
+      if (typeof saved.code === "string" && saved.code) {
+        setCode(saved.code);
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+  }, [interviewId]);
+
+  // Persist unsaved draft/code locally so page reloads never lose candidate typing
+  useEffect(() => {
+    if (!interviewId || status !== "live") return;
+    try {
+      if (!draft && !code) {
+        localStorage.removeItem(getDraftStorageKey(interviewId));
+      } else {
+        localStorage.setItem(
+          getDraftStorageKey(interviewId),
+          JSON.stringify({ draft, code })
+        );
+      }
+    } catch {
+      // ignore quota errors
+    }
+  }, [code, draft, interviewId, status]);
+
+  // Warn before reloading/closing tab during an active interview
+  useEffect(() => {
+    if (status !== "live") return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (allowExitRef.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [status]);
+
+  // Intercept browser Back button while interview is live
+  useEffect(() => {
+    if (status !== "live") return;
+    window.history.pushState({ interviewGuard: true }, "");
+    const handlePopState = () => {
+      if (allowExitRef.current) return;
+      window.history.pushState({ interviewGuard: true }, "");
+      setShowLeaveModal(true);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [status]);
+
+  const clearSubtitleTimers = useCallback(() => {
+    if (subtitleRafRef.current) {
+      cancelAnimationFrame(subtitleRafRef.current);
+      subtitleRafRef.current = null;
+    }
+    if (subtitleFallbackTimerRef.current) {
+      clearInterval(subtitleFallbackTimerRef.current);
+      subtitleFallbackTimerRef.current = null;
+    }
+  }, []);
+
   const clearSilenceTimer = useCallback(() => {
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
@@ -143,6 +270,7 @@ export function LiveInterviewPage() {
   }, []);
 
   const stopSpeech = useCallback(() => {
+    clearSubtitleTimers();
     ttsAbortRef.current?.abort();
     ttsAbortRef.current = null;
     if (audioRef.current) {
@@ -158,14 +286,36 @@ export function LiveInterviewPage() {
     }
     setAiSpeaking(false);
     setAiLevel(0);
-  }, []);
+    setSubtitleState(null);
+  }, [clearSubtitleTimers]);
 
   const speakText = useCallback(
-    async (text: string) => {
+    async (text: string, messageId?: string) => {
       stopSpeech();
-      if (mutedRef.current || !text.trim()) return;
+      if (mutedRef.current || !text.trim()) {
+        setSubtitleState(null);
+        return;
+      }
+
       const controller = new AbortController();
       ttsAbortRef.current = controller;
+      const { tokens, totalWeight } = buildWeightedTokens(text);
+
+      if (messageId) {
+        setSubtitleState({
+          messageId,
+          fullText: text,
+          visibleText: "",
+          phase: "preparing",
+        });
+      }
+
+      // Safety fallback: if TTS takes too long to respond, reveal full text so user isn't stuck
+      const fetchTimeout = setTimeout(() => {
+        if (!controller.signal.aborted && audioRef.current === null) {
+          setSubtitleState(null);
+        }
+      }, 9000);
 
       try {
         const res = await fetch(`${BACKEND_URL}/api/v1/voice/tts`, {
@@ -174,42 +324,139 @@ export function LiveInterviewPage() {
           body: JSON.stringify({ text }),
           signal: controller.signal,
         });
+        clearTimeout(fetchTimeout);
         if (!res.ok) throw new Error(`TTS ${res.status}`);
         const blob = await res.blob();
-        if (controller.signal.aborted || mutedRef.current) return;
+        if (controller.signal.aborted || mutedRef.current) {
+          setSubtitleState(null);
+          return;
+        }
 
         const url = URL.createObjectURL(blob);
         audioUrlRef.current = url;
         const audio = new Audio(url);
         audioRef.current = audio;
-        audio.onplay = () => setAiSpeaking(true);
+
+        const syncLoop = () => {
+          if (controller.signal.aborted || audioRef.current !== audio) return;
+          if (messageId && Number.isFinite(audio.duration) && audio.duration > 0) {
+            const progress = Math.min(1, audio.currentTime / audio.duration);
+            const visible = sliceByProgress(tokens, totalWeight, progress);
+            setSubtitleState((prev) =>
+              prev && prev.messageId === messageId
+                ? { ...prev, visibleText: visible, phase: "speaking" }
+                : prev
+            );
+          }
+          if (!audio.paused && !audio.ended) {
+            subtitleRafRef.current = requestAnimationFrame(syncLoop);
+          }
+        };
+
+        audio.onplay = () => {
+          setAiSpeaking(true);
+          if (messageId) {
+            setSubtitleState((prev) =>
+              prev && prev.messageId === messageId ? { ...prev, phase: "speaking" } : prev
+            );
+            subtitleRafRef.current = requestAnimationFrame(syncLoop);
+          }
+        };
         audio.onended = () => {
+          clearSubtitleTimers();
           URL.revokeObjectURL(url);
           audioUrlRef.current = null;
           audioRef.current = null;
           setAiSpeaking(false);
           setAiLevel(0);
+          setSubtitleState(null);
         };
         audio.onerror = () => {
+          clearSubtitleTimers();
           setAiSpeaking(false);
           setAiLevel(0);
+          setSubtitleState(null);
         };
         await audio.play();
       } catch {
-        if (controller.signal.aborted || mutedRef.current) return;
+        clearTimeout(fetchTimeout);
+        if (controller.signal.aborted || mutedRef.current) {
+          setSubtitleState(null);
+          return;
+        }
         if (typeof window !== "undefined" && "speechSynthesis" in window) {
           const u = new SpeechSynthesisUtterance(text);
           u.lang = "en-US";
-          u.onstart = () => setAiSpeaking(true);
-          u.onend = () => setAiSpeaking(false);
-          u.onerror = () => setAiSpeaking(false);
+          let gotBoundary = false;
+
+          u.onstart = () => {
+            setAiSpeaking(true);
+            if (messageId) {
+              setSubtitleState((prev) =>
+                prev && prev.messageId === messageId ? { ...prev, phase: "speaking" } : prev
+              );
+              // Fallback timer in case browser voice doesn't emit onboundary events
+              const estMs = Math.max(1200, tokens.length * 360);
+              const startedAt = Date.now();
+              subtitleFallbackTimerRef.current = setInterval(() => {
+                if (gotBoundary || controller.signal.aborted) {
+                  clearSubtitleTimers();
+                  return;
+                }
+                const progress = Math.min(1, (Date.now() - startedAt) / estMs);
+                setSubtitleState((prev) =>
+                  prev && prev.messageId === messageId
+                    ? {
+                        ...prev,
+                        visibleText: sliceByProgress(tokens, totalWeight, progress),
+                        phase: "speaking",
+                      }
+                    : prev
+                );
+                if (progress >= 1) clearSubtitleTimers();
+              }, 100);
+            }
+          };
+
+          u.onboundary = (event) => {
+            if (!messageId || event.charIndex === undefined) return;
+            gotBoundary = true;
+            const endIdx = Math.min(
+              text.length,
+              event.charIndex + (event.charLength || 1)
+            );
+            const nextSpace = text.indexOf(" ", endIdx);
+            const sliceEnd = nextSpace === -1 ? text.length : nextSpace;
+            setSubtitleState((prev) =>
+              prev && prev.messageId === messageId
+                ? {
+                    ...prev,
+                    visibleText: text.slice(0, sliceEnd),
+                    phase: "speaking",
+                  }
+                : prev
+            );
+          };
+
+          u.onend = () => {
+            clearSubtitleTimers();
+            setAiSpeaking(false);
+            setSubtitleState(null);
+          };
+          u.onerror = () => {
+            clearSubtitleTimers();
+            setAiSpeaking(false);
+            setSubtitleState(null);
+          };
           window.speechSynthesis.speak(u);
+        } else {
+          setSubtitleState(null);
         }
       } finally {
         if (ttsAbortRef.current === controller) ttsAbortRef.current = null;
       }
     },
-    [stopSpeech]
+    [clearSubtitleTimers, stopSpeech]
   );
 
   const stopMic = useCallback(() => {
@@ -284,7 +531,7 @@ export function LiveInterviewPage() {
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, liveTranscript, sending]);
+  }, [messages, liveTranscript, sending, subtitleState?.visibleText]);
 
   const startOrResume = useCallback(async () => {
     if (!interviewId) return;
@@ -293,6 +540,14 @@ export function LiveInterviewPage() {
     try {
       const res = await api.post(`/api/v1/interviews/${interviewId}/start`, {});
       const data = res.data;
+
+      // If user reloaded or navigated back to an already finished/evaluating interview, go to results
+      if (data.status === "Done" || data.status === "Evaluating") {
+        allowExitRef.current = true;
+        navigate(`/result/${interviewId}`, { replace: true });
+        return;
+      }
+
       setCategory((data.category || "GITHUB") as InterviewCategory);
       setDifficulty(data.difficulty || "INTERMEDIATE");
       if (data.seniorityTitle) setSeniorityTitle(data.seniorityTitle);
@@ -308,11 +563,12 @@ export function LiveInterviewPage() {
             content: m.content,
           }))
         );
+        setSubtitleState(null);
+        toast.success("Interview resumed where you left off.");
       } else {
-        setMessages([
-          { id: data.messageId || crypto.randomUUID(), type: "Assistant", content: data.reply },
-        ]);
-        void speakText(data.reply);
+        const msgId = data.messageId || crypto.randomUUID();
+        setMessages([{ id: msgId, type: "Assistant", content: data.reply }]);
+        void speakText(data.reply, msgId);
       }
       setStatus("live");
     } catch (err) {
@@ -321,7 +577,7 @@ export function LiveInterviewPage() {
       setStatus("error");
       toast.error(msg);
     }
-  }, [interviewId, speakText]);
+  }, [interviewId, navigate, speakText]);
 
   useEffect(() => {
     if (!interviewId || startedRef.current === interviewId) return;
@@ -380,11 +636,12 @@ export function LiveInterviewPage() {
             setCode("");
           }
         }
+        const msgId = res.data.messageId || crypto.randomUUID();
         setMessages((prev) => [
           ...prev,
-          { id: res.data.messageId || crypto.randomUUID(), type: "Assistant", content: res.data.reply },
+          { id: msgId, type: "Assistant", content: res.data.reply },
         ]);
-        void speakText(res.data.reply);
+        void speakText(res.data.reply, msgId);
       } catch (err) {
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
         if (action === "ANSWER" && !submittedCode) setDraft(text);
@@ -497,10 +754,24 @@ export function LiveInterviewPage() {
     };
   }
 
+  function leaveInterviewToDashboard() {
+    allowExitRef.current = true;
+    setShowLeaveModal(false);
+    cleanup();
+    navigate("/");
+  }
+
   async function endInterview() {
+    allowExitRef.current = true;
+    setShowLeaveModal(false);
     setStatus("ending");
     cleanup();
     if (interviewId) {
+      try {
+        localStorage.removeItem(getDraftStorageKey(interviewId));
+      } catch {
+        // ignore
+      }
       api.post(`/api/v1/interviews/${interviewId}/complete`, {}).catch(() => {});
     }
     navigate(`/result/${interviewId}`);
@@ -509,6 +780,7 @@ export function LiveInterviewPage() {
   const meta = CATEGORY_META[category] ?? CATEGORY_META.GITHUB;
   const userSpeaking = listening && (userVoiceActive || userLevel > 0.06) && !aiSpeaking;
   const isDsa = category === "DSA" && dsaState !== null;
+  const showCodeEditor = isDsa && dsaState.currentStage !== "CLARIFY_AND_APPROACH";
   const activeDsaQ = isDsa
     ? dsaState.questions[dsaState.currentQuestionIndex] ?? dsaState.questions[0]
     : null;
@@ -534,6 +806,23 @@ export function LiveInterviewPage() {
     <main className="flex h-screen w-screen flex-col overflow-hidden bg-[#08090D] text-[#F4F5FA]">
       <header className="flex items-center justify-between border-b border-[#272B38] bg-[#101218] px-5 py-3.5">
         <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (status === "live") {
+                setShowLeaveModal(true);
+              } else {
+                allowExitRef.current = true;
+                cleanup();
+                navigate("/");
+              }
+            }}
+            className="gap-1.5 px-2 text-[#9298A8] hover:text-[#F4F5FA]"
+          >
+            <ArrowLeft className="size-4" />
+            <span className="hidden sm:inline">Back</span>
+          </Button>
           <span className={cn("rounded-full border px-2.5 py-0.5 font-mono text-[10px]", meta.badge)}>
             {meta.shortTitle}
           </span>
@@ -628,7 +917,17 @@ export function LiveInterviewPage() {
                   level={aiLevel}
                   speaking={aiSpeaking}
                   label="Interviewer"
-                  sublabel={sending ? "Thinking…" : muted ? "Muted" : meta.shortTitle}
+                  sublabel={
+                    sending
+                      ? "Thinking…"
+                      : subtitleState?.phase === "preparing"
+                        ? "Preparing voice…"
+                        : aiSpeaking
+                          ? "Speaking…"
+                          : muted
+                            ? "Muted"
+                            : meta.shortTitle
+                  }
                   icon={Bot}
                   accent="violet"
                 />
@@ -645,6 +944,9 @@ export function LiveInterviewPage() {
               <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-2xl border border-[#272B38] bg-[#101218] p-4">
                 {messages.map((m) => {
                   const isAi = m.type === "Assistant";
+                  const isSubtitled = isAi && subtitleState?.messageId === m.id;
+                  const isPreparingVoice = isSubtitled && subtitleState.phase === "preparing";
+                  const displayedText = isSubtitled ? subtitleState.visibleText : m.content;
                   return (
                     <div
                       key={m.id}
@@ -668,7 +970,22 @@ export function LiveInterviewPage() {
                             : "rounded-tr-sm bg-[#8B7CFF] text-[#08090D]"
                         )}
                       >
-                        {m.content}
+                        {isPreparingVoice ? (
+                          <span className="inline-flex items-center gap-2 text-[#9298A8]">
+                            <Loader2 className="size-3.5 animate-spin text-[#8B7CFF]" />
+                            Speaking shortly…
+                          </span>
+                        ) : (
+                          <>
+                            {displayedText}
+                            {isSubtitled && (
+                              <span
+                                aria-hidden="true"
+                                className="ml-0.5 inline-block h-3.5 w-1 animate-pulse rounded-sm bg-[#8B7CFF] align-middle"
+                              />
+                            )}
+                          </>
+                        )}
                       </div>
                     </div>
                   );
@@ -732,51 +1049,67 @@ export function LiveInterviewPage() {
                   </h2>
                 </div>
 
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#272B38] bg-[#08090D]">
-                  <div className="flex items-center justify-between border-b border-[#272B38] bg-[#171A23] px-3 py-2">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] text-[#F4F5FA]">
-                      <Code2 className="size-3.5 text-[#43D9E8]" />
-                      Code Editor
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-[#9298A8]">
-                        {code.split("\n").length} lines
+                {showCodeEditor ? (
+                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#272B38] bg-[#08090D]">
+                    <div className="flex items-center justify-between border-b border-[#272B38] bg-[#171A23] px-3 py-2">
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] text-[#F4F5FA]">
+                        <Code2 className="size-3.5 text-[#43D9E8]" />
+                        Code Editor
                       </span>
-                      <button
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[10px] text-[#9298A8]">
+                          {code.split("\n").length} lines
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCode("")}
+                          className="text-[11px] text-[#9298A8] hover:text-[#FF647C]"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+                    <textarea
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      onKeyDown={handleCodeKeyDown}
+                      spellCheck={false}
+                      placeholder={`// Write your solution for "${activeDsaQ.title}" here...\n// Use Tab to indent. Click "Submit Code" when ready.`}
+                      className="min-h-[180px] flex-1 resize-none bg-[#08090D] p-3.5 font-mono text-xs leading-relaxed text-[#F4F5FA] placeholder:text-[#9298A8]/50 focus:outline-none"
+                    />
+                    <div className="flex items-center justify-between border-t border-[#272B38] bg-[#101218] px-3 py-2.5">
+                      <span className="text-[11px] text-[#9298A8]">
+                        {dsaState.currentStage === "CODE"
+                          ? "Ready for your code submission!"
+                          : "You can review or update your submitted code."}
+                      </span>
+                      <Button
                         type="button"
-                        onClick={() => setCode("")}
-                        className="text-[11px] text-[#9298A8] hover:text-[#FF647C]"
+                        size="sm"
+                        disabled={sending || status !== "live" || !code.trim()}
+                        onClick={() => void sendAction("ANSWER", draft || undefined, code)}
+                        className="gap-1.5 bg-[#42C98B] text-[#08090D] hover:bg-[#52D99B]"
                       >
-                        Clear
-                      </button>
+                        {sending ? <Loader2 className="size-3.5 animate-spin" /> : <Code2 className="size-3.5" />}
+                        Submit Code
+                      </Button>
                     </div>
                   </div>
-                  <textarea
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    onKeyDown={handleCodeKeyDown}
-                    spellCheck={false}
-                    placeholder={`// Write your solution for "${activeDsaQ.title}" here...\n// Use Tab to indent. Click "Submit Code" when ready.`}
-                    className="min-h-[180px] flex-1 resize-none bg-[#08090D] p-3.5 font-mono text-xs leading-relaxed text-[#F4F5FA] placeholder:text-[#9298A8]/50 focus:outline-none"
-                  />
-                  <div className="flex items-center justify-between border-t border-[#272B38] bg-[#101218] px-3 py-2.5">
-                    <span className="text-[11px] text-[#9298A8]">
-                      {dsaState.currentStage === "CODE"
-                        ? "Ready for your code submission!"
-                        : "Explain approach first, then submit code when prompted."}
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={sending || status !== "live" || !code.trim()}
-                      onClick={() => void sendAction("ANSWER", draft || undefined, code)}
-                      className="gap-1.5 bg-[#42C98B] text-[#08090D] hover:bg-[#52D99B]"
-                    >
-                      {sending ? <Loader2 className="size-3.5 animate-spin" /> : <Code2 className="size-3.5" />}
-                      Submit Code
-                    </Button>
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#272B38] bg-[#0C0E14] px-6 py-10 text-center">
+                    <div className="grid size-11 place-items-center rounded-full border border-[#8B7CFF]/30 bg-[#8B7CFF]/10 text-[#8B7CFF]">
+                      <MessageSquare className="size-5" />
+                    </div>
+                    <h3 className="mt-4 text-sm font-semibold text-[#F4F5FA]">
+                      Discussion Stage — No Code Yet
+                    </h3>
+                    <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#9298A8]">
+                      Start by asking clarifying questions and explaining your high-level approach.
+                      The code editor will unlock automatically in{" "}
+                      <span className="font-mono text-[#43D9E8]">Step 2: Code</span>.
+                    </p>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
@@ -859,6 +1192,46 @@ export function LiveInterviewPage() {
           </div>
         </div>
       </footer>
+
+      {showLeaveModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-[#272B38] bg-[#101218] p-6 shadow-2xl">
+            <h2 className="text-base font-semibold text-[#F4F5FA]">Leave active interview?</h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#9298A8]">
+              Your conversation and any unsaved draft/code are saved automatically. You can resume
+              anytime from <span className="text-[#F4F5FA]">Interview History</span>, or end now
+              to generate your evaluation.
+            </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowLeaveModal(false)}
+                className="border-[#272B38] bg-[#171A23] text-[#F4F5FA]"
+              >
+                Stay
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={leaveInterviewToDashboard}
+                className="border-[#F5B85C]/40 bg-[#F5B85C]/10 text-[#F5B85C] hover:bg-[#F5B85C]/20"
+              >
+                Leave &amp; Resume Later
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => void endInterview()}
+                className="gap-1.5"
+              >
+                <PhoneOff className="size-3.5" />
+                End &amp; Evaluate
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

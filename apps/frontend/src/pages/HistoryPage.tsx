@@ -75,11 +75,12 @@ export function HistoryPage() {
           {items.map((item) => {
             const meta = CATEGORY_META[item.category];
             const isDone = item.status === "Done";
+            const goToResult = isDone || item.status === "Evaluating";
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => navigate(isDone ? `/result/${item.id}` : `/interview/${item.id}`)}
+                onClick={() => navigate(goToResult ? `/result/${item.id}` : `/interview/${item.id}`)}
                 className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#272B38] bg-[#101218] px-5 py-4 text-left transition-colors hover:bg-[#171A23]"
               >
                 <div className="min-w-0">
