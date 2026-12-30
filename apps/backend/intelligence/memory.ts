@@ -63,8 +63,9 @@ function skillFor(
     questionTopic?: string;
     failureScenario?: boolean;
   } | null;
-  const target=(question.meta as {targetSkill?:string}|null)?.targetSkill;
-  if(target)return target;
+  const target = (question.meta as { targetSkill?: string } | null)
+    ?.targetSkill;
+  if (target) return target;
   const text = question.message.replace(/You said “[^”]*”\. /g, "").trim();
   if (category === "DSA" && meta?.questionTopic && !/complexity/i.test(text))
     return meta.questionTopic;
@@ -264,7 +265,16 @@ export async function progress(userId: string) {
   }
   const traces = [...groups.entries()].map(([key, group]) => {
     const { skill, category, difficulty, total, independent } = group[0]!;
+    const source = group.find(
+      (a) => a.kind === "independent" && a.score !== null,
+    );
     return {
+      source: source && {
+        messageId: source.messageId,
+        interviewId: source.interviewId,
+        feedback: source.feedback,
+        createdAt: source.createdAt,
+      },
       skill,
       category,
       difficulty,

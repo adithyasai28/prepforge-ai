@@ -92,6 +92,7 @@ export function IntelligencePage() {
   const { user } = useAuth();
   const isAdmin = isAdminUser(user);
   const navigate = useNavigate();
+  const [view,setView]=useState("Practice");
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,17 +136,11 @@ export function IntelligencePage() {
     <AppShell>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-[#43D9E8]">
-            {isAdmin ? "Candidate Intelligence Engine · Admin" : "Performance Insights"}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F4F5FA] sm:text-3xl">
-            {isAdmin ? "Readiness, Retrieval & Recommendations" : "Progress & Recommendations"}
-          </h1>
-          <p className="mt-1 text-xs text-[#9298A8]">
-            {isAdmin
-              ? "Zero-cost local infrastructure: Binary-Heap Job Queue, EventBus, LRU+TTL Cache, Cosine Vector Search & Deterministic Ranker."
-              : "Track your readiness, search past interview questions, and focus on what to practice next."}
-          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Performance Insights</h1>
+          <nav aria-label="Insights views" className="mt-4 flex gap-2">
+            {["Practice","History & search"].map(tab=>
+              <button key={tab} onClick={()=>setView(tab)} aria-pressed={view===tab} className="rounded-lg px-3 py-2 text-sm text-slate-400 aria-pressed:bg-violet-400/15 aria-pressed:text-violet-200">{tab}</button>)}
+          </nav>
         </div>
         <Button
           variant="outline"
@@ -164,7 +159,7 @@ export function IntelligencePage() {
         </div>
       ) : !data ? null : (
         <div className="space-y-6">
-          <SkillProgress />
+          {view==="Practice"? <SkillProgress /> : <>
           <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
             <h2 className="font-semibold">Readiness by interview type</h2>
             <p className="my-2 text-xs text-slate-400">Latest practice scores, oldest first. Select a score to replay the interview.</p>
@@ -209,7 +204,7 @@ export function IntelligencePage() {
                   Embedding & Rubric Versions
                 </p>
                 <div className="mt-2 space-y-1 font-mono text-[11px] text-[#43D9E8]">
-                  <div>embed: {String(data.versions.embeddingModel)}</div>
+                  <div>embed: {String(data.versions.neuralModel)}</div>
                   <div>rubric: {String(data.versions.rubricVersion)}</div>
                   <div>prompt: {String(data.versions.promptVersion)}</div>
                 </div>
@@ -223,7 +218,7 @@ export function IntelligencePage() {
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[#F4F5FA]">
                 <Search className="size-4 text-[#43D9E8]" />
                 {isAdmin
-                  ? "Semantic History Search (Local Cosine Vector Store + Hybrid Ranker)"
+                  ? "Hybrid search · MiniLM and PostgreSQL"
                   : "Search Past Interview Questions"}
               </h2>
               {isAdmin && searchMeta && (
@@ -289,7 +284,7 @@ export function IntelligencePage() {
             <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">
               <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#F4F5FA]">
                 <TrendingUp className="size-4 text-[#42C98B]" />
-                Skill-Level Performance
+                Interview categories
               </h2>
               {data.profiles.length === 0 ? (
                 <p className="text-xs text-[#9298A8]">
@@ -396,6 +391,7 @@ export function IntelligencePage() {
               </div>
             </section>
           )}
+          </>}
         </div>
       )}
     </AppShell>

@@ -181,6 +181,11 @@ try {
   console.log("Daily review OK");
   await page.goto(origin + "/intelligence");
   await page.getByText("Cache stampede", { exact: true }).first().waitFor();
+  await page.getByRole("link",{name:"Start focused drill"}).click();
+  await page.getByRole("button",{name:/Start .* Interview/}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("concept"),"Cache Stampede");
+  await page.goto(origin+"/intelligence");
+  await page.getByRole("button",{name:"History & search"}).click();
   await page.getByRole("button", { name: "4", exact: true }).click();
   await page.getByText("Below 6 or skipped").click();
   await page
