@@ -27,6 +27,16 @@ intelligenceRouter.post("/plan", async (req,res)=>{
   res.json(plan(description,skills.success ? skills.data.skills : [],company));
 });
 
+intelligenceRouter.get("/reviews", async (req, res) => {
+  const cards = await prisma.skillEvidence.findMany({
+    where: { userId: req.user!.id },
+    select: { id: true, question: true, answer: true, category: true, score: true, interviewId: true, improvements: true, strengths: true },
+    orderBy: [{createdAt: "desc"}, {id: "asc"}],
+    take: 120,
+  });
+  res.set("Cache-Control", "private, no-store").json({ cards });
+});
+
 intelligenceRouter.get("/overview", async (req, res) => {
   try {
     const overview = await getCandidateIntelligenceOverview(req.user!.id);

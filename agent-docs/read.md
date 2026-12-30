@@ -1,5 +1,7 @@
 # read.md — Agentic Coding Editor Handoff Guide (PrepForge AI)
 
+[Feature branch order and browser verification](PHASES.md)
+
 [Local workers, cache coherence, admin setup and JavaScript grading](LOCAL_SYSTEM_DESIGN.md)
 
 > **Purpose:** Give this file to any agentic coding editor (Cursor, Claude Code, Antigravity, Codex, etc.) at the start of a task to understand and extend **PrepForge AI** with minimal token/credit usage.  

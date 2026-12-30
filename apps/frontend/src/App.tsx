@@ -1,3 +1,4 @@
+import { ReviewPage } from "./pages/ReviewPage";
 import { DesignPage } from "./pages/DesignPage";
 import { PlanPage } from "./pages/PlanPage";
 import "../styles/globals.css";
@@ -35,6 +36,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/reviews" element={<ProtectedRoute><ReviewPage/></ProtectedRoute>} />
           <Route path="/design" element={<ProtectedRoute><DesignPage/></ProtectedRoute>} />
           <Route path="/plan" element={<ProtectedRoute><PlanPage/></ProtectedRoute>} />
           <Route path="/login" element={<LoginPage />} />
