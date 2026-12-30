@@ -60,3 +60,35 @@ test("no invented gaps across microphone restarts, silence or missing timestamps
   t.reset();
   expect(t.summary()).toBeUndefined();
 });
+
+test("filler and repetition counts use spoken tokens only and discard superseded interim words", () => {
+  const t = new SpeechTracker();
+  t.start();
+  t.add(
+    [
+      { word: "um", start: 0, end: 0.1 },
+      { word: "um", start: 0.1, end: 0.2 },
+    ],
+    false,
+  );
+  t.add(
+    [
+      { word: "uh", start: 0, end: 0.1 },
+      { word: "we", start: 0.1, end: 0.3 },
+    ],
+    true,
+  );
+  t.add(
+    [
+      { word: "We", start: 0.4, end: 0.6 },
+      { word: "cache", start: 1.6, end: 2 },
+    ],
+    true,
+  );
+  expect(t.summary()?.delivery).toEqual({
+    fillers: 1,
+    repeats: 1,
+    longestRun: 3,
+  });
+  expect(JSON.stringify(t.summary())).not.toContain("cache");
+});

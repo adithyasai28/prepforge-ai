@@ -121,7 +121,7 @@ try {
       const data = url.pathname.endsWith("/message") ? route.request().postDataJSON() : undefined;
       const response = await route.fetch({
         ...(data?.message === "I don't know" && {postData:{...data,speech:{
-          words:32,durationMs:20000,pauses:2,longestMs:2100,provisional:false
+          words:32,durationMs:20000,pauses:2,longestMs:2100,provisional:false,delivery:{fillers:2,repeats:1,longestRun:15}
         }}}),
         url: origin + url.pathname + url.search,
         headers: {
@@ -318,6 +318,8 @@ try {
   await page.getByText(/Answer score 0\/10/).first().waitFor();
   await page.getByText("Missing here").first().waitFor();
   await page.getByText("Speaking flow").waitFor();
+  await page.getByText(/Recognized fillers/).first().waitFor();
+  assert(!prompts.at(-1)?.includes("longestRun"));
   await page.getByText(/6.0 pauses.min.*96 words.min/).first().waitFor();
   assert(!prompts.at(-1)?.includes("longestMs"));
   await page.getByLabel("Shape 3 Replica").waitFor();

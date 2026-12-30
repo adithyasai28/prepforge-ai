@@ -60,6 +60,7 @@ export function attachDeepgramSttProxy(server: Server) {
       language: "en",
       smart_format: "true",
       punctuate: "true",
+      filler_words: "true",
       interim_results: "true",
       endpointing: "700",
       utterance_end_ms: "1500",

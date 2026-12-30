@@ -54,7 +54,12 @@ export const speechSchema = z.object({
   pauses: z.number().int().nonnegative(),
   longestMs: z.number().int().nonnegative(),
   provisional: z.boolean(),
-}).refine(s => s.pauses < s.words && s.longestMs <= s.durationMs &&
+  delivery:z.object({
+    fillers:z.number().int().nonnegative(),
+    repeats:z.number().int().nonnegative(),
+    longestRun:z.number().int().positive(),
+  }).optional(),
+}).refine(s => (!s.delivery || (s.delivery.fillers+s.delivery.repeats<=s.words && s.delivery.longestRun<=s.words)) && s.pauses < s.words && s.longestMs <= s.durationMs &&
   (s.pauses === 0 ? s.longestMs === 0 : s.longestMs >= 1500 && s.longestMs + (s.pauses-1)*1500 <= s.durationMs));
 
 export interface TurnMessage {
