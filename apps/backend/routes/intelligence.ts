@@ -1,4 +1,4 @@
-import { progress } from "../intelligence/memory";
+import { progressReport } from "../intelligence/memory";
 import { plan } from "../intelligence/plan";
 import { z } from "zod";
 import { Router } from "express";
@@ -31,7 +31,24 @@ intelligenceRouter.post("/plan", async (req,res)=>{
 intelligenceRouter.get("/progress", async (req, res) => {
   res
     .set("Cache-Control", "private, no-store")
-    .json({ skills: await progress(req.user!.id) });
+    .json(await progressReport(req.user!.id));
+});
+
+intelligenceRouter.post("/drills", async (req, res) => {
+  const input = z.object({ messageId: z.string().min(1).max(128) }).safeParse(req.body);
+  if (!input.success) return res.sendStatus(400);
+  await prisma.practiceAttempt.updateMany({
+    where: {
+      messageId: input.data.messageId,
+      submissionId: "original",
+      kind: "independent",
+      score: { lt: 7 },
+      drillOpenedAt: null,
+      interview: { userId: req.user!.id, status: "Done", category: "SYSTEM_DESIGN" },
+    },
+    data: { drillOpenedAt: new Date() },
+  });
+  res.sendStatus(204);
 });
 
 const scheduleEntry = z

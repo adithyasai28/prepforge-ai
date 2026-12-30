@@ -1,3 +1,4 @@
+import { forecast } from "./forecast";
 import { mastery, prerequisites, practiceConcept } from "./tracing";
 import { prisma } from "../db";
 import type { Interview, Message, Prisma } from "../generated/prisma/client";
@@ -189,6 +190,10 @@ export async function ensureMemory(userId: string, interviewId?: string) {
 }
 
 export async function progress(userId: string) {
+  return (await progressReport(userId)).skills;
+}
+
+export async function progressReport(userId: string) {
   await ensureMemory(userId);
   // Rank before joining message bodies. A long series of retries must never
   // crowd independent answers out of the trend.
@@ -247,28 +252,47 @@ export async function progress(userId: string) {
     },
     select: {
       skill: true,
+      drillOpenedAt: true,
+      createdAt: true,
+      interviewId: true,
+      question: { select: { message: true } },
       score: true,
       interview: { select: { category: true, difficulty: true } },
     },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
   const history = new Map<string, number[]>();
+  const observations = [];
   for (const row of rows) {
     const key = JSON.stringify([
       row.interview.category,
       row.skill.toLowerCase(),
       row.interview.difficulty,
     ]);
+    if (row.skill !== "General")
+      observations.push({
+        key,
+        score: row.score!,
+        createdAt: row.createdAt,
+        interviewId: row.interviewId,
+        drillOpenedAt: row.drillOpenedAt,
+        prompt: row.question.message
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, " ")
+          .trim(),
+      });
     const scores = history.get(key) ?? [];
     scores.push(row.score!);
     history.set(key, scores);
   }
+  const { report, probabilities } = forecast(observations);
   const traces = [...groups.entries()].map(([key, group]) => {
     const { skill, category, difficulty, total, independent } = group[0]!;
     const source = group.find(
       (a) => a.kind === "independent" && a.score !== null,
     );
     return {
+      chance: probabilities.get(key) ?? null,
       source: source && {
         messageId: source.messageId,
         interviewId: source.interviewId,
@@ -311,8 +335,11 @@ export async function progress(userId: string) {
         ),
     };
   });
-  return traces.map((trace) => ({
-    ...trace,
-    prerequisites: prerequisites(trace, traces),
-  }));
+  return {
+    forecast: report,
+    skills: traces.map((trace) => ({
+      ...trace,
+      prerequisites: prerequisites(trace, traces),
+    })),
+  };
 }

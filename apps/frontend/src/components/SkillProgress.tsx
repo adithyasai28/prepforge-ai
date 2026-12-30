@@ -9,7 +9,17 @@ const labels = {
   retry: "Practice retry",
   skip: "Skipped",
 };
+type Forecast = {
+  opened: number;
+  assessed: number;
+  improved: number;
+  recovered: number;
+  examples: number;
+  minimum: number;
+  active: boolean;
+};
 type Progress = {
+  chance: number | null;
   source?: {
     messageId: string;
     interviewId: string;
@@ -44,6 +54,7 @@ type Progress = {
 };
 
 export function SkillProgress() {
+  const [forecast, setForecast] = useState<Forecast>();
   const [skills, setSkills] = useState<Progress[]>();
   const [query, setQuery] = useState("");
   const [failed, setFailed] = useState(false);
@@ -53,7 +64,10 @@ export function SkillProgress() {
     const request = new AbortController();
     api
       .get("/api/v1/intelligence/progress", { signal: request.signal })
-      .then((r) => setSkills(r.data.skills))
+      .then((r) => {
+        setSkills(r.data.skills);
+        setForecast(r.data.forecast);
+      })
       .catch(() => {
         if (!request.signal.aborted) setFailed(true);
       });
@@ -116,6 +130,14 @@ export function SkillProgress() {
             <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
               <Link
                 className="rounded-lg bg-violet-300 px-4 py-2 font-semibold text-violet-950"
+                onClick={() => {
+                  if (canDrill && evidence)
+                    void api
+                      .post("/api/v1/intelligence/drills", {
+                        messageId: evidence.messageId,
+                      })
+                      .catch(() => {});
+                }}
                 to={
                   canDrill
                     ? "/setup/SYSTEM_DESIGN?concept=" +
@@ -190,6 +212,25 @@ export function SkillProgress() {
           Up to five recent independent scores per skill and difficulty, oldest
           first. Open a skill to review hints, follow-ups and retries.
         </p>
+        {forecast && !!skills?.length && (
+          <div className="mb-3 space-y-1 rounded-lg bg-white/5 p-3 text-xs text-slate-300">
+            <p>
+              {forecast.active
+                ? "Forecasts estimate your chance of scoring 7/10 or higher today on a new question without hints."
+                : forecast.examples < forecast.minimum
+                  ? `Personal forecast · ${forecast.examples} of ${forecast.minimum} independent retests collected. Answer new questions on the same skills in later interviews.`
+                  : "Forecast withheld until your history includes enough varied scores and predictions beat your usual pass rate."}
+            </p>
+            {!!forecast.opened && (
+              <p>
+                Focused drills opened · {forecast.opened}.{" "}
+                {forecast.assessed
+                  ? `On the next fresh question, ${forecast.improved} of ${forecast.assessed} scores improved and ${forecast.recovered} reached 7/10.`
+                  : "Waiting for a new independent answer at the same difficulty."}
+              </p>
+            )}
+          </div>
+        )}
         {failed ? (
           <p>Couldn’t load progress. Select Refresh to try again.</p>
         ) : !filtered ? (
@@ -217,6 +258,11 @@ export function SkillProgress() {
               >
                 <summary className="cursor-pointer">
                   <span className="font-medium">{s.skill}</span>
+                  {s.chance != null && (
+                    <span className="ml-3 text-xs text-violet-200">
+                      {s.chance}% chance of 7/10+
+                    </span>
+                  )}
                   {s.mastery !== null && (
                     <span className="ml-3 text-xs text-teal-200">
                       {s.mastery}% estimated mastery

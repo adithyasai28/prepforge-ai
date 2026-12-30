@@ -2,6 +2,14 @@
 
 Phase 10 adds Skill progress to Performance Insights. The remaining sections describe the longer-term design. Category readiness uses the existing scoring model.
 
+## Phase 17 personal forecasts and drill outcomes
+
+Performance Insights fits a small logistic regression locally for the signed-in candidate. The target is an independent score of at least 7/10. Each example uses only prior scores, attempt count and elapsed time for the same category, skill and difficulty. General, hints, retries and follow-ups are excluded. Only one fresh prompt per interview and skill counts. Normalized wording catches exact repeats but can miss paraphrases.
+
+After 25 eligible retests, the oldest 80% of the latest 1,000 examples train the model. Training needs at least five successes and five misses. The remaining 20% test the mean squared probability error (Brier score) against the training pass rate. Only a lower error enables refitting on the full window and showing estimates for skills with at least two observations. Small test sets are noisy. Use these forecasts for practice guidance only.
+
+The first focused drill click is stored on its source attempt. A later fresh question at the same difficulty counts once for the latest pending click on that skill. The dashboard counts score increases and scores reaching 7/10 separately. These are observed outcomes. Opening a drill does not prove it was completed or caused improvement. Deleting the interview removes its tracking data.
+
 ## Candidate memory in Phase 10
 
 After deploying the candidate memory migration, regenerate the Prisma client and restart the backend. Each completed interview commits its per-question attempts alongside the result. The first progress visit also imports older completed transcripts for that account. Opening practice for an older question imports that interview. The import uses stored grades, and missing grades stay unscored. Historical retries that were never saved cannot be recovered.

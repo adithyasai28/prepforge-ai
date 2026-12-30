@@ -287,6 +287,7 @@ model PracticeAttempt {
   question Message @relation("Question", fields:[questionId],references:[id],onDelete:Cascade)
   messageId String
   message Message @relation("Answer", fields:[messageId],references:[id],onDelete:Cascade)
+  drillOpenedAt DateTime?
   submissionId String
   kind String
   skill String
