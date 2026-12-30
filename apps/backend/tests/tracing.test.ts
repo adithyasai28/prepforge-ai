@@ -16,3 +16,14 @@ test("knowledge tracing follows evidence and keeps dependencies within a difficu
   expect(path[1]?.seen).toBe(false);
   expect(path[1]?.concept).toBe("Load Balancing");
 });
+
+import { chooseGaps } from "../intelligence/adaptive";
+test("a later independent success retires a past gap", () => {
+  const observation = (score: number) => ({
+    score,
+    skill: "Caching",
+    question: { message: "Explain eviction" },
+  });
+  expect(chooseGaps([observation(8), observation(3)])).toEqual([]);
+  expect(chooseGaps([observation(3), observation(8)])).toHaveLength(1);
+});

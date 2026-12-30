@@ -63,6 +63,8 @@ function skillFor(
     questionTopic?: string;
     failureScenario?: boolean;
   } | null;
+  const target=(question.meta as {targetSkill?:string}|null)?.targetSkill;
+  if(target)return target;
   const text = question.message.replace(/You said “[^”]*”\. /g, "").trim();
   if (category === "DSA" && meta?.questionTopic && !/complexity/i.test(text))
     return meta.questionTopic;

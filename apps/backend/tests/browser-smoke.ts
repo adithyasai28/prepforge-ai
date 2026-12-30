@@ -83,6 +83,7 @@ try {
       userId: id,
       id,
       category: "SYSTEM_DESIGN",
+      difficulty:"BEGINNER",
       status: "Done",
       score: 4,
       completedAt: new Date(),
@@ -93,7 +94,7 @@ try {
         create: [
           {
             type: "Assistant",
-            message: "Recover a queue worker?",
+            message: "How would you handle a cache stampede?",
             createdAt: new Date(1000),
           },
           {
@@ -177,7 +178,7 @@ try {
   await page.getByText(/1 reviewed today/).waitFor();
   console.log("Daily review OK");
   await page.goto(origin + "/intelligence");
-  await page.getByText("Messaging", { exact: true }).first().waitFor();
+  await page.getByText("Cache stampede", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "4", exact: true }).click();
   await page.getByText("Below 6 or skipped").click();
   await page
@@ -204,7 +205,7 @@ try {
   assert.equal((await replay({ ...payload, answer: "Changed" })).status(), 409);
   assert.equal(prompts.length, count);
   await page.goto(origin + "/intelligence");
-  await page.getByLabel("Find a skill").fill("messaging");
+  await page.getByLabel("Find a skill").fill("stampede");
   await page.getByText(/1 independently scored · 2 total/).click();
   await page.getByText(/Practice retry · 8/).waitFor();
   await page.getByText("Review answer →").first().click();
@@ -282,6 +283,8 @@ try {
   await page.getByPlaceholder(/Type your answer/).fill("The client reads from Cache with a TTL of 60 seconds.");
   await page.getByText("Send",{exact:true}).click();
   await page.locator('[aria-current="step"]').filter({hasText:"Deep dive"}).waitFor();
+  await page.reload();
+  await page.getByText(/A popular entry expires at Cache/).first().waitFor();
   await skipStage("Resilience");
   await page.reload();
   await page.getByText(/from Client to Cache.*expire together/).first().waitFor();

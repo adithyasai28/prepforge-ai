@@ -1,3 +1,4 @@
+import { priorGaps,guidance } from "../intelligence/adaptive";
 import { recordSession } from "../intelligence/memory";
 import { designState, type Drawing } from "./hld";
 import { runCases } from "../judge/run";
@@ -221,6 +222,10 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
     createdAt: m.createdAt,
   }));
 
+  if(interview.userId && !history.length && interview.status==="Pre"){
+    config.gaps=await priorGaps(interview.userId,ctx);
+  }
+  ctx.ragContext=[guidance(config),ragContext].filter(Boolean).join("\n");
   return { interview, agent, ctx, history };
 }
 

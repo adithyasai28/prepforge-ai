@@ -1,3 +1,4 @@
+import { guidance } from "../intelligence/adaptive";
 import { generateInterviewReply } from "../sideband";
 import { calculateResult } from "../result";
 import type { AgentDefinition, EvaluationDimension } from "./types";
@@ -46,7 +47,7 @@ export const githubAgent: AgentDefinition = {
     const reply = await generateInterviewReply(
       ctx.githubMetadata ?? {},
       history.map((h) => ({ type: h.type, message: h.message })),
-      promptMsg
+      [promptMsg,guidance(ctx.config)].filter(Boolean).join("\n")
     );
 
     const increment = action === "HINT" ? 0 : 1;

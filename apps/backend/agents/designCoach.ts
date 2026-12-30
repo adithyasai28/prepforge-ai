@@ -1,3 +1,4 @@
+import {adaptiveDive} from "../intelligence/adaptive";
 import { z } from "zod";
 import { callQwenChat, getQwenModelId } from "../llm/qwen";
 import {
@@ -308,6 +309,12 @@ function adaptTurn(
         : answer,
     );
     turn.meta.failureScenario = true;
+  } else {
+    const dive=adaptiveDive(ctx,history);
+    if(dive){
+      turn.reply=dive.question;
+      turn.meta.targetSkill=dive.skill;
+    }
   }
   return turn;
 }

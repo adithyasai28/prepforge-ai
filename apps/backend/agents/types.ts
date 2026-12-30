@@ -96,6 +96,7 @@ export interface DsaState {
 }
 
 export interface InterviewConfig {
+  gaps?: {skill:string;previous:string}[];
   probes?: number;
   lastProbe?: string;
   hld?: import("./hld").Focus;
