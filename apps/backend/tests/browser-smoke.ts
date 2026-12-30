@@ -170,6 +170,8 @@ try {
   );
   await page.getByRole("button", { name: /Good ·/ }).click();
   assert.equal((await synced).status(), 204);
+  const stored=await prisma.reviewSchedule.findFirstOrThrow({where:{userId:id}});
+  assert.equal((stored.fsrs as {reps:number}).reps,1);
   await page.evaluate(
     (key) => localStorage.removeItem(key),
     "prepforge:reviews:v1:" + id,
@@ -294,9 +296,10 @@ try {
   await page.getByText(/Follow-up/).first().waitFor();
   await page.reload();
   await page.getByText(/expire together/).first().waitFor();
+  const retryTurn=page.waitForResponse(r=>r.url().endsWith("/message") && r.request().method()==="POST");
   await page.getByPlaceholder(/Type your answer/).fill("I retry the call.");
   await page.getByText("Send",{exact:true}).click();
-  await page.getByText(/every caller/).first().waitFor();
+  assert.match((await (await retryTurn).json()).reply,/every caller/);
   assert(prompts.at(-1)?.includes("failureScenario"));
   await page.reload();
   await page.getByText(/every caller/).first().waitFor();

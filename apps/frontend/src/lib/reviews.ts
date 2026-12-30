@@ -1,3 +1,4 @@
+import { createEmptyCard, fsrs, Rating, State } from "ts-fsrs";
 import type { InterviewCategory } from "./api";
 
 export interface Card {
@@ -12,27 +13,71 @@ export interface Card {
 }
 export type Schedule = Record<
   string,
-  { due: number; interval: number; last: number }
+  {
+    due: number;
+    interval: number;
+    last: number;
+    fsrs?: {
+      stability: number;
+      difficulty: number;
+      reps: number;
+      lapses: number;
+    };
+  }
 >;
 export function dayNumber(date = new Date()) {
   return Math.floor(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000,
   );
 }
+const scheduler = fsrs({
+  request_retention: 0.9,
+  maximum_interval: 90,
+  enable_fuzz: false,
+  enable_short_term: false,
+});
+const dateForDay = (day: number) => new Date(day * 86400000);
+
 export function review(
   schedule: Schedule,
   id: string,
   day: number,
   rating: "Again" | "Hard" | "Good" | "Easy",
 ): Schedule {
-  const prior = schedule[id]?.interval ?? 0;
-  const interval =
-    rating === "Again"
-      ? 1
-      : rating === "Hard"
-        ? 2
-        : Math.min(90, Math.max(1, prior) * (rating === "Good" ? 3 : 5));
-  return { ...schedule, [id]: { interval, due: day + interval, last: day } };
+  const prior = schedule[id];
+  if (prior && prior.last >= day) return schedule;
+  const now = dateForDay(day);
+  const card = createEmptyCard(now);
+  if (prior) {
+    // Approximate legacy stability from the only retained interval.
+    Object.assign(
+      card,
+      prior.fsrs ?? {
+        stability: prior.interval,
+        difficulty: 5,
+        reps: 1,
+        lapses: 0,
+      },
+      {
+        state: State.Review,
+        last_review: dateForDay(prior.last),
+        due: dateForDay(prior.due),
+        scheduled_days: prior.interval,
+      },
+    );
+  }
+  const result = scheduler.next(card, now, Rating[rating]).card;
+  const { stability, difficulty, reps, lapses } = result;
+  const interval = Math.max(1, result.scheduled_days);
+  return {
+    ...schedule,
+    [id]: {
+      last: day,
+      interval,
+      due: day + interval,
+      fsrs: { stability, difficulty, reps, lapses },
+    },
+  };
 }
 
 const concepts: Record<string, RegExp> = {

@@ -198,7 +198,7 @@ export function ReviewPage() {
               </p>
             )}
             <p className="text-xs text-slate-400">
-              Review dates sync to your account. Self-ratings only affect
+              FSRS adjusts your next review using past recall. Review dates sync to your account. Self-ratings only affect
               scheduling.
             </p>
           </section>

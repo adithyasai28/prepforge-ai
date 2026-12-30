@@ -40,6 +40,12 @@ const scheduleEntry = z
     interval: z.number().int().min(1).max(90),
     last: z.number().int().min(0).max(100000),
     due: z.number().int(),
+    fsrs:z.object({
+      stability:z.number().positive().max(100000),
+      difficulty:z.number().min(1).max(10),
+      reps:z.number().int().positive().max(100000),
+      lapses:z.number().int().nonnegative().max(100000),
+    }).optional(),
   })
   .refine((s) => s.last + s.interval === s.due);
 
@@ -91,9 +97,9 @@ intelligenceRouter.get("/reviews", async (req, res) => {
     where: { userId: req.user!.id },
   });
   const schedule = Object.fromEntries(
-    rows.map(({ cardId, last, interval, due }) => [
+    rows.map(({ cardId, last, interval, due, fsrs }) => [
       cardId,
-      { last, interval, due },
+      { last, interval, due,...(fsrs?{fsrs}:{}) },
     ]),
   );
   res.set("Cache-Control", "private, no-store").json({ cards, schedule });

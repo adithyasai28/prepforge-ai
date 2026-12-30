@@ -310,5 +310,6 @@ model ReviewSchedule {
   last Int
   interval Int
   due Int
+  fsrs Json?
   @@id([userId,cardId])
 }
