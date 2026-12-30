@@ -335,6 +335,8 @@ integration(
         (g) => g.skill === "Observability" && g.difficulty === "BEGINNER",
       )!;
       expect(updated.scores).toEqual([2, 7]);
+    expect(updated.mastery).toBe(source.mastery);
+    expect(updated.mastery).toBeGreaterThan(0);
       expect(updated.total).toBe(13);
       expect(updated.recent).toHaveLength(5);
     } finally {

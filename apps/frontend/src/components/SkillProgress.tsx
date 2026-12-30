@@ -11,6 +11,15 @@ const labels = {
 };
 type Progress = {
   skill: string;
+  concept: string | null;
+  mastery: number | null;
+  prerequisites: {
+    skill: string;
+    leadsTo: string;
+    mastery: number | null;
+    seen: boolean;
+    concept: string | null;
+  }[];
   category: InterviewCategory;
   difficulty: string;
   total: number;
@@ -96,6 +105,11 @@ export function SkillProgress() {
             >
               <summary className="cursor-pointer">
                 <span className="font-medium">{s.skill}</span>
+                {s.mastery !== null && (
+                  <span className="ml-3 text-xs text-teal-200">
+                    {s.mastery}% estimated mastery
+                  </span>
+                )}
                 <span className="ml-2 text-xs text-slate-400">
                   {CATEGORY_META[s.category].shortTitle} ·{" "}
                   {s.difficulty.toLowerCase()}
@@ -131,6 +145,48 @@ export function SkillProgress() {
                   </span>
                 </span>
               </summary>
+              {s.mastery !== null && (
+                <p className="mt-3 text-xs text-slate-400">
+                  Bayesian estimate from {s.independent} independent attempts. A
+                  score of 7/10 counts as a success. Model parameters are
+                  provisional.
+                </p>
+              )}
+              {s.prerequisites.length > 0 && (
+                <div className="mt-3 space-y-2 border-l-2 border-violet-400/50 pl-3">
+                  <h3 className="text-xs font-semibold text-violet-200">
+                    Prerequisite map
+                  </h3>
+                  {s.prerequisites.map((p) => (
+                    <div
+                      key={p.skill}
+                      className="flex flex-wrap items-center gap-2 text-xs"
+                    >
+                      <span>
+                        {p.skill} → {p.leadsTo}
+                      </span>
+                      <span className="text-slate-400">
+                        {p.mastery !== null
+                          ? p.mastery + "% estimated"
+                          : p.seen
+                            ? "More evidence needed"
+                            : "Untested"}
+                      </span>
+                      {p.concept && s.category === "SYSTEM_DESIGN" && (
+                        <Link
+                          className="text-cyan-300"
+                          to={
+                            "/setup/SYSTEM_DESIGN?concept=" +
+                            encodeURIComponent(p.concept)
+                          }
+                        >
+                          Practise {p.skill}
+                        </Link>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
               <ol className="mt-3 divide-y divide-white/10 rounded-xl bg-black/20 px-4">
                 {s.recent.map((a, i) => (
                   <li key={i} className="space-y-1 py-3">

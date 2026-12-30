@@ -1,3 +1,4 @@
+import { mastery, prerequisites, practiceConcept } from "./tracing";
 import { prisma } from "../db";
 import type { Interview, Message, Prisma } from "../generated/prisma/client";
 import { readAnswerScores } from "../agents/answerScores";
@@ -235,7 +236,31 @@ export async function progress(userId: string) {
     group.push(item);
     groups.set(key, group);
   }
-  return [...groups.values()].map((group) => {
+  const rows = await prisma.practiceAttempt.findMany({
+    where: {
+      interview: { userId, status: "Done" },
+      kind: "independent",
+      score: { not: null },
+    },
+    select: {
+      skill: true,
+      score: true,
+      interview: { select: { category: true, difficulty: true } },
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  const history = new Map<string, number[]>();
+  for (const row of rows) {
+    const key = JSON.stringify([
+      row.interview.category,
+      row.skill.toLowerCase(),
+      row.interview.difficulty,
+    ]);
+    const scores = history.get(key) ?? [];
+    scores.push(row.score!);
+    history.set(key, scores);
+  }
+  const traces = [...groups.entries()].map(([key, group]) => {
     const { skill, category, difficulty, total, independent } = group[0]!;
     return {
       skill,
@@ -243,6 +268,8 @@ export async function progress(userId: string) {
       difficulty,
       total,
       independent,
+      mastery: skill === "General" ? null : mastery(history.get(key) ?? []),
+      concept: practiceConcept(skill),
       scores: group
         .filter((a) => a.kind === "independent" && a.score !== null)
         .reverse()
@@ -272,4 +299,8 @@ export async function progress(userId: string) {
         ),
     };
   });
+  return traces.map((trace) => ({
+    ...trace,
+    prerequisites: prerequisites(trace, traces),
+  }));
 }

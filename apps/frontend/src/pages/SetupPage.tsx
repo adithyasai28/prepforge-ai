@@ -43,7 +43,10 @@ export function SetupPage() {
   const [dsaTopics, setDsaTopics] = useState<{ topic: string; count: number }[]>(
     DSA_TOPICS.map((topic) => ({ topic, count: 0 }))
   );
-  const [designFocus, setDesignFocus] = useState<Focus>({concepts:[]});
+  const [designFocus, setDesignFocus] = useState<Focus>(() => {
+    const concept=new URLSearchParams(window.location.search).get("concept");
+    return {concepts:concept?[concept]:[]};
+  });
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["OOP", "Operating Systems", "DBMS"]);
   const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>("Agnostic");
   const [focus, setFocus] = useState("Conflict resolution, ownership, leadership");
