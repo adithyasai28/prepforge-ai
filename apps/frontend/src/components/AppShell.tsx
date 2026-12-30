@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router";
 import {
   Brain,
+  CalendarDays,
   FileText,
   History,
   LayoutDashboard,
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/intelligence", label: "Insights", icon: Brain, end: false },
+  { to: "/plan", label: "Role planner", icon: CalendarDays, end: false },
   { to: "/history", label: "History", icon: History, end: false },
   { to: "/resumes", label: "Resumes", icon: FileText, end: false },
   { to: "/profile", label: "Profile", icon: User, end: false },
@@ -90,13 +92,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Sparkles className="size-4 text-[#8B7CFF]" />
             <span className="text-sm font-semibold">PrepForge AI</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
             {NAV_ITEMS.map(({ to, icon: Icon, end, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
-                title={label}
+                title={label} aria-label={label}
                 className={({ isActive }) =>
                   cn(
                     "rounded-md p-2 transition-colors",

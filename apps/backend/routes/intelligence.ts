@@ -1,3 +1,5 @@
+import { plan } from "../intelligence/plan";
+import { z } from "zod";
 import { Router } from "express";
 import { requireAuth } from "../auth/middleware";
 import { prisma } from "../db";
@@ -10,6 +12,20 @@ import { VERSION_REGISTRY } from "../intelligence/versions";
 export const intelligenceRouter = Router();
 
 intelligenceRouter.use(requireAuth);
+
+intelligenceRouter.post("/plan", async (req,res)=>{
+  const input = z.object({
+    description:z.string().trim().min(20).max(15000),
+    resumeId:z.string().optional(),
+    company:z.enum(["General","Amazon","Google","Microsoft","Meta"])
+  }).safeParse(req.body);
+  if(!input.success) return res.status(400).json({error:"Enter a job description of 20–15,000 characters."});
+  const {resumeId,description,company}=input.data;
+  const resume = resumeId ? await prisma.resume.findFirst({where:{id:resumeId,userId:req.user!.id},select:{parsedJson:true}}) : null;
+  if(resumeId && !resume) return res.status(404).json({error:"Resume unavailable"});
+  const skills = z.object({skills:z.array(z.string())}).safeParse(resume?.parsedJson);
+  res.json(plan(description,skills.success ? skills.data.skills : [],company));
+});
 
 intelligenceRouter.get("/overview", async (req, res) => {
   try {
