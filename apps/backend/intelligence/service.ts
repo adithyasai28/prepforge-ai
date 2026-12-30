@@ -314,7 +314,7 @@ export async function getCandidateIntelligenceOverview(userId: string) {
     }),
     prisma.interview.findMany({
       where: { userId, status: "Done" },
-      orderBy: { completedAt: "asc" },
+      orderBy: { completedAt: "desc" },
       select: {
         id: true,
         category: true,
@@ -344,7 +344,7 @@ export async function getCandidateIntelligenceOverview(userId: string) {
     weaknesses: profiles.filter((p) => p.score < 6).sort((a, b) => a.score - b.score),
     recommendations,
     recentEvidence,
-    trend: completedInterviews.map((iv) => ({
+    trend: completedInterviews.reverse().map((iv) => ({
       id: iv.id,
       category: iv.category,
       score: iv.overallScore ?? iv.score,

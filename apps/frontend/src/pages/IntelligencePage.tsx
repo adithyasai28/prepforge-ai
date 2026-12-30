@@ -163,7 +163,16 @@ export function IntelligencePage() {
         </div>
       ) : !data ? null : (
         <div className="space-y-6">
-          {/* Top Metrics */}
+          <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
+            <h2 className="font-semibold">Readiness by interview type</h2>
+            <p className="my-2 text-xs text-slate-400">Latest practice scores, oldest first. Select a score to replay the interview.</p>
+            {Object.entries(CATEGORY_META).map(([category,meta])=>{
+              const cells = data.trend.filter(t=>t.category===category).slice(-10);
+              return <div key={category} className="flex items-center gap-2 py-1 text-xs"><span className="w-24 shrink-0">{meta.shortTitle}</span>
+                <div className="flex flex-wrap gap-1">{cells.length ? cells.map(t=><button key={t.id} title={new Date(t.completedAt).toLocaleDateString()} onClick={()=>navigate("/result/"+t.id)} className={"rounded px-2 py-2 "+(t.score>=7?"bg-emerald-800":t.score>=5?"bg-amber-900":"bg-rose-900")}>{t.score}</button>) : "No attempts"}</div>
+              </div>
+            })}
+          </section>
           <div className={cn("grid grid-cols-1 gap-4", isAdmin ? "md:grid-cols-3" : "md:grid-cols-2")}>
             <div className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
               <p className="text-xs text-[#9298A8]">Estimated Readiness</p>

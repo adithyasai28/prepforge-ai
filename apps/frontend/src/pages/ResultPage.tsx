@@ -1,3 +1,4 @@
+import { Replay } from "@/components/Replay";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Bot, Loader2, RotateCcw, Sparkles, User } from "lucide-react";
@@ -191,7 +192,7 @@ export function ResultPage() {
             )}
           </div>
 
-          {/* Transcript */}
+          <Replay key={result.id} id={result.id} grades={evalData?.answerScores ?? []} transcript={result.transcript}/>
           <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">
             <h2 className="mb-4 text-sm font-semibold text-[#F4F5FA]">Full Transcript</h2>
             <div className="space-y-3">
@@ -220,7 +221,7 @@ export function ResultPage() {
                       )}
                     >
                       {m.content}
-                      {grade && <span className="mt-2 block border-t border-white/10 pt-2 text-xs text-cyan-200">Answer score {grade.score}/10 · {grade.comment}</span>}
+                      {grade && <span className="mt-2 block border-t border-white/10 pt-2 text-xs text-[#12122A]">Answer score {grade.score}/10 · {grade.comment}</span>}
                     </div>
                   </div>
                 );
