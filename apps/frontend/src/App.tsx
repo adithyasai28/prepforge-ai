@@ -1,3 +1,4 @@
+import { DesignPage } from "./pages/DesignPage";
 import { PlanPage } from "./pages/PlanPage";
 import "../styles/globals.css";
 import type { ReactNode } from "react";
@@ -34,6 +35,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/design" element={<ProtectedRoute><DesignPage/></ProtectedRoute>} />
           <Route path="/plan" element={<ProtectedRoute><PlanPage/></ProtectedRoute>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

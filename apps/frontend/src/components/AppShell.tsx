@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router";
 import {
   Brain,
+  Network,
   CalendarDays,
   FileText,
   History,
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/intelligence", label: "Insights", icon: Brain, end: false },
   { to: "/plan", label: "Role planner", icon: CalendarDays, end: false },
+  { to: "/design", label: "Failure lab", icon: Network, end: false },
   { to: "/history", label: "History", icon: History, end: false },
   { to: "/resumes", label: "Resumes", icon: FileText, end: false },
   { to: "/profile", label: "Profile", icon: User, end: false },
