@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/intelligence", label: "Intelligence", icon: Brain, end: false },
+  { to: "/intelligence", label: "Insights", icon: Brain, end: false },
   { to: "/history", label: "History", icon: History, end: false },
   { to: "/resumes", label: "Resumes", icon: FileText, end: false },
   { to: "/profile", label: "Profile", icon: User, end: false },
@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <div className="leading-tight">
             <p className="text-sm font-semibold tracking-tight text-[#F4F5FA]">PrepForge AI</p>
-            <p className="font-mono text-[10px] text-[#9298A8]">multi-agent studio</p>
+            <p className="font-mono text-[10px] text-[#9298A8]">interview studio</p>
           </div>
         </div>
 

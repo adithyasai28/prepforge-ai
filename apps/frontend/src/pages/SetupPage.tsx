@@ -11,6 +11,7 @@ import {
   CATEGORY_META,
   deriveSeniorityFromExperience,
   getApiError,
+  isAdminUser,
   type InterviewCategory,
 } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -44,6 +45,7 @@ export function SetupPage() {
   const meta = CATEGORY_META[category] ?? CATEGORY_META.GITHUB;
 
   const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const seniority = deriveSeniorityFromExperience(user?.experienceYears ?? 0);
 
   const [maxQuestions, setMaxQuestions] = useState("5");
@@ -122,7 +124,7 @@ export function SetupPage() {
       }
 
       const res = await api.post("/api/v1/interviews", payload);
-      navigate(`/interview/${res.data.id}`);
+      navigate(`/interview/${res.data.id}`, { state: { category } });
     } catch (err) {
       toast.error(getApiError(err, "Failed to create interview session"));
       setStarting(false);
@@ -141,10 +143,12 @@ export function SetupPage() {
       </button>
 
       <div className="max-w-2xl rounded-2xl border border-[#272B38] bg-[#101218] p-6 sm:p-8">
-        <span className={cn("inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px]", meta.badge)}>
-          {meta.modelLabel}
-        </span>
-        <h1 className="mt-3 text-2xl font-semibold text-[#F4F5FA]">{meta.title}</h1>
+        {isAdmin && (
+          <span className={cn("inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px]", meta.badge)}>
+            {meta.modelLabel}
+          </span>
+        )}
+        <h1 className={cn("text-2xl font-semibold text-[#F4F5FA]", isAdmin && "mt-3")}>{meta.title}</h1>
         <p className="mt-1 text-sm text-[#9298A8]">{meta.tagline}</p>
 
         <div className="mt-7 space-y-6">

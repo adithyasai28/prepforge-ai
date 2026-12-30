@@ -38,22 +38,22 @@ function getStageInstruction(
   const qLabel = `Question ${qNum}/${total} (DB id: ${question.id}): "${question.title}" [Topic: ${question.topic}, Difficulty: ${question.difficulty}]`;
 
   if (action === "HINT") {
-    return `The candidate asked for a hint on ${qLabel} during stage ${stage}. Give ONE concise conceptual nudge without giving away the full answer or code.`;
+    return `The candidate asked for a hint on ${qLabel} during stage ${stage}. Be warm and encouraging—validate anything good in their thinking so far, reassure them it's totally fine to pause and think, and offer ONE concise conceptual nudge without giving away the full answer or code. Use natural spoken language (no markdown asterisks).`;
   }
 
   switch (stage) {
     case "CLARIFY_AND_APPROACH":
-      return `Present ONLY this exact database question: ${qLabel}. Briefly state the problem clearly in 2-3 sentences, then ask the candidate: (1) if they have any clarifying questions about constraints/inputs, and (2) to explain their high-level approach FIRST. Explicitly tell them NOT to write code yet.`;
+      return `Present ONLY this exact database question naturally like a friendly senior engineer: ${qLabel}. Briefly describe the problem clearly in 2-3 spoken sentences, then warmly invite the candidate to ask any clarifying questions about constraints or inputs and share how they'd approach it first—mentioning casually that we'll jump into the code editor right after we align on the approach. Use plain conversational text (no markdown asterisks).`;
     case "CODE":
-      return `Acknowledge the candidate's clarifying questions (answering concisely) and validate their initial approach for ${qLabel}. Now explicitly ask them to write their complete solution in ${language === "Agnostic" ? "their preferred language (C++, Java, or Python)" : language} inside the **code editor** panel and submit it.`;
+      return `React warmly to the candidate's clarifying questions and approach for ${qLabel}—if anything was slightly off, encourage them kindly and guide them smoothly, then invite them to go ahead and write their solution in ${language === "Agnostic" ? "their preferred language (C++, Java, or Python)" : language} in the code editor panel and submit it whenever they're ready. Keep it natural and concise (no markdown asterisks).`;
     case "WALKTHROUGH":
-      return `Carefully evaluate the candidate's submitted code for ${qLabel}: point out what is right, any bugs/syntax issues, or improvements. Then ask them to **walk through their code and approach step by step** on a small example.`;
+      return `Review the candidate's submitted code for ${qLabel} like a supportive pair-programming partner: start with what they did well, gently note any bugs or things to watch out for, and invite them to walk you through their code step by step on a small example. Keep it conversational and concise (no markdown asterisks).`;
     case "EDGE_CASES":
-      return `Validate the candidate's walkthrough for ${qLabel}. Now ask them to list **important edge cases** for this problem and explain whether their solution handles each one.`;
+      return `Respond warmly to the candidate's walkthrough for ${qLabel}, encourage their thinking, and ask what tricky edge cases they'd want to test and whether their solution handles them. Keep it conversational and concise (no markdown asterisks).`;
     case "COMPLEXITY":
-      return `Validate the candidate's edge-case analysis for ${qLabel}. Now ask them to state the exact **time and space complexity** (Big-O) of their solution and whether it can be optimized further.`;
+      return `Acknowledge their edge-case thinking for ${qLabel} naturally, and ask them to talk through the time and space complexity (Big-O) of their approach and whether there's any way to optimize it further. Keep it conversational and concise (no markdown asterisks).`;
     case "DONE":
-      return `Validate the candidate's time and space complexity answer for ${qLabel}. Warmly conclude the interview—both database DSA questions are complete—and tell them to click the **End** button to view their full rubric evaluation.`;
+      return `Validate their complexity answer for ${qLabel} warmly and congratulate them on working through both problems. Let them know they can click the End button whenever they're ready to see their detailed feedback. Keep it natural and encouraging (no markdown asterisks).`;
   }
 }
 

@@ -4,30 +4,32 @@
     "description": "Machine-parseable knowledge graph for low-token onboarding of agentic coding editors.",
     "monorepoTool": "turborepo",
     "packageManager": "bun@1.4.5",
-    "generatedAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "docsFolder": "agent-docs/",
     "companionDocs": [
-      "read.md",
-      "docs/TECHNICAL_DOCUMENTATION.md",
+      "agent-docs/read.md",
+      "agent-docs/TECHNICAL_DOCUMENTATION.md",
       "SKILL.md",
       "README.md"
     ]
   },
   "nodes": [
-    { "id": "policy:skill", "type": "policy", "path": "SKILL.md", "summary": "Runtime-loaded seniority calibration (Fresher -> Principal) and evaluation bar. Auto-reloaded every 10s by seniority.ts." },
+    { "id": "policy:skill", "type": "policy", "path": "SKILL.md", "summary": "Runtime-loaded seniority calibration (Fresher -> Principal) AND Section 4 human conversational style & voice delivery policy. Auto-reloaded every 10s by seniority.ts." },
     { "id": "deploy:render", "type": "config", "path": "render.yaml", "summary": "Render Blueprint: prepforge-db (Postgres free), prepforge-backend (Bun + Express 5), env vars." },
 
+    { "id": "be:pkg", "type": "config", "layer": "backend", "path": "apps/backend/package.json", "summary": "Backend scripts: dev uses 'bun --watch index.ts' (clean restart, avoids HMR pool/socket corruption)." },
     { "id": "be:index", "type": "entrypoint", "layer": "backend", "path": "apps/backend/index.ts", "exports": [], "summary": "Express 5 server (port 3001), static frontend dist serving, CORS, cookieParser, attachUser, mounts v1 routers, legacy GitHub routes, Deepgram TTS endpoint, attaches STT WS proxy, boots intelligence engine, graceful SIGINT/SIGTERM shutdown." },
-    { "id": "be:db", "type": "module", "layer": "backend", "path": "apps/backend/db.ts", "exports": ["prisma"], "summary": "Prisma 7 client using @prisma/adapter-pg with DATABASE_URL." },
+    { "id": "be:db", "type": "module", "layer": "backend", "path": "apps/backend/db.ts", "exports": ["prisma"], "summary": "Prisma 7 client using @prisma/adapter-pg with dotenv/config import and globalThis singleton caching in non-production." },
     { "id": "be:voice", "type": "module", "layer": "backend", "path": "apps/backend/voice.ts", "exports": ["synthesizeSpeech", "attachDeepgramSttProxy"], "summary": "Server-side Deepgram Aura-2 TTS (POST /api/v1/voice/tts) and Nova-3 STT WebSocket proxy (WS /api/v1/voice/stt)." },
-    { "id": "be:sideband", "type": "module", "layer": "backend", "path": "apps/backend/sideband.ts", "exports": ["generateInterviewReply"], "summary": "OpenRouter chat client used by GitHub Interview Agent." },
+    { "id": "be:sideband", "type": "module", "layer": "backend", "path": "apps/backend/sideband.ts", "exports": ["generateInterviewReply"], "summary": "OpenRouter chat client for GitHub Interview Agent with warm, realistic, plain-text spoken coaching prompt." },
     { "id": "be:result", "type": "module", "layer": "backend", "path": "apps/backend/result.ts", "exports": ["calculateResult"], "summary": "Google Gemini (gemini-3.5-flash) evaluator used by GitHub Interview Agent." },
     { "id": "be:scraper:github", "type": "module", "layer": "backend", "path": "apps/backend/scrapers/github.ts", "exports": ["scrapeGithub"], "summary": "GitHub REST API scraper (supports optional PROXY_URL via https-proxy-agent)." },
     { "id": "be:resumes:parser", "type": "module", "layer": "backend", "path": "apps/backend/resumes/parser.ts", "exports": ["ParsedResume", "extractPdfText", "parseResumeEvidence"], "summary": "pdf-parse text extraction and structured resume claim/skill parsing." },
     { "id": "be:llm:qwen", "type": "module", "layer": "backend", "path": "apps/backend/llm/qwen.ts", "exports": ["QwenMessage", "QwenUnavailableError", "QwenProviderMode", "getQwenProvider", "getQwenModelId", "getQwenBaseUrl", "checkQwenHealth", "callQwenChat"], "summary": "Dual-mode Qwen client: QWEN_PROVIDER=openrouter (default, qwen/qwen-2.5-72b-instruct) or mlx (local http://127.0.0.1:8001)." },
 
-    { "id": "be:auth:service", "type": "module", "layer": "auth", "path": "apps/backend/auth/service.ts", "exports": ["SESSION_COOKIE_NAME", "PublicUser", "hashToken", "toPublicUser", "createSession", "getUserFromSessionToken", "deleteSessionByToken", "getSessionCookieOptions"], "summary": "SHA-256 hashed PostgreSQL sessions in HttpOnly cookie 'ai_interview_session'." },
+    { "id": "be:auth:service", "type": "module", "layer": "auth", "path": "apps/backend/auth/service.ts", "exports": ["SESSION_COOKIE_NAME", "PublicUser", "hashToken", "toPublicUser", "createSession", "getUserFromSessionToken", "deleteSessionByToken", "getSessionCookieOptions"], "summary": "SHA-256 hashed PostgreSQL sessions in HttpOnly SameSite=Lax cookie 'ai_interview_session' (7-day TTL, secure in production)." },
     { "id": "be:auth:middleware", "type": "middleware", "layer": "auth", "path": "apps/backend/auth/middleware.ts", "exports": ["readSessionToken", "attachUser", "requireAuth"], "summary": "Reads cookie or Bearer token, attaches req.user (optional via attachUser, mandatory 401 via requireAuth)." },
-    { "id": "be:auth:routes", "type": "router", "layer": "auth", "path": "apps/backend/auth/routes.ts", "basePath": "/api/v1/auth", "exports": ["authRouter"], "summary": "POST /register, POST /login, POST /logout, GET /me, PATCH /me, DELETE /me. Uses Argon2id via Bun.password." },
+    { "id": "be:auth:routes", "type": "router", "layer": "auth", "path": "apps/backend/auth/routes.ts", "basePath": "/api/v1/auth", "exports": ["authRouter"], "summary": "POST /register (min 8 chars + letter + number), POST /login, POST /logout, GET /me, PATCH /me, DELETE /me. Uses Argon2id via Bun.password." },
 
     { "id": "be:routes:interviews", "type": "router", "layer": "routes", "path": "apps/backend/routes/interviews.ts", "basePath": "/api/v1/interviews", "exports": ["interviewsRouter"], "summary": "Public: GET /agents, GET /dsa-topics. Protected: POST /, GET /, GET /:id, POST /:id/start, POST /:id/message, POST /:id/complete, GET /:id/result." },
     { "id": "be:routes:resumes", "type": "router", "layer": "routes", "path": "apps/backend/routes/resumes.ts", "basePath": "/api/v1/resumes", "exports": ["resumesRouter"], "summary": "Protected PDF upload (8MB multer memoryStorage): POST /upload, GET /, GET /:id, DELETE /:id." },
@@ -37,12 +39,12 @@
     { "id": "be:agents:types", "type": "types", "layer": "agents", "path": "apps/backend/agents/types.ts", "exports": ["InterviewCategorySchema", "DifficultySchema", "TurnActionSchema", "DsaStageSchema", "AgentContext", "AgentTurnResult", "AgentDefinition", "StructuredEvaluation", "DsaState", "InterviewConfig"], "summary": "Zod schemas and TypeScript contracts shared by orchestrator and all 6 agents." },
     { "id": "be:agents:seniority", "type": "module", "layer": "agents", "path": "apps/backend/agents/seniority.ts", "exports": ["SeniorityBand", "deriveSeniorityFromExperience", "loadSkillPolicy"], "summary": "Maps experienceYears to 7 seniority titles / 3 internal Difficulty tiers and caches SKILL.md for 10s." },
     { "id": "be:agents:registry", "type": "module", "layer": "agents", "path": "apps/backend/agents/registry.ts", "exports": ["AGENT_REGISTRY", "getAgent", "listAgentSummaries"], "summary": "Maps InterviewCategory enum to isolated AgentDefinition instances." },
-    { "id": "be:agents:base", "type": "module", "layer": "agents", "path": "apps/backend/agents/base.ts", "exports": ["validateRubricWeights", "windowHistory", "buildActionInstruction", "buildQwenMessages", "extractJsonObject", "computeWeightedScore", "coerceStringArray", "coerceDifficulty", "runQwenTurn", "runQwenEvaluation"], "summary": "Shared helpers for Qwen-backed agents: rubric sum==100 check, 8-message history window, JSON parsing, weighted scoring." },
+    { "id": "be:agents:base", "type": "module", "layer": "agents", "path": "apps/backend/agents/base.ts", "exports": ["validateRubricWeights", "windowHistory", "buildActionInstruction", "buildQwenMessages", "extractJsonObject", "computeWeightedScore", "coerceStringArray", "coerceDifficulty", "runQwenTurn", "runQwenEvaluation"], "summary": "Shared Qwen helpers with warm human voice tone rules, 8-message history window, rubric sum==100 validation, JSON parsing, weighted scoring." },
     { "id": "be:agents:orchestrator", "type": "module", "layer": "agents", "path": "apps/backend/agents/orchestrator.ts", "exports": ["OrchestratorError", "createInterviewSession", "startInterviewTurn", "handleInterviewTurn", "completeAndEvaluateInterview"], "summary": "Owns interview lifecycle, scoped context projection, RAG injection, clientTurnId idempotency, atomic Evaluating lock, and post-done intelligence job enqueue." },
     { "id": "be:agents:dsaSelector", "type": "module", "layer": "agents", "path": "apps/backend/agents/dsaSelector.ts", "exports": ["selectDsaQuestionsForInterview", "getActiveDsaTopics"], "summary": "Selects 2 active DsaQuestion rows (guaranteed 2 distinct topics when >=2 topics selected), difficulty ordered by seniority tier." },
 
-    { "id": "agent:github", "type": "agent", "layer": "agents", "path": "apps/backend/agents/github.agent.ts", "category": "GITHUB", "modelProvider": "openrouter", "evaluatorProvider": "gemini", "rubricWeights": { "project_depth": 35, "tech_tradeoffs": 25, "debugging_scalability": 25, "clarity": 15 } },
-    { "id": "agent:dsa", "type": "agent", "layer": "agents", "path": "apps/backend/agents/dsa.agent.ts", "category": "DSA", "modelProvider": "qwen_mlx", "evaluatorProvider": "qwen_mlx", "stateMachine": ["CLARIFY_AND_APPROACH", "CODE", "WALKTHROUGH", "EDGE_CASES", "COMPLEXITY", "DONE"], "rubricWeights": { "problem_understanding": 15, "approach_correctness": 25, "code_correctness": 30, "edge_case_handling": 15, "complexity_analysis": 15 } },
+    { "id": "agent:github", "type": "agent", "layer": "agents", "path": "apps/backend/agents/github.agent.ts", "category": "GITHUB", "modelProvider": "openrouter", "evaluatorProvider": "gemini", "rubricWeights": { "project_depth": 35, "tech_choices": 25, "problem_solving": 25, "communication": 15 } },
+    { "id": "agent:dsa", "type": "agent", "layer": "agents", "path": "apps/backend/agents/dsa.agent.ts", "category": "DSA", "modelProvider": "qwen_mlx", "evaluatorProvider": "qwen_mlx", "stateMachine": ["CLARIFY_AND_APPROACH", "CODE", "WALKTHROUGH", "EDGE_CASES", "COMPLEXITY", "DONE"], "rubricWeights": { "problem_understanding": 15, "approach_correctness": 25, "code_correctness": 30, "edge_case_handling": 15, "complexity_analysis": 15 }, "summary": "Warm pair-programming style prompts; plain spoken text without markdown asterisks." },
     { "id": "agent:cs", "type": "agent", "layer": "agents", "path": "apps/backend/agents/cs.agent.ts", "category": "CS_FUNDAMENTALS", "modelProvider": "qwen_mlx", "evaluatorProvider": "qwen_mlx" },
     { "id": "agent:system_design", "type": "agent", "layer": "agents", "path": "apps/backend/agents/systemDesign.agent.ts", "category": "SYSTEM_DESIGN", "modelProvider": "qwen_mlx", "evaluatorProvider": "qwen_mlx" },
     { "id": "agent:resume", "type": "agent", "layer": "agents", "path": "apps/backend/agents/resume.agent.ts", "category": "RESUME", "modelProvider": "qwen_mlx", "evaluatorProvider": "qwen_mlx" },
@@ -78,9 +80,12 @@
 
     { "id": "fe:app", "type": "entrypoint", "layer": "frontend", "path": "apps/frontend/src/App.tsx", "summary": "React 19 + React Router 7 routes with ProtectedRoute wrapper and AuthProvider." },
     { "id": "fe:config", "type": "config", "layer": "frontend", "path": "apps/frontend/src/lib/config.ts", "exports": ["BACKEND_URL", "WS_BACKEND_URL"], "summary": "Localhost points to :3001; production uses same-origin relative URLs." },
-    { "id": "fe:api", "type": "module", "layer": "frontend", "path": "apps/frontend/src/lib/api.ts", "exports": ["api", "InterviewCategory", "Difficulty", "SeniorityBand", "deriveSeniorityFromExperience", "PublicUser", "CATEGORY_META", "getApiError"], "summary": "Axios instance (withCredentials: true), mirrored seniority helper, category UI metadata." },
+    { "id": "fe:api", "type": "module", "layer": "frontend", "path": "apps/frontend/src/lib/api.ts", "exports": ["api", "ADMIN_EMAIL", "isAdminUser", "InterviewCategory", "Difficulty", "SeniorityBand", "deriveSeniorityFromExperience", "PublicUser", "CATEGORY_META", "getApiError"], "summary": "Axios instance (withCredentials: true), central admin gate (adithyasairam19@gmail.com), mirrored seniority helper, category UI metadata." },
     { "id": "fe:authCtx", "type": "context", "layer": "frontend", "path": "apps/frontend/src/contexts/AuthContext.tsx", "summary": "Provides current user state, login/register/logout/refresh." },
-    { "id": "fe:pages", "type": "pages", "layer": "frontend", "path": "apps/frontend/src/pages/", "routes": ["/login", "/register", "/", "/setup/:category", "/interview/:interviewId", "/result/:interviewId", "/intelligence", "/history", "/resumes", "/profile"] },
+    { "id": "fe:appShell", "type": "component", "layer": "frontend", "path": "apps/frontend/src/components/AppShell.tsx", "summary": "Sidebar/mobile nav ('interview studio', nav label 'Insights' for /intelligence)." },
+    { "id": "fe:liveInterview", "type": "page", "layer": "frontend", "path": "apps/frontend/src/pages/LiveInterviewPage.tsx", "summary": "Live voice/text/DSA studio: nullable category init (location.state.category), reload/back-nav guard + localStorage draft/code persistence, Done/Evaluating redirect, DSA code editor gated on stage !== CLARIFY_AND_APPROACH, manual Done Speaking/Pause controls (no auto-cutoff), 20s contextual human check-in with Repeat/Hint buttons, parallel sentence-streamed word-by-word TTS subtitles, admin-only Deepgram badges." },
+    { "id": "fe:pages", "type": "pages", "layer": "frontend", "path": "apps/frontend/src/pages/", "routes": ["/login", "/register", "/", "/setup/:category", "/interview/:interviewId", "/result/:interviewId", "/intelligence", "/history", "/resumes", "/profile"], "summary": "All technical/model/infra labels gated behind isAdminUser(user) across Dashboard, Setup, LiveInterview, History, Result, Intelligence." },
+    { "id": "fe:legacyInterview", "type": "component", "layer": "frontend", "path": "apps/frontend/src/components/Interview.tsx", "summary": "Legacy interview component; vendor/Deepgram UI labels removed." },
 
     { "id": "ml:server", "type": "service", "layer": "ml", "path": "ml/server.py", "summary": "FastAPI server on 127.0.0.1:8001 serving Qwen2.5-3B-Instruct (4-bit MLX) + optional LoRA adapter via /health and /v1/chat/completions with asyncio.Lock." },
     { "id": "ml:train", "type": "script", "layer": "ml", "path": "ml/train_lora.py", "summary": "Runs mlx_lm.lora offline using ml/configs/lora_m2_8gb.yaml (rank=4, alpha=8, batch_size=1, max_seq_length=512)." },
@@ -170,18 +175,24 @@
 
     { "from": "fe:api", "to": "fe:config", "rel": "imports_BACKEND_URL" },
     { "from": "fe:app", "to": "fe:authCtx", "rel": "wraps" },
-    { "from": "fe:pages", "to": "fe:api", "rel": "calls_rest_api" },
-    { "from": "fe:pages", "to": "be:voice", "rel": "calls_tts_and_ws_stt" }
+    { "from": "fe:pages", "to": "fe:api", "rel": "calls_rest_api_and_isAdminUser" },
+    { "from": "fe:liveInterview", "to": "fe:api", "rel": "calls_rest_api_and_isAdminUser" },
+    { "from": "fe:liveInterview", "to": "be:voice", "rel": "sentence_streamed_tts_and_ws_stt" }
   ],
   "invariants": [
     "All AI/voice API keys (OPENROUTER_API_KEY, GEMINI_API_KEY, DEEPGRAM_API_KEY) remain strictly server-side.",
+    "Backend dev server MUST use 'bun --watch index.ts' (not 'bun --hot') and db.ts caches PrismaClient on globalThis to prevent stale pool/auth 500s.",
     "Specialist agents never import or call each other; orchestrator.ts owns routing and scoped context.",
     "Every agent rubric's weights MUST sum to 100 (validated at module load by validateRubricWeights).",
-    "Seniority derivation logic is mirrored in apps/backend/agents/seniority.ts and apps/frontend/src/lib/api.ts; keep them in sync when changing bands.",
+    "Seniority derivation logic is mirrored in apps/backend/agents/seniority.ts and apps/frontend/src/lib/api.ts; keep them in sync.",
     "All user-owned queries and VectorStore.search MUST filter by userId.",
+    "All model/vendor/infra UI telemetry is gated behind isAdminUser(user) for adithyasairam19@gmail.com.",
     "VectorStore only compares vectors matching VERSION_REGISTRY.embeddingModel; bump embeddingModel if changing embeddings.ts.",
     "Interview evaluation uses atomic updateMany (status notIn [Evaluating, Done]) to prevent duplicate concurrent scoring.",
-    "DSA interviews always select exactly 2 active DB questions and step through CLARIFY_AND_APPROACH -> CODE -> WALKTHROUGH -> EDGE_CASES -> COMPLEXITY -> DONE.",
+    "DSA interviews always select 2 active DB questions, step CLARIFY_AND_APPROACH -> CODE -> WALKTHROUGH -> EDGE_CASES -> COMPLEXITY -> DONE, and hide the code editor during CLARIFY_AND_APPROACH.",
+    "LiveInterviewPage never auto-submits user speech on UtteranceEnd/short pauses; uses explicit Done Speaking/Pause buttons + single 20s contextual human check-in per turn.",
+    "LiveInterviewPage streams TTS sentence-by-sentence with parallel prefetch and word-by-word subtitle sync guarded by speechSessionRef.",
+    "LiveInterviewPage initializes category from location.state.category (null fallback) and persists unsaved draft/code in localStorage across reloads.",
     "Prisma generated client outputs to apps/backend/generated/prisma (not node_modules)."
   ]
 }

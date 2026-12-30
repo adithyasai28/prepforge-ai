@@ -27,15 +27,15 @@ export function buildActionInstruction(action: TurnAction, ctx: AgentContext): s
   const level = `${ctx.seniorityTitle} (${ctx.experienceYears} yrs experience)`;
   switch (action) {
     case "START":
-      return `Start the interview now for a ${level} candidate. Briefly greet them in one sentence and ask your first question strictly calibrated to ${ctx.seniorityTitle} level per SKILL.md. Ask ONLY ONE question.`;
+      return `Open the interview warmly like a real human engineer speaking aloud to a ${level} candidate. Greet them naturally in one brief sentence, put them at ease, and ask your first question strictly calibrated to ${ctx.seniorityTitle} level per SKILL.md. Keep it conversational, voice-friendly (no markdown lists or asterisks), and ask ONLY ONE question.`;
     case "HINT":
-      return `The ${level} candidate requested a hint for the current question. Give ONE helpful conceptual nudge without revealing the full answer or solution.`;
+      return `The ${level} candidate is stuck or asked for a hint. Respond warmly and encouragingly like a supportive interviewer—acknowledge what is reasonable in their thinking so far (if anything), reassure them there is no pressure, and give ONE concise conceptual nudge without revealing the full answer or solution. Keep it conversational and voice-friendly.`;
     case "SKIP":
-      return `The candidate chose to skip the current question. Briefly acknowledge it and move straight to a fresh ${ctx.seniorityTitle}-level question from an uncovered in-scope topic.`;
+      return `The candidate chose to skip the current question. Acknowledge it graciously and without judgment (e.g., "No problem at all, let's move on"), then transition smoothly to a fresh ${ctx.seniorityTitle}-level question from an uncovered in-scope topic. Keep it concise and voice-friendly.`;
     case "ANSWER":
       return ctx.currentQuestionIndex >= ctx.maxQuestions
-        ? `Respond briefly to the candidate's final answer and let them know the interview questions are complete and they can click 'End' to view their detailed evaluation.`
-        : `Briefly assess the candidate's answer against ${ctx.seniorityTitle} expectations (correctness, gaps, or clarity), then ask ONE focused follow-up or the next question calibrated to ${ctx.seniorityTitle}.`;
+        ? `Respond warmly and naturally to the candidate's final answer, appreciate their effort, and let them know we've wrapped up all questions and they can click 'End' whenever they're ready for their detailed feedback.`
+        : `Respond like a real human interviewer speaking aloud to a ${level} candidate. First give a genuine, brief reaction to what they just said—credit what they got right, and if they are partially right or stuck midway, encourage them kindly before gently pointing out the gap. Then ask ONE natural follow-up or the next question calibrated to ${ctx.seniorityTitle}. Keep it concise (2-4 natural sentences), plain conversational text with no markdown asterisks or bullet lists.`;
   }
 }
 
@@ -120,6 +120,9 @@ export async function runQwenTurn(
 ): Promise<AgentTurnResult> {
   const ragSection = ctx.ragContext ? `\n\n${ctx.ragContext}` : "";
   const calibratedSystemPrompt = `${systemPrompt}
+
+## Voice & Human Tone Rules
+Speak like a real, thoughtful, encouraging human interviewer having a live voice conversation. Use natural, warm phrasing, credit partial progress when the candidate is stuck, keep replies concise (2-4 sentences), and write plain spoken text without markdown asterisks or bullet dumps.
 
 ## Crucial Seniority Calibration Policy (SKILL.md)
 Candidate Seniority Title: ${ctx.seniorityTitle} (${ctx.experienceYears} years experience)

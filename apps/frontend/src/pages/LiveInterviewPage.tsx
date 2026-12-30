@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import {
   ArrowLeft,
   Bot,
+  Check,
   Code2,
   ExternalLink,
   Lightbulb,
@@ -11,15 +12,18 @@ import {
   Mic,
   MicOff,
   PhoneOff,
+  RotateCcw,
   Send,
   SkipForward,
+  Square,
   User,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BACKEND_URL, WS_BACKEND_URL } from "@/lib/config";
-import { api, CATEGORY_META, getApiError, type InterviewCategory } from "@/lib/api";
+import { api, CATEGORY_META, getApiError, isAdminUser, type InterviewCategory } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { VoiceOrb } from "@/components/VoiceOrb";
@@ -31,6 +35,7 @@ interface TranscriptMessage {
   id: string;
   type: "Assistant" | "User";
   content: string;
+  isCheckIn?: boolean;
 }
 
 interface DsaQuestionRef {
@@ -124,6 +129,85 @@ function sliceByProgress(
   return out.trimEnd();
 }
 
+const CHECK_IN_DELAY_MS = 20_000;
+
+function cleanForSpeech(text: string): string {
+  return text
+    .replace(/```[\s\S]*?```/g, " code snippet ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/^#+\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function splitIntoSpeechChunks(text: string): string[] {
+  const cleaned = cleanForSpeech(text);
+  if (!cleaned) return [];
+  // Split at sentence endings while keeping punctuation attached
+  const raw = cleaned.match(/[^.!?\n]+[.!?]+(?:\s+|$)|[^.!?\n]+$/g) || [cleaned];
+  const chunks: string[] = [];
+  for (const part of raw) {
+    const t = part.trim();
+    if (!t) continue;
+    // Keep very short chunks like "Sure!" or "Hello!" separate so voice starts fast & word sync is exact
+    // Only break very long clauses (> 140 chars) at commas/semicolons for tight per-chunk duration sync
+    if (t.length > 140) {
+      const subParts = t.match(/[^,;]+[,;]+(?:\s+|$)|[^,;]+$/g) || [t];
+      let buf = "";
+      for (const s of subParts) {
+        const st = s.trim();
+        if (!st) continue;
+        if (buf && (buf + " " + st).length > 110) {
+          chunks.push(buf);
+          buf = st;
+        } else {
+          buf = buf ? `${buf} ${st}` : st;
+        }
+      }
+      if (buf) chunks.push(buf);
+    } else {
+      chunks.push(t);
+    }
+  }
+  return chunks;
+}
+
+function buildHumanCheckIn(
+  category: InterviewCategory | null,
+  dsaStage?: DsaState["currentStage"]
+): string {
+  if (category === "DSA") {
+    switch (dsaStage) {
+      case "CODE":
+        return "Take your time—coding live takes real focus. Would you like me to clarify anything about the problem, give you a quick hint, or keep quiet while you work through it?";
+      case "WALKTHROUGH":
+        return "Whenever you're ready, feel free to trace your code on a tiny example. Should I repeat what I'm looking for, or point you to a good line to start with?";
+      case "EDGE_CASES":
+        return "No rush at all—edge cases can be sneaky. Want a small nudge on what kind of tricky inputs to check?";
+      case "COMPLEXITY":
+        return "Take a moment to work through the Big-O. Should I repeat the question, or give you a hint on how to count the work inside your loop or recursion?";
+      default:
+        return "Take your time—no rush at all. Would you like me to repeat or rephrase the problem, or would a quick hint help get your approach going?";
+    }
+  }
+  switch (category) {
+    case "SYSTEM_DESIGN":
+      return "Take your time thinking through the architecture. Would you like me to repeat the prompt, or should we break it down starting with the core requirements?";
+    case "CS_FUNDAMENTALS":
+      return "No worries if you need a moment to recall that. Would you like me to repeat the question, or rephrase it with a quick real-world example?";
+    case "GITHUB":
+      return "Take your time thinking back to that project. Should I repeat the question, or would you like to talk about a different part of your repo?";
+    case "RESUME":
+      return "No rush thinking back to that experience. Want me to repeat the question, or focus on another detail from your resume?";
+    case "HR":
+      return "Take your time thinking of a good example—there's no rush. Would you like me to repeat the question, or help frame it using Situation, Task, Action, and Result?";
+    default:
+      return "Take your time—no rush at all. Would you like me to repeat the question, or offer a quick hint?";
+  }
+}
+
 function getDraftStorageKey(interviewId: string): string {
   return `prepforge:interview-draft:${interviewId}`;
 }
@@ -136,12 +220,18 @@ function getRecorderMimeType(): string | undefined {
 }
 
 export function LiveInterviewPage() {
+  const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const { interviewId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const initialCategory =
+    (location.state as { category?: InterviewCategory } | null)?.category ?? null;
 
   const [status, setStatus] = useState<Status>("connecting");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [category, setCategory] = useState<InterviewCategory>("GITHUB");
+  const [category, setCategory] = useState<InterviewCategory | null>(initialCategory);
   const [seniorityTitle, setSeniorityTitle] = useState("SDE 1");
   const [difficulty, setDifficulty] = useState("INTERMEDIATE");
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -158,11 +248,20 @@ export function LiveInterviewPage() {
   const [muted, setMuted] = useState(false);
   const [listening, setListening] = useState(false);
   const [userVoiceActive, setUserVoiceActive] = useState(false);
+  const [silenceSeconds, setSilenceSeconds] = useState(0);
   const [aiLevel, setAiLevel] = useState(0);
   const [userLevel, setUserLevel] = useState(0);
 
   const startedRef = useRef<string | null>(null);
   const allowExitRef = useRef(false);
+  const speechSessionRef = useRef(0);
+  const lastActivityAtRef = useRef(Date.now());
+  const checkedInForTurnRef = useRef(false);
+  const categoryRef = useRef(category);
+  const dsaStateRef = useRef(dsaState);
+  const sendingRef = useRef(sending);
+  const statusRef = useRef(status);
+  const subtitleStateRef = useRef(subtitleState);
   const mutedRef = useRef(muted);
   const aiSpeakingRef = useRef(aiSpeaking);
   const listeningRef = useRef(listening);
@@ -185,6 +284,11 @@ export function LiveInterviewPage() {
   const rafRef = useRef<number | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
+  categoryRef.current = category;
+  dsaStateRef.current = dsaState;
+  sendingRef.current = sending;
+  statusRef.current = status;
+  subtitleStateRef.current = subtitleState;
   mutedRef.current = muted;
   aiSpeakingRef.current = aiSpeaking;
   listeningRef.current = listening;
@@ -270,6 +374,7 @@ export function LiveInterviewPage() {
   }, []);
 
   const stopSpeech = useCallback(() => {
+    speechSessionRef.current += 1;
     clearSubtitleTimers();
     ttsAbortRef.current?.abort();
     ttsAbortRef.current = null;
@@ -289,17 +394,101 @@ export function LiveInterviewPage() {
     setSubtitleState(null);
   }, [clearSubtitleTimers]);
 
+  const speakChunkWithBrowser = useCallback(
+    (
+      chunkText: string,
+      prefix: string,
+      messageId: string | undefined,
+      sessionId: number,
+      signal: AbortSignal
+    ): Promise<void> => {
+      return new Promise((resolve) => {
+        if (
+          signal.aborted ||
+          mutedRef.current ||
+          speechSessionRef.current !== sessionId ||
+          typeof window === "undefined" ||
+          !("speechSynthesis" in window)
+        ) {
+          resolve();
+          return;
+        }
+        const { tokens, totalWeight } = buildWeightedTokens(chunkText);
+        const u = new SpeechSynthesisUtterance(chunkText);
+        u.lang = "en-US";
+        let gotBoundary = false;
+
+        u.onstart = () => {
+          if (speechSessionRef.current !== sessionId) return;
+          setAiSpeaking(true);
+          if (messageId) {
+            const estMs = Math.max(700, tokens.length * 350);
+            const startedAt = Date.now();
+            subtitleFallbackTimerRef.current = setInterval(() => {
+              if (gotBoundary || signal.aborted || speechSessionRef.current !== sessionId) {
+                clearSubtitleTimers();
+                return;
+              }
+              const progress = Math.min(1, (Date.now() - startedAt) / estMs);
+              const spoken = sliceByProgress(tokens, totalWeight, progress);
+              setSubtitleState((prev) =>
+                prev && prev.messageId === messageId
+                  ? { ...prev, visibleText: prefix ? `${prefix} ${spoken}` : spoken, phase: "speaking" }
+                  : prev
+              );
+              if (progress >= 1) clearSubtitleTimers();
+            }, 60);
+          }
+        };
+
+        u.onboundary = (event) => {
+          if (!messageId || speechSessionRef.current !== sessionId || event.charIndex === undefined) {
+            return;
+          }
+          gotBoundary = true;
+          const endIdx = Math.min(chunkText.length, event.charIndex + (event.charLength || 1));
+          const nextSpace = chunkText.indexOf(" ", endIdx);
+          const sliceEnd = nextSpace === -1 ? chunkText.length : nextSpace;
+          const spoken = chunkText.slice(0, sliceEnd);
+          setSubtitleState((prev) =>
+            prev && prev.messageId === messageId
+              ? { ...prev, visibleText: prefix ? `${prefix} ${spoken}` : spoken, phase: "speaking" }
+              : prev
+          );
+        };
+
+        u.onend = () => {
+          clearSubtitleTimers();
+          resolve();
+        };
+        u.onerror = () => {
+          clearSubtitleTimers();
+          resolve();
+        };
+        window.speechSynthesis.speak(u);
+      });
+    },
+    [clearSubtitleTimers]
+  );
+
   const speakText = useCallback(
-    async (text: string, messageId?: string) => {
+    async (text: string, messageId?: string, options?: { isCheckIn?: boolean }) => {
       stopSpeech();
       if (mutedRef.current || !text.trim()) {
         setSubtitleState(null);
+        lastActivityAtRef.current = Date.now();
         return;
       }
 
+      const sessionId = speechSessionRef.current;
       const controller = new AbortController();
       ttsAbortRef.current = controller;
-      const { tokens, totalWeight } = buildWeightedTokens(text);
+
+      const chunks = splitIntoSpeechChunks(text);
+      if (chunks.length === 0) {
+        setSubtitleState(null);
+        return;
+      }
 
       if (messageId) {
         setSubtitleState({
@@ -310,153 +499,146 @@ export function LiveInterviewPage() {
         });
       }
 
-      // Safety fallback: if TTS takes too long to respond, reveal full text so user isn't stuck
-      const fetchTimeout = setTimeout(() => {
-        if (!controller.signal.aborted && audioRef.current === null) {
-          setSubtitleState(null);
+      // Kick off fetching TTS audio chunks with parallel lookahead so chunk 1 starts fast
+      // and chunk N+1 is already downloaded before chunk N finishes playing.
+      const fetchAudioBlob = async (chunkText: string): Promise<Blob | null> => {
+        try {
+          const res = await fetch(`${BACKEND_URL}/api/v1/voice/tts`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: chunkText }),
+            signal: controller.signal,
+          });
+          if (!res.ok) return null;
+          return await res.blob();
+        } catch {
+          return null;
         }
-      }, 9000);
+      };
 
+      const blobPromises: Promise<Blob | null>[] = chunks.map((c, idx) =>
+        idx === 0 ? fetchAudioBlob(c) : Promise.resolve(null)
+      );
+
+      let spokenSoFar = "";
       try {
-        const res = await fetch(`${BACKEND_URL}/api/v1/voice/tts`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-          signal: controller.signal,
-        });
-        clearTimeout(fetchTimeout);
-        if (!res.ok) throw new Error(`TTS ${res.status}`);
-        const blob = await res.blob();
-        if (controller.signal.aborted || mutedRef.current) {
-          setSubtitleState(null);
-          return;
-        }
-
-        const url = URL.createObjectURL(blob);
-        audioUrlRef.current = url;
-        const audio = new Audio(url);
-        audioRef.current = audio;
-
-        const syncLoop = () => {
-          if (controller.signal.aborted || audioRef.current !== audio) return;
-          if (messageId && Number.isFinite(audio.duration) && audio.duration > 0) {
-            const progress = Math.min(1, audio.currentTime / audio.duration);
-            const visible = sliceByProgress(tokens, totalWeight, progress);
-            setSubtitleState((prev) =>
-              prev && prev.messageId === messageId
-                ? { ...prev, visibleText: visible, phase: "speaking" }
-                : prev
-            );
+        for (let i = 0; i < chunks.length; i++) {
+          if (controller.signal.aborted || mutedRef.current || speechSessionRef.current !== sessionId) {
+            return;
           }
-          if (!audio.paused && !audio.ended) {
-            subtitleRafRef.current = requestAnimationFrame(syncLoop);
-          }
-        };
 
-        audio.onplay = () => {
-          setAiSpeaking(true);
-          if (messageId) {
-            setSubtitleState((prev) =>
-              prev && prev.messageId === messageId ? { ...prev, phase: "speaking" } : prev
-            );
-            subtitleRafRef.current = requestAnimationFrame(syncLoop);
+          // Prefetch next chunk in parallel while we fetch/play current chunk
+          if (i + 1 < chunks.length) {
+            blobPromises[i + 1] = fetchAudioBlob(chunks[i + 1]!);
           }
-        };
-        audio.onended = () => {
-          clearSubtitleTimers();
-          URL.revokeObjectURL(url);
-          audioUrlRef.current = null;
-          audioRef.current = null;
-          setAiSpeaking(false);
-          setAiLevel(0);
-          setSubtitleState(null);
-        };
-        audio.onerror = () => {
-          clearSubtitleTimers();
-          setAiSpeaking(false);
-          setAiLevel(0);
-          setSubtitleState(null);
-        };
-        await audio.play();
-      } catch {
-        clearTimeout(fetchTimeout);
-        if (controller.signal.aborted || mutedRef.current) {
-          setSubtitleState(null);
-          return;
-        }
-        if (typeof window !== "undefined" && "speechSynthesis" in window) {
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = "en-US";
-          let gotBoundary = false;
 
-          u.onstart = () => {
-            setAiSpeaking(true);
-            if (messageId) {
-              setSubtitleState((prev) =>
-                prev && prev.messageId === messageId ? { ...prev, phase: "speaking" } : prev
-              );
-              // Fallback timer in case browser voice doesn't emit onboundary events
-              const estMs = Math.max(1200, tokens.length * 360);
-              const startedAt = Date.now();
-              subtitleFallbackTimerRef.current = setInterval(() => {
-                if (gotBoundary || controller.signal.aborted) {
-                  clearSubtitleTimers();
+          const chunkText = chunks[i]!;
+          const blob = await blobPromises[i];
+
+          if (controller.signal.aborted || mutedRef.current || speechSessionRef.current !== sessionId) {
+            return;
+          }
+
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            audioUrlRef.current = url;
+            const audio = new Audio(url);
+            audioRef.current = audio;
+            const { tokens, totalWeight } = buildWeightedTokens(chunkText);
+
+            await new Promise<void>((resolve) => {
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                clearSubtitleTimers();
+                if (audioUrlRef.current === url) {
+                  URL.revokeObjectURL(url);
+                  audioUrlRef.current = null;
+                } else {
+                  URL.revokeObjectURL(url);
+                }
+                if (audioRef.current === audio) audioRef.current = null;
+                resolve();
+              };
+
+              const syncLoop = () => {
+                if (
+                  controller.signal.aborted ||
+                  speechSessionRef.current !== sessionId ||
+                  audioRef.current !== audio
+                ) {
+                  finish();
                   return;
                 }
-                const progress = Math.min(1, (Date.now() - startedAt) / estMs);
-                setSubtitleState((prev) =>
-                  prev && prev.messageId === messageId
-                    ? {
-                        ...prev,
-                        visibleText: sliceByProgress(tokens, totalWeight, progress),
-                        phase: "speaking",
-                      }
-                    : prev
-                );
-                if (progress >= 1) clearSubtitleTimers();
-              }, 100);
-            }
-          };
+                if (messageId && Number.isFinite(audio.duration) && audio.duration > 0) {
+                  // Slight lead/trail trim so first word shows right as speech starts, never before
+                  const lead = Math.min(0.05, audio.duration * 0.04);
+                  const effective = Math.max(0.1, audio.duration - lead - Math.min(0.08, audio.duration * 0.06));
+                  const progress = Math.max(0, Math.min(1, (audio.currentTime - lead) / effective));
+                  const spoken = sliceByProgress(tokens, totalWeight, progress);
+                  const combined = spokenSoFar ? (spoken ? `${spokenSoFar} ${spoken}` : spokenSoFar) : spoken;
+                  setSubtitleState((prev) =>
+                    prev && prev.messageId === messageId
+                      ? { ...prev, visibleText: combined, phase: "speaking" }
+                      : prev
+                  );
+                }
+                if (!audio.paused && !audio.ended) {
+                  subtitleRafRef.current = requestAnimationFrame(syncLoop);
+                }
+              };
 
-          u.onboundary = (event) => {
-            if (!messageId || event.charIndex === undefined) return;
-            gotBoundary = true;
-            const endIdx = Math.min(
-              text.length,
-              event.charIndex + (event.charLength || 1)
-            );
-            const nextSpace = text.indexOf(" ", endIdx);
-            const sliceEnd = nextSpace === -1 ? text.length : nextSpace;
+              audio.onplay = () => {
+                if (speechSessionRef.current !== sessionId) {
+                  audio.pause();
+                  finish();
+                  return;
+                }
+                setAiSpeaking(true);
+                if (messageId) {
+                  setSubtitleState((prev) =>
+                    prev && prev.messageId === messageId ? { ...prev, phase: "speaking" } : prev
+                  );
+                  subtitleRafRef.current = requestAnimationFrame(syncLoop);
+                }
+              };
+              audio.onended = finish;
+              audio.onerror = finish;
+              audio.play().catch(async () => {
+                finish();
+                await speakChunkWithBrowser(chunkText, spokenSoFar, messageId, sessionId, controller.signal);
+              });
+            });
+          } else {
+            await speakChunkWithBrowser(chunkText, spokenSoFar, messageId, sessionId, controller.signal);
+          }
+
+          spokenSoFar = spokenSoFar ? `${spokenSoFar} ${chunkText}` : chunkText;
+          if (messageId && speechSessionRef.current === sessionId && !controller.signal.aborted) {
             setSubtitleState((prev) =>
               prev && prev.messageId === messageId
-                ? {
-                    ...prev,
-                    visibleText: text.slice(0, sliceEnd),
-                    phase: "speaking",
-                  }
+                ? { ...prev, visibleText: spokenSoFar, phase: "speaking" }
                 : prev
             );
-          };
-
-          u.onend = () => {
-            clearSubtitleTimers();
-            setAiSpeaking(false);
-            setSubtitleState(null);
-          };
-          u.onerror = () => {
-            clearSubtitleTimers();
-            setAiSpeaking(false);
-            setSubtitleState(null);
-          };
-          window.speechSynthesis.speak(u);
-        } else {
-          setSubtitleState(null);
+          }
         }
       } finally {
         if (ttsAbortRef.current === controller) ttsAbortRef.current = null;
+        if (speechSessionRef.current === sessionId) {
+          clearSubtitleTimers();
+          setAiSpeaking(false);
+          setAiLevel(0);
+          setSubtitleState(null);
+          // Start 20s idle countdown AFTER interviewer finishes speaking
+          lastActivityAtRef.current = Date.now();
+          if (!options?.isCheckIn) {
+            checkedInForTurnRef.current = false;
+          }
+        }
       }
     },
-    [clearSubtitleTimers, stopSpeech]
+    [clearSubtitleTimers, speakChunkWithBrowser, stopSpeech]
   );
 
   const stopMic = useCallback(() => {
@@ -529,6 +711,52 @@ export function LiveInterviewPage() {
     return () => cleanup();
   }, [cleanup]);
 
+  // 20-second human silence check-in: never interrupts active speech or typing,
+  // gently asks if the candidate wants the question repeated or a hint after 20s of silence.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (
+        statusRef.current !== "live" ||
+        sendingRef.current ||
+        aiSpeakingRef.current ||
+        subtitleStateRef.current !== null ||
+        checkedInForTurnRef.current
+      ) {
+        setSilenceSeconds(0);
+        return;
+      }
+
+      const elapsedMs = Date.now() - lastActivityAtRef.current;
+      setSilenceSeconds(Math.floor(elapsedMs / 1000));
+
+      if (elapsedMs >= CHECK_IN_DELAY_MS) {
+        checkedInForTurnRef.current = true;
+        lastActivityAtRef.current = Date.now();
+        setSilenceSeconds(0);
+
+        // Gently pause mic? No — keep listening if they paused mid-answer unless they want to send,
+        // wait: avoid TTS echoing into an open mic; briefly stop mic ONLY if user is completely silent for 20s
+        // while keeping their captured draft safe so they don't lose a single word.
+        if (listeningRef.current) {
+          stopMic();
+        }
+
+        const checkInText = buildHumanCheckIn(
+          categoryRef.current,
+          dsaStateRef.current?.currentStage
+        );
+        const checkInId = `checkin-${Date.now()}`;
+        setMessages((prev) => [
+          ...prev,
+          { id: checkInId, type: "Assistant", content: checkInText, isCheckIn: true },
+        ]);
+        void speakText(checkInText, checkInId, { isCheckIn: true });
+      }
+    }, 1000);
+
+    return () => clearInterval(id);
+  }, [speakText, stopMic]);
+
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, liveTranscript, sending, subtitleState?.visibleText]);
@@ -564,10 +792,13 @@ export function LiveInterviewPage() {
           }))
         );
         setSubtitleState(null);
+        lastActivityAtRef.current = Date.now();
+        checkedInForTurnRef.current = false;
         toast.success("Interview resumed where you left off.");
       } else {
         const msgId = data.messageId || crypto.randomUUID();
         setMessages([{ id: msgId, type: "Assistant", content: data.reply }]);
+        checkedInForTurnRef.current = false;
         void speakText(data.reply, msgId);
       }
       setStatus("live");
@@ -598,6 +829,9 @@ export function LiveInterviewPage() {
       clearSilenceTimer();
       if (listeningRef.current) stopMic();
       stopSpeech();
+      lastActivityAtRef.current = Date.now();
+      checkedInForTurnRef.current = false;
+      setSilenceSeconds(0);
 
       const tempId = `user-${Date.now()}`;
       const displayText =
@@ -653,16 +887,42 @@ export function LiveInterviewPage() {
     [clearSilenceTimer, draft, dsaState?.currentQuestionIndex, interviewId, questionIndex, sending, speakText, status, stopMic, stopSpeech]
   );
 
+  function finishSpeakingAndSend() {
+    const captured = (latestTranscriptRef.current || draft).trim();
+    stopMic();
+    if (captured) {
+      void sendAction("ANSWER", captured);
+    }
+  }
+
+  function pauseMicKeepDraft() {
+    stopMic();
+    lastActivityAtRef.current = Date.now();
+    setSilenceSeconds(0);
+  }
+
+  function repeatLastQuestion() {
+    const lastReal = [...messages]
+      .reverse()
+      .find((m) => m.type === "Assistant" && !m.isCheckIn);
+    if (!lastReal) return;
+    lastActivityAtRef.current = Date.now();
+    checkedInForTurnRef.current = false;
+    setSilenceSeconds(0);
+    if (listeningRef.current) stopMic();
+    void speakText(lastReal.content, lastReal.id, { isCheckIn: true });
+  }
+
   async function toggleMic() {
     if (listening) {
-      const captured = latestTranscriptRef.current.trim();
-      stopMic();
-      if (captured) void sendAction("ANSWER", captured);
+      finishSpeakingAndSend();
       return;
     }
 
     stopSpeech();
     clearSilenceTimer();
+    lastActivityAtRef.current = Date.now();
+    setSilenceSeconds(0);
 
     let stream: MediaStream;
     try {
@@ -707,21 +967,20 @@ export function LiveInterviewPage() {
       try {
         const payload = JSON.parse(e.data);
         if (payload.type === "error") {
-          toast.error(payload.error || "Deepgram STT error");
+          toast.error(payload.error || "Speech recognition error");
           stopMic();
           return;
         }
         if (payload.type === "UtteranceEnd") {
-          const toSend = latestTranscriptRef.current.trim();
-          if (toSend) {
-            stopMic();
-            void sendAction("ANSWER", toSend);
-          }
+          // Do NOT auto-submit — candidates often pause to think mid-answer!
+          setUserVoiceActive(false);
           return;
         }
         const chunk: string = (payload.channel?.alternatives?.[0]?.transcript || "").trim();
         if (chunk) {
           setUserVoiceActive(true);
+          lastActivityAtRef.current = Date.now();
+          setSilenceSeconds(0);
           if (payload.is_final) {
             finalizedRef.current = [finalizedRef.current, chunk].filter(Boolean).join(" ");
           }
@@ -731,12 +990,6 @@ export function LiveInterviewPage() {
           latestTranscriptRef.current = combined;
           setLiveTranscript(combined);
           setDraft(combined);
-          clearSilenceTimer();
-          silenceTimerRef.current = setTimeout(() => {
-            const toSend = latestTranscriptRef.current.trim();
-            stopMic();
-            if (toSend) void sendAction("ANSWER", toSend);
-          }, 1800);
         } else if (payload.speech_final) {
           setUserVoiceActive(false);
         }
@@ -746,7 +999,7 @@ export function LiveInterviewPage() {
     };
 
     ws.onerror = () => {
-      toast.error("Could not connect to Deepgram STT proxy.");
+      toast.error("Could not connect to voice service.");
       stopMic();
     };
     ws.onclose = () => {
@@ -777,7 +1030,12 @@ export function LiveInterviewPage() {
     navigate(`/result/${interviewId}`);
   }
 
-  const meta = CATEGORY_META[category] ?? CATEGORY_META.GITHUB;
+  const meta = category ? CATEGORY_META[category] : null;
+  const headerBadgeLabel = meta ? meta.shortTitle : "Interview";
+  const headerBadgeClass = meta
+    ? meta.badge
+    : "text-[#9298A8] bg-[#171A23] border-[#272B38]";
+  const initLabel = meta ? meta.title : "your interview";
   const userSpeaking = listening && (userVoiceActive || userLevel > 0.06) && !aiSpeaking;
   const isDsa = category === "DSA" && dsaState !== null;
   const showCodeEditor = isDsa && dsaState.currentStage !== "CLARIFY_AND_APPROACH";
@@ -823,8 +1081,8 @@ export function LiveInterviewPage() {
             <ArrowLeft className="size-4" />
             <span className="hidden sm:inline">Back</span>
           </Button>
-          <span className={cn("rounded-full border px-2.5 py-0.5 font-mono text-[10px]", meta.badge)}>
-            {meta.shortTitle}
+          <span className={cn("rounded-full border px-2.5 py-0.5 font-mono text-[10px]", headerBadgeClass)}>
+            {headerBadgeLabel}
           </span>
           <span className="font-mono text-[11px] text-[#9298A8]">{seniorityTitle}</span>
           <span className="hidden font-mono text-[11px] text-[#9298A8] sm:inline">
@@ -833,9 +1091,11 @@ export function LiveInterviewPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full border border-[#272B38] bg-[#171A23] px-2.5 py-0.5 font-mono text-[10px] text-[#43D9E8] sm:inline">
-            Deepgram Aura-2 + Nova-3
-          </span>
+          {isAdmin && (
+            <span className="hidden rounded-full border border-[#272B38] bg-[#171A23] px-2.5 py-0.5 font-mono text-[10px] text-[#43D9E8] sm:inline">
+              Deepgram Aura-2 + Nova-3
+            </span>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -884,7 +1144,7 @@ export function LiveInterviewPage() {
         {status === "connecting" ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-[#9298A8]">
             <Loader2 className="size-7 animate-spin text-[#8B7CFF]" />
-            <p className="text-sm">Initializing {meta.title}…</p>
+            <p className="text-sm">Initializing {initLabel}…</p>
           </div>
         ) : status === "error" ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -926,7 +1186,7 @@ export function LiveInterviewPage() {
                           ? "Speaking…"
                           : muted
                             ? "Muted"
-                            : meta.shortTitle
+                            : headerBadgeLabel
                   }
                   icon={Bot}
                   accent="violet"
@@ -935,7 +1195,9 @@ export function LiveInterviewPage() {
                   level={userLevel}
                   speaking={userSpeaking}
                   label="You"
-                  sublabel={listening ? "Mic on (Nova-3)" : "Type or click mic"}
+                  sublabel={
+                    listening ? (isAdmin ? "Mic on (Nova-3)" : "Mic on") : "Type or click mic"
+                  }
                   icon={User}
                   accent="emerald"
                 />
@@ -966,15 +1228,26 @@ export function LiveInterviewPage() {
                         className={cn(
                           "max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
                           isAi
-                            ? "rounded-tl-sm border border-[#272B38] bg-[#171A23] text-[#F4F5FA]"
+                            ? m.isCheckIn
+                              ? "rounded-tl-sm border border-[#F5B85C]/30 bg-[#F5B85C]/10 text-[#F4F5FA]"
+                              : "rounded-tl-sm border border-[#272B38] bg-[#171A23] text-[#F4F5FA]"
                             : "rounded-tr-sm bg-[#8B7CFF] text-[#08090D]"
                         )}
                       >
                         {isPreparingVoice ? (
-                          <span className="inline-flex items-center gap-2 text-[#9298A8]">
-                            <Loader2 className="size-3.5 animate-spin text-[#8B7CFF]" />
-                            Speaking shortly…
-                          </span>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="inline-flex items-center gap-2 text-[#9298A8]">
+                              <Loader2 className="size-3.5 animate-spin text-[#8B7CFF]" />
+                              Speaking shortly…
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => stopSpeech()}
+                              className="text-[11px] text-[#8B7CFF] underline-offset-2 hover:underline"
+                            >
+                              Show text
+                            </button>
+                          </div>
                         ) : (
                           <>
                             {displayedText}
@@ -983,6 +1256,27 @@ export function LiveInterviewPage() {
                                 aria-hidden="true"
                                 className="ml-0.5 inline-block h-3.5 w-1 animate-pulse rounded-sm bg-[#8B7CFF] align-middle"
                               />
+                            )}
+                            {m.isCheckIn && !isSubtitled && (
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={repeatLastQuestion}
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#272B38] bg-[#171A23] px-2.5 py-1 text-[11px] text-[#43D9E8] hover:border-[#43D9E8]/50"
+                                >
+                                  <RotateCcw className="size-3" />
+                                  Repeat Question
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void sendAction("HINT")}
+                                  disabled={sending || status !== "live"}
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#272B38] bg-[#171A23] px-2.5 py-1 text-[11px] text-[#F5B85C] hover:border-[#F5B85C]/50"
+                                >
+                                  <Lightbulb className="size-3" />
+                                  Give me a Hint
+                                </button>
+                              </div>
                             )}
                           </>
                         )}
@@ -997,7 +1291,7 @@ export function LiveInterviewPage() {
                       <Mic className="size-3.5 animate-pulse" />
                     </div>
                     <div className="max-w-[82%] whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-[#42C98B]/40 bg-[#42C98B]/15 px-4 py-2.5 text-sm italic text-[#F4F5FA]">
-                      {liveTranscript || "Listening via Deepgram… speak your answer"}
+                      {liveTranscript || "Listening… speak your answer"}
                     </div>
                   </div>
                 )}
@@ -1071,7 +1365,11 @@ export function LiveInterviewPage() {
                     </div>
                     <textarea
                       value={code}
-                      onChange={(e) => setCode(e.target.value)}
+                      onChange={(e) => {
+                        setCode(e.target.value);
+                        lastActivityAtRef.current = Date.now();
+                        setSilenceSeconds(0);
+                      }}
                       onKeyDown={handleCodeKeyDown}
                       spellCheck={false}
                       placeholder={`// Write your solution for "${activeDsaQ.title}" here...\n// Use Tab to indent. Click "Submit Code" when ready.`}
@@ -1117,6 +1415,43 @@ export function LiveInterviewPage() {
       </div>
 
       <footer className="shrink-0 border-t border-[#272B38] bg-[#101218] px-4 py-3.5 sm:px-6">
+        {listening && (
+          <div className="mx-auto mb-2.5 flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 rounded-xl border border-[#42C98B]/30 bg-[#42C98B]/10 px-3.5 py-2">
+            <div className="flex items-center gap-2 text-xs text-[#F4F5FA]">
+              <span className="size-2 animate-pulse rounded-full bg-[#42C98B]" />
+              <span>
+                Listening — take your time, I won&apos;t cut you off.
+                {silenceSeconds >= 5 && (
+                  <span className="ml-1.5 font-mono text-[11px] text-[#9298A8]">
+                    ({silenceSeconds}s pause)
+                  </span>
+                )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={pauseMicKeepDraft}
+                className="h-7 gap-1 border-[#272B38] bg-[#171A23] px-2.5 text-[11px] text-[#9298A8] hover:text-[#F4F5FA]"
+              >
+                <Square className="size-3" />
+                Pause
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!draft.trim() && !liveTranscript.trim()}
+                onClick={finishSpeakingAndSend}
+                className="h-7 gap-1 bg-[#42C98B] px-3 text-[11px] font-medium text-[#08090D] hover:bg-[#52D99B]"
+              >
+                <Check className="size-3.5" />
+                Done Speaking — Send
+              </Button>
+            </div>
+          </div>
+        )}
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-center gap-2">
             <Button
@@ -1133,6 +1468,8 @@ export function LiveInterviewPage() {
               value={draft}
               onChange={(e) => {
                 setDraft(e.target.value);
+                lastActivityAtRef.current = Date.now();
+                setSilenceSeconds(0);
                 if (!listening) baseDraftRef.current = e.target.value;
               }}
               onKeyDown={(e) => {
@@ -1141,7 +1478,7 @@ export function LiveInterviewPage() {
                   void sendAction("ANSWER");
                 }
               }}
-              placeholder={listening ? "Listening via Deepgram…" : "Type your answer or click mic…"}
+              placeholder={listening ? "Listening… speak your answer or type" : "Type your answer or click mic…"}
               disabled={status !== "live" || sending}
               className="flex-1 border-[#272B38] bg-[#171A23] text-[#F4F5FA]"
             />

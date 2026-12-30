@@ -452,7 +452,7 @@ export function Interview() {
             try {
                 const payload = JSON.parse(event.data);
                 if (payload.type === "error") {
-                    toast(payload.error || "Deepgram STT error.");
+                    toast(payload.error || "Speech recognition error.");
                     stopMic();
                     return;
                 }
@@ -509,7 +509,7 @@ export function Interview() {
         };
 
         socket.onerror = () => {
-            toast("Could not connect to Deepgram speech recognition.");
+            toast("Could not connect to voice service.");
             stopMic();
         };
 
@@ -571,7 +571,7 @@ export function Interview() {
 
                 <div className="flex items-center gap-3">
                     <span className="hidden rounded-full border border-border/60 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline">
-                        Deepgram Aura-2 + Nova-3
+                        Voice Interview
                     </span>
                     <Button
                         variant="ghost"
@@ -621,7 +621,7 @@ export function Interview() {
                                 level={userLevel}
                                 speaking={userSpeaking}
                                 label="You"
-                                sublabel={listening ? "Mic on (Deepgram)" : "Type or click mic"}
+                                sublabel={listening ? "Mic on" : "Type or click mic"}
                                 icon={User}
                                 accent="emerald"
                             />
@@ -726,7 +726,7 @@ export function Interview() {
                             }}
                             placeholder={
                                 listening
-                                    ? "Listening via Deepgram… speak your answer"
+                                    ? "Listening… speak your answer"
                                     : "Type your answer or use the mic…"
                             }
                             disabled={status !== "live" || sending}

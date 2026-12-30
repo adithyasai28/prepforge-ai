@@ -13,7 +13,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { api, CATEGORY_META, type InterviewCategory } from "@/lib/api";
+import { api, CATEGORY_META, isAdminUser, type InterviewCategory } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +51,7 @@ const ICONS: Record<InterviewCategory, typeof Github> = {
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const navigate = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,18 +69,18 @@ export function DashboardPage() {
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-[#8B7CFF]">
-            Multi-Agent Orchestrator
+            {isAdmin ? "Multi-Agent Orchestrator · Admin" : "Interview Studio"}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F4F5FA] sm:text-3xl">
             Welcome back, {user?.username}
           </h1>
           <p className="mt-1 text-sm text-[#9298A8]">
-            Choose a specialist interview agent to start a voice or text session.
+            Choose an interview track to start a voice or text practice session.
           </p>
         </div>
 
-        {/* Model Status Pills */}
-        {data && (
+        {/* Model Status Pills (Admin Only) */}
+        {isAdmin && data && (
           <div className="flex flex-wrap gap-2">
             <StatusPill label="Deepgram Voice" active={data.models.deepgram} />
             <StatusPill label="OpenRouter + Gemini" active={data.models.openrouter && data.models.gemini} />
@@ -144,14 +145,16 @@ export function DashboardPage() {
                     <div className="grid size-10 place-items-center rounded-xl border border-[#272B38] bg-[#101218] text-[#F4F5FA]">
                       <Icon className="size-5" />
                     </div>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium",
-                        meta.badge
-                      )}
-                    >
-                      {meta.modelLabel}
-                    </span>
+                    {isAdmin && (
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium",
+                          meta.badge
+                        )}
+                      >
+                        {meta.modelLabel}
+                      </span>
+                    )}
                   </div>
 
                   <h2 className="mt-4 text-base font-semibold text-[#F4F5FA]">{meta.title}</h2>

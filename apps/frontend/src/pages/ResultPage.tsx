@@ -3,7 +3,8 @@ import { useNavigate, useParams } from "react-router";
 import { Bot, Loader2, RotateCcw, Sparkles, User } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { api, CATEGORY_META, type InterviewCategory } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+import { api, CATEGORY_META, isAdminUser, type InterviewCategory } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface Dimension {
@@ -41,6 +42,8 @@ interface ResultPayload {
 }
 
 export function ResultPage() {
+  const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const { interviewId } = useParams();
   const navigate = useNavigate();
   const [result, setResult] = useState<ResultPayload | null>(null);
@@ -120,7 +123,7 @@ export function ResultPage() {
                   <Sparkles className="size-4" />
                   Overall Evaluation
                 </p>
-                {result.modelName && (
+                {isAdmin && result.modelName && (
                   <p className="mt-1 font-mono text-[11px] text-[#9298A8]">
                     Model: {result.modelName}
                   </p>

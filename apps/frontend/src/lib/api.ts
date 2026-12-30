@@ -91,6 +91,12 @@ export interface PublicUser {
   updatedAt: string;
 }
 
+export const ADMIN_EMAIL = "adithyasairam19@gmail.com";
+
+export function isAdminUser(user?: { email?: string | null } | null): boolean {
+  return (user?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+}
+
 export const CATEGORY_META: Record<
   InterviewCategory,
   {

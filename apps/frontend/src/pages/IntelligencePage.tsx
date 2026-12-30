@@ -16,7 +16,8 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { api, CATEGORY_META, getApiError, type InterviewCategory } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+import { api, CATEGORY_META, getApiError, isAdminUser, type InterviewCategory } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface SkillProfile {
@@ -87,6 +88,8 @@ interface SearchItem {
 }
 
 export function IntelligencePage() {
+  const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const navigate = useNavigate();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -132,13 +135,15 @@ export function IntelligencePage() {
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-[#43D9E8]">
-            Candidate Intelligence Engine
+            {isAdmin ? "Candidate Intelligence Engine · Admin" : "Performance Insights"}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F4F5FA] sm:text-3xl">
-            Readiness, Retrieval & Recommendations
+            {isAdmin ? "Readiness, Retrieval & Recommendations" : "Progress & Recommendations"}
           </h1>
           <p className="mt-1 text-xs text-[#9298A8]">
-            Zero-cost local infrastructure: Binary-Heap Job Queue, EventBus, LRU+TTL Cache, Cosine Vector Search & Deterministic Ranker.
+            {isAdmin
+              ? "Zero-cost local infrastructure: Binary-Heap Job Queue, EventBus, LRU+TTL Cache, Cosine Vector Search & Deterministic Ranker."
+              : "Track your readiness, search past interview questions, and focus on what to practice next."}
           </p>
         </div>
         <Button
@@ -159,7 +164,7 @@ export function IntelligencePage() {
       ) : !data ? null : (
         <div className="space-y-6">
           {/* Top Metrics */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className={cn("grid grid-cols-1 gap-4", isAdmin ? "md:grid-cols-3" : "md:grid-cols-2")}>
             <div className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
               <p className="text-xs text-[#9298A8]">Estimated Readiness</p>
               <div className="mt-2 flex items-baseline gap-1.5">
@@ -179,22 +184,26 @@ export function IntelligencePage() {
                 {data.totalObservations}
               </p>
               <p className="mt-2 text-[11px] text-[#9298A8]">
-                Across {data.profiles.length} competency profile(s) •{" "}
-                {data.cacheHit ? "Served from LRU cache" : "Fresh from PostgreSQL"}
+                Across {data.profiles.length} competency area(s)
+                {isAdmin
+                  ? ` • ${data.cacheHit ? "Served from LRU cache" : "Fresh from PostgreSQL"}`
+                  : ""}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
-              <p className="flex items-center gap-1.5 text-xs text-[#9298A8]">
-                <Cpu className="size-3.5 text-[#8B7CFF]" />
-                Embedding & Rubric Versions
-              </p>
-              <div className="mt-2 space-y-1 font-mono text-[11px] text-[#43D9E8]">
-                <div>embed: {String(data.versions.embeddingModel)}</div>
-                <div>rubric: {String(data.versions.rubricVersion)}</div>
-                <div>prompt: {String(data.versions.promptVersion)}</div>
+            {isAdmin && (
+              <div className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
+                <p className="flex items-center gap-1.5 text-xs text-[#9298A8]">
+                  <Cpu className="size-3.5 text-[#8B7CFF]" />
+                  Embedding & Rubric Versions
+                </p>
+                <div className="mt-2 space-y-1 font-mono text-[11px] text-[#43D9E8]">
+                  <div>embed: {String(data.versions.embeddingModel)}</div>
+                  <div>rubric: {String(data.versions.rubricVersion)}</div>
+                  <div>prompt: {String(data.versions.promptVersion)}</div>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Semantic Evidence Search */}
@@ -202,9 +211,11 @@ export function IntelligencePage() {
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[#F4F5FA]">
                 <Search className="size-4 text-[#43D9E8]" />
-                Semantic History Search (Local Cosine Vector Store + Hybrid Ranker)
+                {isAdmin
+                  ? "Semantic History Search (Local Cosine Vector Store + Hybrid Ranker)"
+                  : "Search Past Interview Questions"}
               </h2>
-              {searchMeta && (
+              {isAdmin && searchMeta && (
                 <span className="font-mono text-[10px] text-[#9298A8]">
                   {searchMeta.cacheHit ? "CACHE HIT" : "VECTOR SCAN"} • {searchMeta.latencyMs}ms
                 </span>
@@ -231,7 +242,7 @@ export function IntelligencePage() {
               <div className="mt-4 space-y-2.5">
                 {searchResults.length === 0 ? (
                   <p className="text-xs text-[#9298A8]">
-                    No matching historical evidence yet. Complete an interview to populate your vector store.
+                    No matching past questions yet. Complete an interview to start building your history.
                   </p>
                 ) : (
                   searchResults.map((item) => (
@@ -241,11 +252,13 @@ export function IntelligencePage() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-medium text-[#43D9E8]">
-                          {item.competency} • score {item.score ?? "n/a"}/10
+                          {CATEGORY_META[item.category as InterviewCategory]?.shortTitle || item.competency} • score {item.score ?? "n/a"}/10
                         </span>
-                        <span className="font-mono text-[10px] text-[#9298A8]">
-                          rank={item.finalScore} (sem={item.signals.semantic}, kw={item.signals.keyword})
-                        </span>
+                        {isAdmin && (
+                          <span className="font-mono text-[10px] text-[#9298A8]">
+                            rank={item.finalScore} (sem={item.signals.semantic}, kw={item.signals.keyword})
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1.5 text-xs text-[#F4F5FA]">{item.question}</p>
                       {item.missingConcepts.length > 0 && (
@@ -308,7 +321,7 @@ export function IntelligencePage() {
               </h2>
               {data.recommendations.length === 0 ? (
                 <p className="text-xs text-[#9298A8]">
-                  Recommendations appear automatically after completing interviews via our background job queue.
+                  Personalized recommendations will appear here after you complete your first interview.
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -346,30 +359,32 @@ export function IntelligencePage() {
             </section>
           </div>
 
-          {/* Self-Built Infrastructure Telemetry */}
-          <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#F4F5FA]">
-              <Activity className="size-4 text-[#8B7CFF]" />
-              Self-Built Backend Infrastructure Telemetry
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <MetricBox
-                icon={Sparkles}
-                label="Job Queue (Binary Heap)"
-                value={`${data.infra.jobQueue.processedCount} done`}
-                sub={`pending ${data.infra.jobQueue.pendingInHeap} • dlq ${data.infra.jobQueue.deadLetterCount}`}
-              />
-              {Object.entries(data.infra.caches).map(([name, c]) => (
+          {/* Self-Built Infrastructure Telemetry (Admin Only) */}
+          {isAdmin && (
+            <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">
+              <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#F4F5FA]">
+                <Activity className="size-4 text-[#8B7CFF]" />
+                Self-Built Backend Infrastructure Telemetry
+              </h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <MetricBox
-                  key={name}
-                  icon={Database}
-                  label={`LRU Cache (${name})`}
-                  value={`${Math.round(c.hitRate * 100)}% hit`}
-                  sub={`${c.size}/${c.capacity} items • ${c.evictions} evict`}
+                  icon={Sparkles}
+                  label="Job Queue (Binary Heap)"
+                  value={`${data.infra.jobQueue.processedCount} done`}
+                  sub={`pending ${data.infra.jobQueue.pendingInHeap} • dlq ${data.infra.jobQueue.deadLetterCount}`}
                 />
-              ))}
-            </div>
-          </section>
+                {Object.entries(data.infra.caches).map(([name, c]) => (
+                  <MetricBox
+                    key={name}
+                    icon={Database}
+                    label={`LRU Cache (${name})`}
+                    value={`${Math.round(c.hitRate * 100)}% hit`}
+                    sub={`${c.size}/${c.capacity} items • ${c.evictions} evict`}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </AppShell>

@@ -52,7 +52,7 @@ export function RegisterPage() {
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-[#F4F5FA]">Create account</h1>
-            <p className="text-xs text-[#9298A8]">Start preparing across 5 specialist agents</p>
+            <p className="text-xs text-[#9298A8]">Prepare for real technical &amp; behavioural interviews</p>
           </div>
         </div>
 
@@ -116,7 +116,7 @@ export function RegisterPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min 8 chars"
+                placeholder="8+ chars, letter & number"
                 className="border-[#272B38] bg-[#171A23] text-[#F4F5FA]"
               />
             </div>

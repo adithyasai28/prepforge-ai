@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { api, CATEGORY_META, type InterviewCategory } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+import { api, CATEGORY_META, isAdminUser, type InterviewCategory } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface HistoryItem {
@@ -18,6 +19,8 @@ interface HistoryItem {
 }
 
 export function HistoryPage() {
+  const { user } = useAuth();
+  const isAdmin = isAdminUser(user);
   const navigate = useNavigate();
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [filter, setFilter] = useState<string>("ALL");
@@ -80,7 +83,11 @@ export function HistoryPage() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => navigate(goToResult ? `/result/${item.id}` : `/interview/${item.id}`)}
+                onClick={() =>
+                  navigate(goToResult ? `/result/${item.id}` : `/interview/${item.id}`, {
+                    state: { category: item.category },
+                  })
+                }
                 className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#272B38] bg-[#101218] px-5 py-4 text-left transition-colors hover:bg-[#171A23]"
               >
                 <div className="min-w-0">
@@ -95,7 +102,7 @@ export function HistoryPage() {
                   </div>
                   <p className="mt-1.5 text-xs text-[#9298A8]">
                     {item._count.conversations} messages
-                    {item.modelName ? ` • ${item.modelName}` : ""}
+                    {isAdmin && item.modelName ? ` • ${item.modelName}` : ""}
                   </p>
                 </div>
 
