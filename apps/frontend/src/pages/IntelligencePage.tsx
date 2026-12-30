@@ -1,3 +1,4 @@
+import { SkillProgress } from "@/components/SkillProgress";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import {
@@ -163,6 +164,7 @@ export function IntelligencePage() {
         </div>
       ) : !data ? null : (
         <div className="space-y-6">
+          <SkillProgress />
           <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-5">
             <h2 className="font-semibold">Readiness by interview type</h2>
             <p className="my-2 text-xs text-slate-400">Latest practice scores, oldest first. Select a score to replay the interview.</p>

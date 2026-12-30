@@ -23,6 +23,18 @@ export function ReviewPage() {
       return {};
     }
   });
+  async function sync(entries: Schedule) {
+    const rows = Object.entries(entries).map(([cardId, dates]) => ({
+      cardId,
+      ...dates,
+    }));
+    try {
+      for (let i = 0; i < rows.length; i += 150)
+        await api.put("/api/v1/intelligence/reviews", rows.slice(i, i + 150));
+    } catch {
+      setError("Review sync failed. Reopen Daily review to retry.");
+    }
+  }
   const [cards, setCards] = useState<Card[]>([]);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
@@ -32,7 +44,17 @@ export function ReviewPage() {
   useEffect(() => {
     api
       .get("/api/v1/intelligence/reviews")
-      .then((r) => setCards(r.data.cards))
+      .then((r) => {
+        setCards(r.data.cards);
+        const merged: Schedule = { ...r.data.schedule };
+        const pending: Schedule = {};
+        for (const [id, entry] of Object.entries(schedule)) {
+          if (!merged[id] || entry.last > merged[id]!.last)
+            pending[id] = merged[id] = entry;
+        }
+        setSchedule(merged);
+        void sync(pending);
+      })
       .catch(() =>
         setError("Interview cards unavailable. Showing starter practice."),
       )
@@ -61,6 +83,7 @@ export function ReviewPage() {
     if (!current) return;
     const next = review(schedule, current.id, today, rating);
     setSchedule(next);
+    void sync({ [current.id]: next[current.id]! });
     switchTopic(filter);
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -175,8 +198,8 @@ export function ReviewPage() {
               </p>
             )}
             <p className="text-xs text-slate-400">
-              Intervals use your self-rating. The schedule stays on this
-              browser.
+              Review dates sync to your account. Self-ratings only affect
+              scheduling.
             </p>
           </section>
           <section className="rounded-2xl border border-white/10 bg-[#101218] p-5">

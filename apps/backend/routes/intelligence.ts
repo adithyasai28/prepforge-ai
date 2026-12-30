@@ -1,3 +1,4 @@
+import { progress } from "../intelligence/memory";
 import { plan } from "../intelligence/plan";
 import { z } from "zod";
 import { Router } from "express";
@@ -27,14 +28,75 @@ intelligenceRouter.post("/plan", async (req,res)=>{
   res.json(plan(description,skills.success ? skills.data.skills : [],company));
 });
 
+intelligenceRouter.get("/progress", async (req, res) => {
+  res
+    .set("Cache-Control", "private, no-store")
+    .json({ skills: await progress(req.user!.id) });
+});
+
+const scheduleEntry = z
+  .object({
+    cardId: z.string().regex(/^(starter-[0-6]|[a-f0-9-]{36})$/i),
+    interval: z.number().int().min(1).max(90),
+    last: z.number().int().min(0).max(100000),
+    due: z.number().int(),
+  })
+  .refine((s) => s.last + s.interval === s.due);
+
+intelligenceRouter.put("/reviews", async (req, res) => {
+  const entries = z.array(scheduleEntry).max(150).safeParse(req.body);
+  if (!entries.success)
+    return res.status(400).json({ error: "Invalid review dates." });
+  const userId = req.user!.id;
+  const owned = await prisma.skillEvidence.findMany({
+    where: { userId, id: { in: entries.data.map((s) => s.cardId) } },
+    select: { id: true },
+  });
+  const ids = new Set(owned.map((e) => e.id));
+  const valid = entries.data.filter(
+    (s) => s.cardId.startsWith("starter-") || ids.has(s.cardId),
+  );
+  await prisma.$transaction(async (tx) => {
+    await tx.reviewSchedule.createMany({
+      data: valid.map((s) => ({ ...s, userId })),
+      skipDuplicates: true,
+    });
+    for (const s of valid) {
+      await tx.reviewSchedule.updateMany({
+        where: { userId, cardId: s.cardId, last: { lt: s.last } },
+        data: s,
+      });
+    }
+  });
+  res.sendStatus(204);
+});
+
 intelligenceRouter.get("/reviews", async (req, res) => {
   const cards = await prisma.skillEvidence.findMany({
     where: { userId: req.user!.id },
-    select: { id: true, question: true, answer: true, category: true, score: true, interviewId: true, improvements: true, strengths: true },
-    orderBy: [{createdAt: "desc"}, {id: "asc"}],
+    select: {
+      id: true,
+      question: true,
+      answer: true,
+      category: true,
+      score: true,
+      interviewId: true,
+      improvements: true,
+      strengths: true,
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     take: 120,
   });
-  res.set("Cache-Control", "private, no-store").json({ cards });
+  const rows = await prisma.reviewSchedule.findMany({
+    where: { userId: req.user!.id },
+  });
+  const schedule = Object.fromEntries(
+    rows.map(({ cardId, last, interval, due }) => [
+      cardId,
+      { last, interval, due },
+    ]),
+  );
+  res.set("Cache-Control", "private, no-store").json({ cards, schedule });
 });
 
 intelligenceRouter.get("/overview", async (req, res) => {

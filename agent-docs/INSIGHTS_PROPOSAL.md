@@ -1,6 +1,14 @@
 # Performance Insights proposal
 
-This is a design proposal. The current Insights screen and scoring model remain in place.
+Phase 10 adds Skill progress to Performance Insights. The remaining sections describe the longer-term design. Category readiness uses the existing scoring model.
+
+## Candidate memory in Phase 10
+
+After deploying the candidate memory migration, regenerate the Prisma client and restart the backend. Each completed interview commits its per-question attempts alongside the result. The first progress visit also imports older completed transcripts for that account. Opening practice for an older question imports that interview. The import uses stored grades, and missing grades stay unscored. Historical retries that were never saved cannot be recovered.
+
+Open a skill to see its five most recent attempts and jump directly to the question, diagram and retry history. Trends show the last five independently scored answers for that category, difficulty and skill. Hints, follow-ups, skips and practice retries stay visible as separate attempts. The delta compares the two latest independent scores. The topic classifier uses question text, the HLD catalog and interview metadata to assign one primary skill. General covers unmatched questions and has no delta.
+
+Interview replay keeps the latest five saved retries available for each question. The original grade is preserved. Daily review syncs existing browser schedules to the signed-in account on the next visit. Self-ratings affect the review date only. The first synced rating wins for a given card and day.
 
 ## Lead with the next useful practice session
 
@@ -13,7 +21,7 @@ The first screen should answer three questions. What should I practise today? Wh
 
 ## Store progress before training a model
 
-Today intelligence/service.ts blends prior and recent interview scores at 60/40 by category. The overview averages category profiles. A retry in the practice route does not persist its grade. The review page stores intervals locally. An aggregate alone cannot answer whether a candidate can now solve a specific problem independently.
+Today intelligence/service.ts blends prior and recent interview scores at 60/40 by category. The overview averages category profiles. Retries and review intervals are stored in PostgreSQL as of Phase 10. An aggregate alone cannot answer whether a candidate can now solve a specific problem independently.
 
 Use the existing PostgreSQL database and local workers. Proposed additions follow.
 

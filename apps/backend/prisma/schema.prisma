@@ -25,6 +25,7 @@ model User {
   skillProfiles   CandidateSkillProfile[]
   skillEvidence   SkillEvidence[]
   recommendations Recommendation[]
+  reviews ReviewSchedule[]
 }
 
 model Session {
@@ -70,6 +71,8 @@ model Interview {
   modelName            String?
   modelVersion         String?
   conversations        Message[]
+  memoryVersion Int @default(0)
+  attempts PracticeAttempt[]
   startedAt            DateTime?
   completedAt          DateTime?
   createdAt            DateTime          @default(now())
@@ -85,6 +88,8 @@ model Message {
   type         MessageType
   action       TurnAction?
   clientTurnId String?
+  attempts PracticeAttempt[] @relation("Answer")
+  questions PracticeAttempt[] @relation("Question")
   meta         Json?
   interviewId  String
   interview    Interview   @relation(fields: [interviewId], references: [id], onDelete: Cascade)
@@ -270,4 +275,38 @@ model Recommendation {
 
   @@unique([userId, competency, topic])
   @@index([userId, status, priority])
+}
+
+model PracticeAttempt {
+  id String @id @default(uuid())
+  interviewId String
+  interview Interview @relation(fields:[interviewId], references:[id], onDelete:Cascade)
+  questionId String
+  question Message @relation("Question", fields:[questionId],references:[id],onDelete:Cascade)
+  messageId String
+  message Message @relation("Answer", fields:[messageId],references:[id],onDelete:Cascade)
+  submissionId String
+  kind String
+  skill String
+  hints Int
+  score Float?
+  feedback String?
+  retryText String?
+  example String?
+  model String?
+  rubric String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, submissionId])
+  @@index([interviewId, createdAt])
+}
+
+model ReviewSchedule {
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  cardId String
+  last Int
+  interval Int
+  due Int
+  @@id([userId,cardId])
 }

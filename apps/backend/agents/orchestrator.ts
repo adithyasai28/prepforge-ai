@@ -1,3 +1,4 @@
+import { recordSession } from "../intelligence/memory";
 import { designState, type Drawing } from "./hld";
 import { runCases } from "../judge/run";
 import { prisma } from "../db";
@@ -526,7 +527,7 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
   try {
     const evalResult = await agent.evaluate(ctx, history);
     await prisma.$transaction(async tx => {
-      await tx.interview.update({
+      const completed = await tx.interview.update({
         where: { id: interview.id },
         data: {
           status: "Done",
@@ -539,6 +540,8 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
           completedAt: new Date(),
         },
       });
+
+      if (interview.userId) await recordSession(tx, {...completed, conversations: interview.conversations});
 
       // Persist the job atomically with the result.
       if (interview.userId && !evalResult.unscored) {

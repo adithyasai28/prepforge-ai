@@ -134,7 +134,7 @@ try {
           ...response.headers(),
           "access-control-allow-origin": origin,
           "access-control-allow-credentials": "true",
-          "access-control-allow-methods": "POST, GET, OPTIONS",
+          "access-control-allow-methods": "POST, GET, PUT, OPTIONS",
           "access-control-allow-headers": "content-type",
         },
       });
@@ -162,17 +162,59 @@ try {
   console.log("Design lab OK");
   await page.goto(origin + "/reviews");
   await page.getByText("Reveal and compare").click();
+  const synced = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/intelligence/reviews") &&
+      r.request().method() === "PUT",
+  );
   await page.getByRole("button", { name: /Good ·/ }).click();
+  assert.equal((await synced).status(), 204);
+  await page.evaluate(
+    (key) => localStorage.removeItem(key),
+    "prepforge:reviews:v1:" + id,
+  );
+  await page.reload();
   await page.getByText(/1 reviewed today/).waitFor();
   console.log("Daily review OK");
   await page.goto(origin + "/intelligence");
+  await page.getByText("Messaging", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "4", exact: true }).click();
   await page.getByText("Below 6 or skipped").click();
   await page
     .getByPlaceholder("Try a stronger answer…")
     .fill("Monitor a worker lease and retry after expiry.");
+  const submitted = page.waitForRequest(
+    (req) => req.url().endsWith("/practice") && req.method() === "POST",
+  );
   await page.getByText("Review retry").click();
-  await page.getByText("Specific retry feedback").waitFor();
+  await page
+    .getByText("Specific retry feedback", { exact: true })
+    .filter({ visible: true })
+    .first()
+    .waitFor();
+  const request = await submitted;
+  const replay = (data: Record<string, string>) =>
+    page.request.post(origin + new URL(request.url()).pathname, {
+      headers: { authorization: "Bearer " + token },
+      data,
+    });
+  const payload = request.postDataJSON();
+  const count = prompts.length;
+  assert.equal((await replay(payload)).status(), 200);
+  assert.equal((await replay({ ...payload, answer: "Changed" })).status(), 409);
+  assert.equal(prompts.length, count);
+  await page.goto(origin + "/intelligence");
+  await page.getByLabel("Find a skill").fill("messaging");
+  await page.getByText(/1 independently scored · 2 total/).click();
+  await page.getByText(/Practice retry · 8/).waitFor();
+  await page.getByText("Review answer →").first().click();
+  await page.getByText(/Recent practice retries/).click();
+  await page
+    .getByText("Monitor a worker lease and retry after expiry.", {
+      exact: true,
+    })
+    .waitFor();
+  console.log("Skill progress, saved retry and source question OK");
   console.log("Heatmap, replay and retry OK");
   await page.goto(origin + "/setup/SYSTEM_DESIGN");
   const search = page.getByLabel("Search problems and concepts");

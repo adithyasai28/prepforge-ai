@@ -97,6 +97,17 @@ integration("real sessions, redaction, atomic replay, evidence and cache revisio
     }));
     const rows = await prisma.skillEvidence.findMany({ where: { userId: id }, orderBy: { answer: "asc" } });
     expect(rows.map(row => row.score)).toEqual([3, null]);
+    expect((await api("/progress",false)).status).toBe(401);
+    const requests=await Promise.all([api("/progress"),api("/progress")]);
+    for(const response of requests){
+      const data=await response.json() as {skills:{total:number;independent:number;scores:number[]}[]};
+      expect(data.skills[0]).toMatchObject({total:2,independent:1,scores:[3]});
+    }
+    const {progress}=await import("../intelligence/memory");
+    expect(await progress(crypto.randomUUID())).toEqual([]);
+    const memory=await prisma.practiceAttempt.findMany({where:{interviewId:id},orderBy:{createdAt:"asc"}});
+    expect(memory.map(a=>a.kind)).toEqual(["independent","hinted"]);
+    expect(memory[1]?.hints).toBe(1);
     expect(await prisma.candidateSkillProfile.count({ where: { userId: id } })).toBe(1);
   } finally {
     server.close();
@@ -190,6 +201,10 @@ integration("HLD follow-ups survive retries and model failures without orphaned 
     await expect(handleInterviewTurn({...request,message:"More?"})).rejects.toThrow("All questions completed");
     const result = await completeAndEvaluateInterview(id,id);
     expect(result.evaluation?.answerScores?.map(g=>g.score)).toEqual([3,8]);
+    const history=await prisma.practiceAttempt.findMany({where:{interviewId:id},orderBy:{createdAt:"asc"}});
+    expect(history.map(a=>[a.skill,a.kind,a.score])).toEqual([
+      ["Load balancing","independent",3],["Load balancing","followUp",8]
+    ]);
     expect(result.evaluation?.missingConcepts).toEqual([]);
   } finally {
     mock.stop(true);
@@ -201,3 +216,124 @@ integration("HLD follow-ups survive retries and model failures without orphaned 
     await prisma.backgroundJob.deleteMany({where:{idempotencyKey:"job:intelligence:"+id}});
   }
 });
+
+integration(
+  "skill trends survive repeated retries, separate difficulty and ignore hints, skips and missing grades",
+  async () => {
+    const { progress } = await import("../intelligence/memory");
+    const userId = crypto.randomUUID();
+    await prisma.user.create({
+      data: {
+        id: userId,
+        username: userId,
+        email: userId + "@example.test",
+        passwordHash: "unused",
+      },
+    });
+    try {
+      for (const [i, score] of [2, 7, 10, null, 9].entries()) {
+        const hinted = i === 2;
+        await prisma.interview.create({
+          data: {
+            userId,
+            category: "SYSTEM_DESIGN",
+            difficulty: i === 4 ? "ADVANCED" : "BEGINNER",
+            status: "Done",
+            evaluation: {
+              answerScores:
+                score === null
+                  ? []
+                  : [
+                      {
+                        turn: hinted ? 3 : 1,
+                        score,
+                        comment: "A specific comment",
+                      },
+                    ],
+            },
+            conversations: {
+              create: [
+                {
+                  type: "Assistant",
+                  message: "How would you monitor the cache?",
+                  createdAt: new Date(i * 1000),
+                },
+                ...(hinted
+                  ? [
+                      {
+                        type: "User" as const,
+                        action: "HINT" as const,
+                        message: "Hint?",
+                        createdAt: new Date(i * 1000 + 1),
+                      },
+                      {
+                        type: "Assistant" as const,
+                        action: "HINT" as const,
+                        message: "Think about latency",
+                        createdAt: new Date(i * 1000 + 2),
+                      },
+                    ]
+                  : []),
+                {
+                  type: "User",
+                  action: "ANSWER",
+                  message: "Watch errors.",
+                  createdAt: new Date(i * 1000 + 3),
+                },
+                {
+                  type: "Assistant",
+                  message: "What about consistent hashing?",
+                  createdAt: new Date(i * 1000 + 4),
+                },
+                {
+                  type: "User",
+                  action: "SKIP",
+                  message: "Skipped",
+                  createdAt: new Date(i * 1000 + 5),
+                },
+              ],
+            },
+          },
+        });
+      }
+      const first = await progress(userId);
+      const source = first.find(
+        (g) => g.skill === "Observability" && g.difficulty === "BEGINNER",
+      )!;
+      expect(source.scores).toEqual([2, 7]);
+      expect(
+        first.find(
+          (g) => g.skill === "Observability" && g.difficulty === "ADVANCED",
+        )?.scores,
+      ).toEqual([9]);
+      expect(
+        first.find((g) => g.skill === "Consistent hashing")?.scores,
+      ).toEqual([]);
+      const { messageId, interviewId } = source.recent[0]!;
+      const original = await prisma.practiceAttempt.findFirstOrThrow({
+        where: { messageId },
+      });
+      await prisma.practiceAttempt.createMany({
+        data: Array.from({ length: 9 }, () => ({
+          interviewId,
+          messageId,
+          questionId: original.questionId,
+          skill: source.skill,
+          submissionId: crypto.randomUUID(),
+          hints: 0,
+          kind: "retry",
+          score: 10,
+          rubric: "retry-v1",
+        })),
+      });
+      const updated = (await progress(userId)).find(
+        (g) => g.skill === "Observability" && g.difficulty === "BEGINNER",
+      )!;
+      expect(updated.scores).toEqual([2, 7]);
+      expect(updated.total).toBe(13);
+      expect(updated.recent).toHaveLength(5);
+    } finally {
+      await prisma.user.delete({ where: { id: userId } });
+    }
+  },
+);
