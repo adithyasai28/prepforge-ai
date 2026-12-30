@@ -36,7 +36,7 @@ const SYSTEM_DESIGN_TOPICS = [
   "Distributed Job Scheduler",
   "Metrics & Logging Pipeline",
 ];
-const LANGUAGES = ["Agnostic", "JavaScript", "Python", "Java", "C++"] as const;
+const LANGUAGES = ["Agnostic", "JavaScript", "TypeScript", "Python", "Java", "C++"] as const;
 
 export function SetupPage() {
   const params = useParams();
@@ -232,11 +232,11 @@ export function SetupPage() {
               <div>
                 <Label className="mb-2 block text-xs text-[#9298A8]">Preferred language</Label>
                 <div className="mb-2 text-xs text-cyan-200">
-                  {language === "JavaScript"
+                  {language === "JavaScript" || language === "TypeScript"
                     ? "Local tests enabled. Each problem counts equally toward code correctness (30%). Unsubmitted solutions earn zero for that problem."
-                    : "Choose JavaScript for local automated tests. Other languages receive AI review."}
+                    : "Choose JavaScript or TypeScript for local automated tests. Other languages receive AI review."}
                 </div>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                   {LANGUAGES.map((l) => (
                     <button
                       key={l}

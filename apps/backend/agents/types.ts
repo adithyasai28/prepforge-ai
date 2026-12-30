@@ -84,7 +84,7 @@ export interface InterviewConfig {
   github?: string;
   topics?: string[];
   subjects?: string[];
-  language?: "JavaScript" | "C++" | "Java" | "Python" | "Agnostic";
+  language?: "JavaScript" | "TypeScript" | "C++" | "Java" | "Python" | "Agnostic";
   maxQuestions?: number;
   focus?: string;
   seniorityTitle?: string;

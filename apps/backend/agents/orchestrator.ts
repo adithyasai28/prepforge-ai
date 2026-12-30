@@ -79,10 +79,10 @@ export async function createInterviewSession(params: {
     const selected = await selectDsaQuestionsForInterview(
       config.topics ?? [],
       derivedDifficulty,
-      config.language === "JavaScript"
+      (config.language === "JavaScript" || config.language === "TypeScript")
     );
     extraConfig = {
-      dsaQuestions: selected,
+      dsaQuestions: selected.map(q => q.contract ? { ...q, contract: config.language + " · " + q.contract } : q),
       dsaQuestionIndex: 0,
       dsaStage: "CLARIFY_AND_APPROACH",
       maxQuestions: selected.length,
@@ -362,15 +362,15 @@ export async function handleInterviewTurn(params: {
   }
 
   let tests: TurnMessage["tests"];
-  if (interview.category === "DSA" && config.language === "JavaScript" && action === "ANSWER") {
+  if (interview.category === "DSA" && (config.language === "JavaScript" || config.language === "TypeScript") && action === "ANSWER") {
     const q = config.dsaQuestions?.[config.dsaQuestionIndex ?? 0];
     if (config.dsaStage === "CODE" && !trimmedCode) {
-      throw new OrchestratorError(400, "Use Submit Code to run the JavaScript tests.");
+      throw new OrchestratorError(400, "Use Submit Code to run the tests.");
     }
     if (trimmedCode && q?.contract && config.dsaStage !== "CLARIFY_AND_APPROACH") {
       if (trimmedCode.length > 16000) throw new OrchestratorError(400, "Limit solutions to 16,000 characters.");
       try {
-        tests = await runCases(q.id, trimmedCode);
+        tests = await runCases(q.id, trimmedCode, config.language);
       } catch {
         throw new OrchestratorError(503, "Local test runner unavailable. Retry in a moment.");
       }

@@ -1348,7 +1348,7 @@ export function LiveInterviewPage() {
                   <h2 className="mt-2 text-base font-semibold text-[#F4F5FA]">
                     {activeDsaQ.title}
                   </h2>
-                  {activeDsaQ.contract && <p className="mt-1 font-mono text-xs text-cyan-200">JavaScript · {activeDsaQ.contract}</p>}
+                  {activeDsaQ.contract && <p className="mt-1 font-mono text-xs text-cyan-200">{activeDsaQ.contract}</p>}
                   {testReport && <p role="status" className="mt-1 text-xs text-amber-200">{testReport}</p>}
                 </div>
 

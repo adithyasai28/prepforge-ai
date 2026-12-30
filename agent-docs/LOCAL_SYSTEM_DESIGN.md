@@ -8,9 +8,9 @@ Set ADMIN_USER_ID in apps/backend/.env to the User.id of a trusted existing acco
 
 ## Follow one interview through the system
 
-1. Select DSA and JavaScript. The selector limits the database query to the 12 suites in apps/backend/judge/cases.ts. Each problem shows the required solve function. Submit code through the editor. Python, Java, C++ and language-agnostic sessions retain AI review.
+1. Select DSA and JavaScript or TypeScript. The selector limits the database query to the 24 suites in apps/backend/judge/cases.ts. Each problem shows the required solve function. Submit code through the editor. Python, Java, C++ and language-agnostic sessions retain AI review.
 2. A local Bun worker creates a fresh QuickJS WebAssembly context per case. Inputs go to the guest and numeric results are compared in the host. Each context has 8 MiB of guest memory, a 256 KiB stack and an 80 ms interrupt deadline. The outer worker has a 2.5 second deadline. Two submissions may run concurrently per API process. These limits bound practice workloads. For public deployment add per-account rate limits and isolate execution in a dedicated restricted OS process.
-3. The backend stores pass counts on the corresponding message. The last tested submission for each assigned question contributes equally to the 30% code dimension. Missing submissions earn zero. Four or five cases per problem provide a practice signal and cannot establish correctness on every input.
+3. The backend stores pass counts on the corresponding message. The last tested submission for each assigned question contributes equally to the 30% code dimension. Missing submissions earn zero. Small test suites per problem provide a practice signal and cannot establish correctness on every input.
 4. The evaluator receives numbered turns. Answer grades appear in the results transcript. Hints and skips are excluded. Missing grades stay null. GitHub dimensions are validated individually and weighted on the server. Existing historical scores remain unchanged.
 5. The final evaluation and pending job commit in one PostgreSQL transaction. The API can return immediately after commit. Background processing continues locally even if the API process restarts.
 

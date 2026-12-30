@@ -38,3 +38,8 @@ test("sandbox grades values, isolates host APIs and stops infinite loops", async
   expect((await run("function solve(){return process.env}")).errors).toBe(4);
   expect((await run("function solve(){while(true){}}")).errors).toBe(4);
 });
+
+test("TypeScript strips types but retains the sandbox boundary", async () => {
+  expect((await runCases("dsa_0209","const solve = (n: number): number => n.toString(2).split('1').length - 1", "TypeScript")).passed).toBe(5);
+  expect((await runCases("dsa_0216","function solve(): number {return Bun.version}", "TypeScript")).errors).toBe(4);
+});
