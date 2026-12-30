@@ -29,11 +29,16 @@ app.use(express.static(dist));
 app.get("/{*splat}", (_req, res) =>
   res.sendFile(path.join(dist, "index.html")),
 );
+const prompts: string[] = [];
+let designId = "";
 const model = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
-  fetch: () =>
-    Response.json({
+  fetch: async (req) => {
+    prompts.push(
+      JSON.stringify(((await req.json()) as { messages: unknown }).messages),
+    );
+    return Response.json({
       choices: [
         {
           message: {
@@ -45,7 +50,8 @@ const model = Bun.serve({
           },
         },
       ],
-    }),
+    });
+  },
 });
 process.env.QWEN_PROVIDER = "mlx";
 process.env.QWEN_MLX_URL = model.url.origin;
@@ -158,11 +164,79 @@ try {
   await page.getByText("Review retry").click();
   await page.getByText("Specific retry feedback").waitFor();
   console.log("Heatmap, replay and retry OK");
+  await page.goto(origin + "/setup/SYSTEM_DESIGN");
+  const search = page.getByLabel("Search problems and concepts");
+  await search.fill("twitter");
+  await page.getByRole("button", { name: "Twitter/X", exact: true }).click();
+  await search.fill("cache stampede");
+  await page
+    .getByRole("button", { name: "Cache Stampede", exact: true })
+    .click();
+  await page.getByRole("button", { name: /Start .* Interview/ }).click();
+  await page.getByText("Design Twitter/X").waitFor();
+  designId = page.url().split("/").at(-1)!;
+  assert(prompts.at(-1)?.includes("Cache Stampede"));
+  const board = page.getByLabel("Architecture whiteboard");
+  await page
+    .getByRole("button", { name: "Box", exact: true })
+    .dragTo(board, { targetPosition: { x: 155, y: 190 } });
+  await page.getByLabel("Shape label").fill("Client");
+  await page.getByRole("button", { name: "Circle", exact: true }).click();
+  await page.getByLabel("Shape label").fill("Cache");
+  const cache = page.getByLabel("Shape 2 Cache", { exact: true });
+  await cache.dragTo(board, { targetPosition: { x: 420, y: 220 } });
+  const handle = page.getByLabel("Connect from Client");
+  const start = await handle.boundingBox(),
+    end = await cache.boundingBox();
+  assert(start && end);
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, {
+    steps: 10,
+  });
+  await page.mouse.up();
+  await page.getByLabel("Client to Cache").waitFor();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  assert.equal(await page.getByLabel("Client to Cache").count(), 0);
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await page.getByText("Submit design").click();
+  await page
+    .locator('[aria-current="step"]')
+    .filter({ hasText: "Estimate" })
+    .waitFor();
+  assert(
+    prompts.at(-1)?.includes("Client") && prompts.at(-1)?.includes("[[1,2]]"),
+  );
+  await page.reload();
+  await page.getByLabel("Client to Cache").waitFor();
+  await page.getByText("Hint", { exact: true }).click();
+  await page.getByText("Send", { exact: true }).waitFor();
+  await page
+    .locator('[aria-current="step"]')
+    .filter({ hasText: "Estimate" })
+    .waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByText("Whiteboard", { exact: true }).click();
+  await page.getByLabel("Client to Cache").waitFor();
+  await page.getByRole("button", { name: "Box", exact: true }).click();
+  await page.getByLabel("Shape label").fill("Replica");
+  await page.getByRole("button", { name: "End", exact: true }).click();
+  await page.getByText("Your final design").waitFor();
+  await page.getByLabel("Shape 3 Replica").waitFor();
+  assert(prompts.at(-1)?.includes("Replica"));
+  assert(prompts.at(-1)?.includes("diagramUpdate"));
+  await page.getByText(/Original answer/).first().click();
+  await page.locator("#replay").getByLabel("Client to Cache").waitFor();
+  console.log("HLD search, arrows, resume, hints, mobile and evaluation OK");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
   server.close();
   model.stop(true);
+  if (designId)
+    await prisma.backgroundJob.deleteMany({
+      where: { idempotencyKey: "job:intelligence:" + designId },
+    });
   await prisma.user.deleteMany({ where: { id } });
   await prisma.$disconnect();
 }

@@ -1,3 +1,4 @@
+import { Whiteboard, blank, type Drawing, type DesignState } from "@/components/Whiteboard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
@@ -239,6 +240,10 @@ export function LiveInterviewPage() {
   const [maxQuestions, setMaxQuestions] = useState(5);
   const [messages, setMessages] = useState<TranscriptMessage[]>([]);
   const [dsaState, setDsaState] = useState<DsaState | null>(null);
+  const [design,setDesign] = useState<DesignState>();
+  const [drawing,setDrawing] = useState<Drawing>(blank);
+  const [mobileBoard,showBoard] = useState(false);
+  const boardKey = "prepforge:whiteboard:"+user?.id+":"+interviewId;
   const [testReport, setTestReport] = useState<string>("");
   const [code, setCode] = useState("");
   const [draft, setDraft] = useState("");
@@ -784,6 +789,18 @@ export function LiveInterviewPage() {
       setQuestionIndex(data.currentQuestionIndex || 1);
       setMaxQuestions(data.maxQuestions || 5);
       if (data.dsaState) setDsaState(data.dsaState);
+      setDesign(data.design);
+      if (data.design) {
+        let saved = data.design.drawing ?? blank;
+        try {
+          const raw = localStorage.getItem(boardKey);
+          if (raw) {
+            const draft = JSON.parse(raw);
+            if(Array.isArray(draft?.nodes)&&Array.isArray(draft?.edges)) saved=draft;
+          }
+        } catch { /* Use the server snapshot. */ }
+        setDrawing(saved);
+      }
 
       if (data.resumed && Array.isArray(data.transcript)) {
         setMessages(
@@ -810,7 +827,7 @@ export function LiveInterviewPage() {
       setStatus("error");
       toast.error(msg);
     }
-  }, [interviewId, navigate, speakText]);
+  }, [interviewId, navigate, speakText, boardKey]);
 
   useEffect(() => {
     if (!interviewId || startedRef.current === interviewId) return;
@@ -859,9 +876,16 @@ export function LiveInterviewPage() {
         const res = await api.post(`/api/v1/interviews/${interviewId}/message`, {
           action,
           message: text,
+          ...(design ? { drawing } : {}),
           ...(submittedCode ? { code: submittedCode } : {}),
           clientTurnId: crypto.randomUUID(),
         });
+        if(design){
+          try {
+            if(localStorage.getItem(boardKey) === JSON.stringify(drawing)) localStorage.removeItem(boardKey);
+          } catch { /* The submitted diagram is on the server. */ }
+          showBoard(false);
+        }
         if (res.data.tests) {
           const { passed, total, errors, example } = res.data.tests;
           setTestReport(`Last submission · ${passed}/${total} passed${errors ? " · " + errors + " execution errors" : ""}${example ? " · " + example : ""}`);
@@ -891,7 +915,7 @@ export function LiveInterviewPage() {
         setSending(false);
       }
     },
-    [clearSilenceTimer, draft, dsaState?.currentQuestionIndex, interviewId, questionIndex, sending, speakText, status, stopMic, stopSpeech]
+    [boardKey, design, drawing, clearSilenceTimer, draft, dsaState?.currentQuestionIndex, interviewId, questionIndex, sending, speakText, status, stopMic, stopSpeech]
   );
 
   function finishSpeakingAndSend() {
@@ -1022,6 +1046,21 @@ export function LiveInterviewPage() {
   }
 
   async function endInterview() {
+    if (sending || status==="ending") return;
+    if (design && interviewId) {
+      setStatus("ending");
+      setShowLeaveModal(false);
+      stopMic();
+      stopSpeech();
+      try {
+        await api.post(`/api/v1/interviews/${interviewId}/complete`, {drawing});
+      } catch(err) {
+        setStatus("live");
+        toast.error(getApiError(err,"Could not evaluate. Try ending the interview again."));
+        return;
+      }
+      try { localStorage.removeItem(boardKey); } catch { /* Optional draft storage */ }
+    }
     allowExitRef.current = true;
     setShowLeaveModal(false);
     setStatus("ending");
@@ -1032,7 +1071,7 @@ export function LiveInterviewPage() {
       } catch {
         // ignore
       }
-      api.post(`/api/v1/interviews/${interviewId}/complete`, {}).catch(() => {});
+      if(!design) api.post(`/api/v1/interviews/${interviewId}/complete`, {}).catch(() => {});
     }
     navigate(`/result/${interviewId}`);
   }
@@ -1044,6 +1083,7 @@ export function LiveInterviewPage() {
     : "text-[#9298A8] bg-[#171A23] border-[#272B38]";
   const initLabel = meta ? meta.title : "your interview";
   const userSpeaking = listening && (userVoiceActive || userLevel > 0.06) && !aiSpeaking;
+  const wrapped = !!design?.stages.length && questionIndex>maxQuestions;
   const isDsa = category === "DSA" && dsaState !== null;
   const showCodeEditor = isDsa && dsaState.currentStage !== "CLARIFY_AND_APPROACH";
   const activeDsaQ = isDsa
@@ -1119,6 +1159,16 @@ export function LiveInterviewPage() {
         </div>
       </header>
 
+      {design && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-2">
+          <button className="shrink-0 rounded-lg bg-cyan-300/10 px-3 py-2 text-xs text-cyan-200 lg:hidden" onClick={()=>showBoard(!mobileBoard)}>{mobileBoard?"Transcript":"Whiteboard"}</button>
+          <div className="flex gap-2 overflow-x-auto">
+          {design.stages.map((stage,i)=><span key={stage} aria-current={questionIndex===i+1?"step":undefined} className={cn("shrink-0 rounded-full px-3 py-1 text-xs",questionIndex===i+1?"bg-violet-500/20 text-violet-200":questionIndex>i+1?"text-teal-300":"text-slate-400")}>{i+1}. {stage}</span>)}
+          {!design.stages.length&&<span className="text-sm text-cyan-200">Design discussion</span>}
+          </div>
+        </div>
+      )}
+
       {/* DSA Stage Stepper */}
       {isDsa && status === "live" && (
         <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#272B38] bg-[#0C0E14] px-5 py-2">
@@ -1174,11 +1224,11 @@ export function LiveInterviewPage() {
           <div
             className={cn(
               "grid min-h-0 w-full flex-1 gap-4 overflow-hidden",
-              isDsa ? "max-w-7xl grid-cols-1 lg:grid-cols-2" : "max-w-3xl grid-cols-1"
+              design ? "max-w-[1600px] grid-cols-1 grid-rows-1 lg:grid-cols-[minmax(320px,2fr)_minmax(0,3fr)]" : isDsa ? "max-w-7xl grid-cols-1 lg:grid-cols-2" : "max-w-3xl grid-cols-1"
             )}
           >
             {/* Left / Main Transcript Column */}
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+            <div className={cn("min-h-0 flex-1 flex-col gap-4 overflow-hidden",design&&mobileBoard?"hidden lg:flex":"flex")}>
               <div className="flex shrink-0 items-center justify-center gap-10 sm:gap-20">
                 <VoiceOrb
                   level={aiLevel}
@@ -1317,6 +1367,20 @@ export function LiveInterviewPage() {
                 <div ref={transcriptEndRef} />
               </div>
             </div>
+
+            {design && <section className={cn("min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl border border-white/10 bg-[#101218] p-3", mobileBoard?"flex":"hidden lg:flex")}
+              onPointerDown={()=>{lastActivityAtRef.current=Date.now()}}>
+              <div className="shrink-0">
+                <h2 className="font-semibold">{design.problem ? "Design "+design.problem : "Architecture whiteboard"}</h2>
+                <p className="line-clamp-2 text-xs text-slate-400" title={design.concepts.join(" · ")}>{design.concepts.join(" · ")}</p>
+              </div>
+              <Whiteboard drawing={drawing} busy={sending||status!=="live"||wrapped} onChange={next=>{
+                lastActivityAtRef.current=Date.now();
+                setDrawing(next);
+                try { localStorage.setItem(boardKey,JSON.stringify(next)); } catch { /* Send still works. */ }
+              }} onShare={()=>void sendAction("ANSWER",draft.trim()||"Please review the design I drew on the whiteboard.")}/>
+              <p className="text-xs text-slate-400">Your diagram accompanies each response and the final evaluation.</p>
+            </section>}
 
             {/* Right Column: Assigned DB Question + Plain Text Code Editor (DSA only) */}
             {isDsa && activeDsaQ && (
@@ -1468,7 +1532,7 @@ export function LiveInterviewPage() {
               variant={listening ? "default" : "outline"}
               size="icon"
               onClick={() => void toggleMic()}
-              disabled={status !== "live" || sending}
+              disabled={wrapped || status !== "live" || sending}
               className="shrink-0 rounded-full"
             >
               {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
@@ -1487,14 +1551,14 @@ export function LiveInterviewPage() {
                   void sendAction("ANSWER");
                 }
               }}
-              placeholder={listening ? "Listening… speak your answer or type" : "Type your answer or click mic…"}
-              disabled={status !== "live" || sending}
+              placeholder={wrapped?"Select End for your feedback":listening ? "Listening… speak your answer or type" : "Type your answer or click mic…"}
+              disabled={wrapped || status !== "live" || sending}
               className="flex-1 border-[#272B38] bg-[#171A23] text-[#F4F5FA]"
             />
             <Button
               type="button"
               onClick={() => void sendAction("ANSWER")}
-              disabled={status !== "live" || sending || !draft.trim()}
+              disabled={wrapped || status !== "live" || sending || !draft.trim()}
               className="shrink-0 gap-1.5 bg-[#8B7CFF] text-[#08090D] hover:bg-[#9D90FF]"
             >
               {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
@@ -1508,7 +1572,7 @@ export function LiveInterviewPage() {
               variant="outline"
               size="sm"
               onClick={() => void sendAction("HINT")}
-              disabled={status !== "live" || sending}
+              disabled={wrapped || status !== "live" || sending}
               className="gap-1.5 border-[#272B38] bg-[#171A23] text-[#F5B85C]"
             >
               <Lightbulb className="size-3.5" />
@@ -1519,7 +1583,7 @@ export function LiveInterviewPage() {
               variant="outline"
               size="sm"
               onClick={() => void sendAction("SKIP")}
-              disabled={status !== "live" || sending}
+              disabled={wrapped || status !== "live" || sending}
               className="gap-1.5 border-[#272B38] bg-[#171A23] text-[#9298A8]"
             >
               <SkipForward className="size-3.5" />
@@ -1529,11 +1593,11 @@ export function LiveInterviewPage() {
               variant="destructive"
               size="sm"
               onClick={() => void endInterview()}
-              disabled={status === "ending"}
+              disabled={status === "ending" || sending}
               className="gap-1.5 rounded-full px-4"
             >
               <PhoneOff className="size-3.5" />
-              End
+              {status==="ending"?"Evaluating…":"End"}
             </Button>
           </div>
         </div>
@@ -1569,6 +1633,7 @@ export function LiveInterviewPage() {
                 variant="destructive"
                 size="sm"
                 onClick={() => void endInterview()}
+                disabled={sending || status==="ending"}
                 className="gap-1.5"
               >
                 <PhoneOff className="size-3.5" />

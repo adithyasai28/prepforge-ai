@@ -1,3 +1,4 @@
+import { designState, type Drawing } from "./hld";
 import { runCases } from "../judge/run";
 import { prisma } from "../db";
 import { scrapeGithub } from "../scrapers/github";
@@ -89,7 +90,13 @@ export async function createInterviewSession(params: {
     };
   }
 
-  const maxQuestions =
+  if ((config.hld || config.drawing) && category !== "SYSTEM_DESIGN") {
+    throw new OrchestratorError(400, "Whiteboards require a system design interview.");
+  }
+  if (config.hld) {
+    extraConfig.topics = [...(config.hld.problem ? [config.hld.problem] : []), ...config.hld.concepts];
+  }
+  const maxQuestions = config.hld ? 5 :
     category === "DSA"
       ? extraConfig.maxQuestions ?? 2
       : Math.min(12, Math.max(2, Number(config.maxQuestions) || agent.defaultQuestionCount));
@@ -207,6 +214,7 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
     message: m.message,
     action: m.action as TurnAction | null,
     tests: (m.meta as Pick<TurnMessage, "tests"> | null)?.tests,
+    drawing: (m.meta as Pick<TurnMessage, "drawing"> | null)?.drawing,
     createdAt: m.createdAt,
   }));
 
@@ -249,6 +257,7 @@ export async function startInterviewTurn(interviewId: string, ownerUserId?: stri
         action: c.action,
         createdAt: c.createdAt,
       })),
+      design: interview.category === "SYSTEM_DESIGN" ? designState(config) : undefined,
       resumed: true,
     };
   }
@@ -305,6 +314,7 @@ export async function startInterviewTurn(interviewId: string, ownerUserId?: stri
             totalQuestions: updatedConfig.dsaQuestions.length,
           }
         : null,
+    design: interview.category === "SYSTEM_DESIGN" ? designState(config) : undefined,
     resumed: false,
   };
 }
@@ -315,6 +325,7 @@ export async function handleInterviewTurn(params: {
   action: TurnAction;
   message?: string;
   code?: string;
+  drawing?: Drawing;
   clientTurnId?: string;
 }) {
   const { interviewId, ownerUserId, action, message, code, clientTurnId } = params;
@@ -325,6 +336,8 @@ export async function handleInterviewTurn(params: {
   if (interview.status === "Done") {
     throw new OrchestratorError(409, "This interview has already been completed.");
   }
+
+  if (params.drawing && interview.category === "SYSTEM_DESIGN") config.drawing = params.drawing;
 
   const trimmedMsg = message?.trim() || "";
   const trimmedCode = code?.trim() || "";
@@ -391,7 +404,7 @@ export async function handleInterviewTurn(params: {
       action,
       clientTurnId: clientTurnId || null,
       message: displayUserMsg,
-      meta: trimmedCode ? ({ hasCode: true, codeLength: trimmedCode.length, tests } as any) : undefined,
+      meta: config.drawing ? {drawing: config.drawing} : trimmedCode ? ({ hasCode: true, codeLength: trimmedCode.length, tests } as any) : undefined,
     },
   });
 
@@ -455,7 +468,7 @@ export async function handleInterviewTurn(params: {
 /**
  * Atomically transitions status -> Evaluating so concurrent requests never double-evaluate.
  */
-export async function completeAndEvaluateInterview(interviewId: string, ownerUserId?: string) {
+export async function completeAndEvaluateInterview(interviewId: string, ownerUserId?: string, drawing?: Drawing) {
   const { interview, agent, ctx, history } = await loadScopedContext(interviewId, ownerUserId);
 
   if (interview.status === "Done") {
@@ -468,12 +481,13 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
     };
   }
 
+  if (drawing && interview.category === "SYSTEM_DESIGN") ctx.config.drawing = drawing;
   const claimed = await prisma.interview.updateMany({
     where: {
       id: interview.id,
       status: { notIn: ["Evaluating", "Done"] },
     },
-    data: { status: "Evaluating" },
+    data: { status: "Evaluating", ...(ctx.config.drawing && {config: ctx.config as any}) },
   });
 
   if (claimed.count === 0) {

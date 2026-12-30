@@ -99,7 +99,10 @@ export function DesignPage() {
     try {
       const { data } = await api.post("/api/v1/interviews", {
         category: "SYSTEM_DESIGN",
-        config: { topics: [topic] },
+        config: { topics: [topic], drawing: {
+          nodes:nodes.map(n=>({id:n.id, kind:n.kind==="Client"?"circle":"box", label:label(n), x:Math.round(n.x*1.25), y:Math.round(n.y*1.35)})),
+          edges:links
+        } },
       });
       navigate("/interview/" + data.id, {
         state: { category: "SYSTEM_DESIGN" },
@@ -118,6 +121,7 @@ export function DesignPage() {
             System design
           </p>
           <h1 className="mt-2 text-3xl font-semibold">Failure lab</h1>
+          <button className="mt-3 text-sm text-cyan-300" onClick={()=>navigate("/setup/SYSTEM_DESIGN")}>Browse system design interviews →</button>
         </div>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(limits) as Kind[]).map((k) => (

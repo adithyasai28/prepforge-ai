@@ -1,3 +1,4 @@
+import { Whiteboard, type Drawing } from "@/components/Whiteboard";
 import { Replay } from "@/components/Replay";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -31,6 +32,7 @@ interface EvaluationData {
 }
 
 interface ResultPayload {
+  drawing?: Drawing;
   id: string;
   category: InterviewCategory;
   difficulty: string;
@@ -143,6 +145,10 @@ export function ResultPage() {
             </p>
           </section>
 
+          {!!result.drawing?.nodes.length&&<section className="rounded-2xl border border-white/10 bg-[#101218] p-4">
+            <h2 className="mb-3 font-semibold">Your final design</h2>
+            <Whiteboard drawing={result.drawing}/>
+          </section>}
           {/* Rubric Breakdown */}
           {evalData?.dimensions && evalData.dimensions.length > 0 && (
             <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">

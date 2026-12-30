@@ -1,3 +1,4 @@
+import { DesignPicker, type Focus } from "@/components/DesignPicker";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, ArrowRight, Loader2, Upload } from "lucide-react";
@@ -24,18 +25,6 @@ const DSA_TOPICS = [
 ];
 
 const CS_SUBJECTS = ["OOP", "Operating Systems", "DBMS", "Computer Networks"];
-const SYSTEM_DESIGN_TOPICS = [
-  "URL Shortener / Pastebin",
-  "Rate Limiter",
-  "Chat / Messaging System",
-  "News Feed / Timeline",
-  "Notification System",
-  "File Storage / CDN",
-  "Search Autocomplete",
-  "E-commerce / Payments",
-  "Distributed Job Scheduler",
-  "Metrics & Logging Pipeline",
-];
 const LANGUAGES = ["Agnostic", "JavaScript", "TypeScript", "Python", "Java", "C++"] as const;
 
 export function SetupPage() {
@@ -54,7 +43,7 @@ export function SetupPage() {
   const [dsaTopics, setDsaTopics] = useState<{ topic: string; count: number }[]>(
     DSA_TOPICS.map((topic) => ({ topic, count: 0 }))
   );
-  const [selectedDesignTopics, setSelectedDesignTopics] = useState<string[]>(["Rate Limiter", "Chat / Messaging System"]);
+  const [designFocus, setDesignFocus] = useState<Focus>({concepts:[]});
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(["OOP", "Operating Systems", "DBMS"]);
   const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>("Agnostic");
   const [focus, setFocus] = useState("Conflict resolution, ownership, leadership");
@@ -113,7 +102,7 @@ export function SetupPage() {
         (payload.config as any).topics = selectedTopics;
         (payload.config as any).language = language;
       } else if (category === "SYSTEM_DESIGN") {
-        (payload.config as any).topics = selectedDesignTopics;
+        payload.config = { hld: designFocus };
       } else if (category === "CS_FUNDAMENTALS") {
         (payload.config as any).subjects = selectedSubjects;
       } else if (category === "RESUME") {
@@ -258,26 +247,7 @@ export function SetupPage() {
           )}
 
           {category === "SYSTEM_DESIGN" && (
-            <div>
-              <Label className="mb-2 block text-xs text-[#9298A8]">System design focus areas</Label>
-              <div className="flex flex-wrap gap-2">
-                {SYSTEM_DESIGN_TOPICS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => toggleItem(selectedDesignTopics, setSelectedDesignTopics, t)}
-                    className={cn(
-                      "rounded-full border px-3 py-1 text-xs transition-colors",
-                      selectedDesignTopics.includes(t)
-                        ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#F4F5FA]"
-                        : "border-[#272B38] bg-[#171A23] text-[#9298A8]"
-                    )}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <DesignPicker value={designFocus} change={setDesignFocus}/>
           )}
 
           {category === "CS_FUNDAMENTALS" && (
@@ -363,7 +333,7 @@ export function SetupPage() {
             </div>
           )}
 
-          {category !== "DSA" && (
+          {category !== "DSA" && category !== "SYSTEM_DESIGN" && (
             <div className="space-y-1.5">
               <Label htmlFor="maxQ" className="text-xs text-[#9298A8]">
                 Target questions (2–12)
@@ -382,7 +352,7 @@ export function SetupPage() {
 
           <Button
             onClick={() => void onStart()}
-            disabled={starting}
+            disabled={starting || (category==="SYSTEM_DESIGN" && !designFocus.problem && !designFocus.concepts.length)}
             className="w-full gap-2 bg-[#8B7CFF] font-medium text-[#08090D] hover:bg-[#9D90FF]"
           >
             {starting ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}

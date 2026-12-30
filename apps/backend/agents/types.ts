@@ -50,6 +50,7 @@ export interface TurnMessage {
   type: "Assistant" | "User";
   message: string;
   tests?: import("../judge/cases").TestReport;
+  drawing?: import("./hld").Drawing;
   action?: TurnAction | null;
   createdAt: Date;
 }
@@ -81,6 +82,8 @@ export interface DsaState {
 }
 
 export interface InterviewConfig {
+  hld?: import("./hld").Focus;
+  drawing?: import("./hld").Drawing;
   github?: string;
   topics?: string[];
   subjects?: string[];

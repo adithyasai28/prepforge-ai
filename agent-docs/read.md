@@ -99,3 +99,7 @@ cd apps/frontend && bun run dev      # runs bun --hot src/index.ts
 # Optional ML dataset integrity check
 python3 ml/datasets/validate_dataset.py ml/datasets/v1
 ```
+
+## System design interviews and Insights
+
+[System design interview guide](HLD_INTERVIEWS.md) · [Proposed progress and personalization redesign](INSIGHTS_PROPOSAL.md)
