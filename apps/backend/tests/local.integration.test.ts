@@ -149,3 +149,55 @@ integration("JavaScript submission survives reload and determines the final code
     await prisma.backgroundJob.deleteMany({ where: { idempotencyKey: "job:intelligence:"+id } });
   }
 });
+
+integration("HLD follow-ups survive retries and model failures without orphaned answers", async () => {
+  const {handleInterviewTurn, completeAndEvaluateInterview} = await import("../agents/orchestrator");
+  const id = crypto.randomUUID();
+  const previous = {QWEN_PROVIDER: process.env.QWEN_PROVIDER, QWEN_MLX_URL: process.env.QWEN_MLX_URL};
+  let online = false;
+  const mock = Bun.serve({
+    hostname: "127.0.0.1", port: 0,
+    fetch: async req => {
+      if (!online) return new Response("Offline", {status:503});
+      const body = await req.text();
+      const review = {
+        verdict:"explained",score:8,quote:"Hash a user ID",comment:"Identifies a key and the server selection rule.",
+        missing:[],flow:"Follows one request.",probe:"",next:""
+      };
+      return Response.json({choices:[{message:{content:JSON.stringify(
+        body.includes("Review the CURRENT ANSWER") ? review :
+        {feedback:"Reviewed",answerScores:[{turn:1,score:10,comment:"Great"},{turn:3,score:10,comment:"Great"}]}
+      )}}]});
+    }
+  });
+  process.env.QWEN_PROVIDER = "mlx";
+  process.env.QWEN_MLX_URL = mock.url.origin;
+  try {
+    await prisma.user.create({data:{id,username:id,email:id+"@example.test",passwordHash:"unused"}});
+    await prisma.interview.create({data:{
+      id,userId:id,category:"SYSTEM_DESIGN",status:"InProgress",currentQuestionIndex:2,config:{maxQuestions:2},
+      conversations:{create:{type:"Assistant",message:"How would you configure the load balancer?"}}
+    }});
+    const request = {interviewId:id,ownerUserId:id,action:"ANSWER" as const};
+    const first = {...request,clientTurnId:"first",message:"Consistent hashing."};
+    expect((await handleInterviewTurn(first)).followUp).toBe(true);
+    expect((await handleInterviewTurn(first)).duplicate).toBe(true);
+    const corrected = {...request,clientTurnId:"second",message:"Hash a user ID and route to the next server clockwise on the ring."};
+    await expect(handleInterviewTurn(corrected)).rejects.toThrow();
+    expect(await prisma.message.count({where:{interviewId:id}})).toBe(3);
+    online = true;
+    expect((await handleInterviewTurn(corrected)).currentQuestionIndex).toBe(3);
+    await expect(handleInterviewTurn({...request,message:"More?"})).rejects.toThrow("All questions completed");
+    const result = await completeAndEvaluateInterview(id,id);
+    expect(result.evaluation?.answerScores?.map(g=>g.score)).toEqual([3,8]);
+    expect(result.evaluation?.missingConcepts).toEqual([]);
+  } finally {
+    mock.stop(true);
+    for (const [key,value] of Object.entries(previous)) {
+      if (value===undefined) delete process.env[key];
+      else process.env[key]=value;
+    }
+    await prisma.user.delete({where:{id}});
+    await prisma.backgroundJob.deleteMany({where:{idempotencyKey:"job:intelligence:"+id}});
+  }
+});

@@ -41,7 +41,9 @@ async function handleEvidenceExtraction(payload: InterviewCompletedPayload) {
       const createdIds: string[] = [];
       for (const [turn, answer] of interview.conversations.entries()) {
         if (!isAnswer(answer)) continue;
-        const question = interview.conversations[turn - 1];
+        const review = (answer.meta as {review?: import("../agents/designCoach").AnswerReview} | null)?.review;
+        if (review?.score === null) continue;
+        const question = interview.conversations.slice(0,turn).findLast(m => m.type === "Assistant" && m.action !== "HINT");
         if (question?.type !== "Assistant") continue;
         const pair = { question: question.message, answer: answer.message };
         const grade = evaluation?.answerScores?.find(g => g.turn === turn);
@@ -49,7 +51,7 @@ async function handleEvidenceExtraction(payload: InterviewCompletedPayload) {
         const outcome = score === null ? "UNSCORED" : score >= 7.5 ? "STRONG" : score >= 5 ? "DEVELOPING" : "NEEDS_WORK";
         const strengths = grade && grade.score >= 7.5 ? [grade.comment] : [];
         const improvements = grade && grade.score < 7.5 ? [grade.comment] : [];
-        const missingConcepts = grade && grade.score < 5 ? [grade.comment] : [];
+        const missingConcepts = review?.missing ?? (grade && grade.score < 5 ? [grade.comment] : []);
         const textForEmbed = `${competency} ${pair.question} ${pair.answer} ${missingConcepts.join(" ")}`;
         const vec = toNumberArray(generateLocalEmbedding(textForEmbed));
 
@@ -320,6 +322,7 @@ export async function getCandidateIntelligenceOverview(userId: string) {
         category: true,
         score: true,
         overallScore: true,
+        evaluation: true,
         completedAt: true,
       },
       take: 30,
@@ -344,7 +347,7 @@ export async function getCandidateIntelligenceOverview(userId: string) {
     weaknesses: profiles.filter((p) => p.score < 6).sort((a, b) => a.score - b.score),
     recommendations,
     recentEvidence,
-    trend: completedInterviews.reverse().map((iv) => ({
+    trend: completedInterviews.filter(iv => !(iv.evaluation as { unscored?: boolean } | null)?.unscored).reverse().map((iv) => ({
       id: iv.id,
       category: iv.category,
       score: iv.overallScore ?? iv.score,

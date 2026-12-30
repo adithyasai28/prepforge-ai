@@ -1,3 +1,4 @@
+import { reviewDesign, reconcile } from "./designCoach";
 import { catalog, concepts, designEvidence, stageInstruction } from "./hld";
 import { runQwenEvaluation, runQwenTurn, validateRubricWeights } from "./base";
 import type { AgentDefinition, EvaluationDimension } from "./types";
@@ -82,6 +83,7 @@ export const systemDesignAgent: AgentDefinition = {
     "Focus on the selected high-level design problem or concept. When asked about a pattern, protocol or data structure, connect it to practical system design.",
     "Do not turn this into a pure coding/DSA puzzle or an HR behavioural round.",
     "Present one focused design prompt or follow-up at a time.",
+    "Keep hints brief and neutral. Never praise an unverified answer or supply the missing design.",
     "Strictly match the depth to the candidate's Seniority Title from SKILL.md.",
   ],
   defaultQuestionCount: 6,
@@ -105,20 +107,26 @@ Rules:
 ${systemDesignAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
   },
   generateTurn: (ctx, history, action, userMessage) =>
-    runQwenTurn(
-      systemDesignAgent.systemPromptBuilder(ctx) +
-        "\n" +
-        stageInstruction(ctx.config, ctx.currentQuestionIndex, action),
-      ctx,
+    action === "ANSWER"
+      ? reviewDesign(ctx, history, userMessage ?? "")
+      : runQwenTurn(
+          systemDesignAgent.systemPromptBuilder(ctx) +
+            "\n" +
+            stageInstruction(ctx.config, ctx.currentQuestionIndex, action),
+          ctx,
+          history,
+          action,
+          userMessage,
+        ),
+  evaluate: async (ctx, history) =>
+    reconcile(
+      await runQwenEvaluation(
+        systemDesignAgent.name,
+        ctx.config.hld && !ctx.config.hld.problem ? THEORY : RUBRIC,
+        ctx,
+        history,
+      ),
       history,
-      action,
-      userMessage,
-    ),
-  evaluate: (ctx, history) =>
-    runQwenEvaluation(
-      systemDesignAgent.name,
-      ctx.config.hld && !ctx.config.hld.problem ? THEORY : RUBRIC,
-      ctx,
-      history,
+      ctx.config.drawing,
     ),
 };

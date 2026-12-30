@@ -1,4 +1,5 @@
 import { Whiteboard, type Drawing } from "@/components/Whiteboard";
+import { AnswerCoaching, Delivery, type Coaching } from "@/components/AnswerCoaching";
 import { Replay } from "@/components/Replay";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -18,6 +19,7 @@ interface Dimension {
 }
 
 interface EvaluationData {
+  unscored?: boolean;
   overallScore?: number;
   feedback?: string;
   dimensions?: Dimension[];
@@ -42,7 +44,7 @@ interface ResultPayload {
   feedback: string | null;
   evaluation: EvaluationData | null;
   modelName: string | null;
-  transcript: { id: string; type: "Assistant" | "User"; content: string }[];
+  transcript: (Coaching & { id: string; type: "Assistant" | "User"; content: string })[];
 }
 
 export function ResultPage() {
@@ -135,9 +137,9 @@ export function ResultPage() {
               </div>
               <div className="text-right">
                 <span className="font-mono text-4xl font-bold text-[#42C98B]">
-                  {result.overallScore ?? result.score}
+                  {evalData?.unscored ? "Unscored" : result.overallScore ?? result.score}
                 </span>
-                <span className="ml-1 text-sm text-[#9298A8]">/ 10</span>
+                {!evalData?.unscored && <span className="ml-1 text-sm text-[#9298A8]">/ 10</span>}
               </div>
             </div>
             <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-[#F4F5FA]/90">
@@ -198,6 +200,7 @@ export function ResultPage() {
             )}
           </div>
 
+          <Delivery transcript={result.transcript}/>
           <Replay key={result.id} id={result.id} grades={evalData?.answerScores ?? []} transcript={result.transcript}/>
           <section className="rounded-2xl border border-[#272B38] bg-[#101218] p-6">
             <h2 className="mb-4 text-sm font-semibold text-[#F4F5FA]">Full Transcript</h2>
@@ -228,6 +231,7 @@ export function ResultPage() {
                     >
                       {m.content}
                       {grade && <span className="mt-2 block border-t border-white/10 pt-2 text-xs text-[#12122A]">Answer score {grade.score}/10 · {grade.comment}</span>}
+                      <AnswerCoaching {...m} />
                     </div>
                   </div>
                 );

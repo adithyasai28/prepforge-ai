@@ -32,7 +32,7 @@ dashboardRouter.get("/", async (req, res) => {
   const agents = listAgentSummaries();
   const cards = agents.map((agent) => {
     const matching = interviews.filter((i) => i.category === agent.category);
-    const completed = matching.filter((i) => i.status === "Done");
+    const completed = matching.filter((i) => i.status === "Done" && !(i.evaluation as { unscored?: boolean } | null)?.unscored);
     const avgScore =
       completed.length > 0
         ? Math.round(

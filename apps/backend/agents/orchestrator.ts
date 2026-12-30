@@ -213,6 +213,7 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
     type: m.type,
     message: m.message,
     action: m.action as TurnAction | null,
+    review: (m.meta as Pick<TurnMessage, "review"> | null)?.review,
     tests: (m.meta as Pick<TurnMessage, "tests"> | null)?.tests,
     drawing: (m.meta as Pick<TurnMessage, "drawing"> | null)?.drawing,
     createdAt: m.createdAt,
@@ -258,6 +259,7 @@ export async function startInterviewTurn(interviewId: string, ownerUserId?: stri
         createdAt: c.createdAt,
       })),
       design: interview.category === "SYSTEM_DESIGN" ? designState(config) : undefined,
+      followUp: !!config.probes,
       resumed: true,
     };
   }
@@ -326,6 +328,7 @@ export async function handleInterviewTurn(params: {
   message?: string;
   code?: string;
   drawing?: Drawing;
+  speech?: TurnMessage["speech"];
   clientTurnId?: string;
 }) {
   const { interviewId, ownerUserId, action, message, code, clientTurnId } = params;
@@ -369,11 +372,18 @@ export async function handleInterviewTurn(params: {
         currentQuestionIndex: interview.currentQuestionIndex,
         maxQuestions: ctx.maxQuestions,
         difficulty: interview.difficulty,
+        followUp: !!config.probes,
         duplicate: true,
       };
     }
   }
 
+  if (action === "START" || interview.status !== "InProgress") {
+    throw new OrchestratorError(409, "Start the interview before submitting an answer.");
+  }
+  if (ctx.category === "SYSTEM_DESIGN" && ctx.currentQuestionIndex > ctx.maxQuestions) {
+    throw new OrchestratorError(409, "All questions completed. Select End to get feedback.");
+  }
   let tests: TurnMessage["tests"];
   if (interview.category === "DSA" && (config.language === "JavaScript" || config.language === "TypeScript") && action === "ANSWER") {
     const q = config.dsaQuestions?.[config.dsaQuestionIndex ?? 0];
@@ -397,31 +407,20 @@ export async function handleInterviewTurn(params: {
         ? "Skipped this question."
         : combinedAnswer;
 
-  await prisma.message.create({
-    data: {
-      interviewId: interview.id,
-      type: "User",
-      action,
-      clientTurnId: clientTurnId || null,
-      message: displayUserMsg,
-      meta: config.drawing ? {drawing: config.drawing} : trimmedCode ? ({ hasCode: true, codeLength: trimmedCode.length, tests } as any) : undefined,
-    },
-  });
-
   const agentInput = tests
     ? displayUserMsg + "\n[Local tests: " + tests.passed + "/" + tests.total + " passed, " + tests.errors + " errors.]"
     : displayUserMsg;
   const turn = await agent.generateTurn(ctx, history, action, agentInput);
 
-  const assistantMsg = await prisma.message.create({
-    data: {
-      interviewId: interview.id,
-      type: "Assistant",
-      action,
-      message: turn.reply,
-      meta: turn.meta as any,
-    },
-  });
+  if (ctx.category === "SYSTEM_DESIGN" && action !== "HINT") {
+    if (turn.meta.followUp) {
+      config.probes = (config.probes ?? 0) + 1;
+      config.lastProbe = turn.reply;
+    } else {
+      delete config.probes;
+      delete config.lastProbe;
+    }
+  }
 
   const updatedConfig =
     interview.category === "DSA" && turn.nextDsaStage
@@ -432,20 +431,40 @@ export async function handleInterviewTurn(params: {
         }
       : config;
 
-  await prisma.interview.update({
-    where: { id: interview.id },
-    data: {
-      status: "InProgress",
-      startedAt: interview.startedAt ?? new Date(),
-      currentQuestionIndex: turn.nextQuestionIndex,
-      difficulty: turn.nextDifficulty,
-      modelName: turn.modelName,
-      config: updatedConfig as any,
-    },
+  // Keep model calls outside the transaction. Reject stale turns and save the pair together.
+  const assistantMsg = await prisma.$transaction(async tx => {
+    const claim = await tx.interview.updateMany({
+      where: { id: interview.id, updatedAt: interview.updatedAt, status: "InProgress" },
+      data: {
+        currentQuestionIndex: turn.nextQuestionIndex,
+        difficulty: turn.nextDifficulty,
+        modelName: turn.modelName,
+        config: updatedConfig as any,
+      },
+    });
+    if (!claim.count) throw new OrchestratorError(409, "Interview changed. Refresh before trying again.");
+    const time = Math.max(Date.now(), (history.at(-1)?.createdAt.getTime() ?? 0) + 1);
+    await tx.message.create({
+      data: {
+        interviewId, type: "User", action, message: displayUserMsg,
+        clientTurnId: clientTurnId || null, createdAt: new Date(time),
+        meta: {
+          ...(config.drawing && { drawing: config.drawing }),
+          ...(trimmedCode && { hasCode: true, codeLength: trimmedCode.length, tests }),
+          ...(turn.review && { review: turn.review }),
+          ...(action === "ANSWER" && params.speech && { speech: params.speech }),
+        },
+      },
+    });
+    return tx.message.create({
+      data: { interviewId, type: "Assistant", action, message: turn.reply,
+        createdAt: new Date(time + 1), meta: turn.meta as any },
+    });
   });
 
   return {
     interviewId: interview.id,
+    followUp: !!updatedConfig.probes,
     messageId: assistantMsg.id,
     reply: turn.reply,
     currentQuestionIndex: turn.nextQuestionIndex,
@@ -485,12 +504,15 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
   const claimed = await prisma.interview.updateMany({
     where: {
       id: interview.id,
+      updatedAt: interview.updatedAt,
       status: { notIn: ["Evaluating", "Done"] },
     },
     data: { status: "Evaluating", ...(ctx.config.drawing && {config: ctx.config as any}) },
   });
 
   if (claimed.count === 0) {
+    const current = await prisma.interview.findUnique({ where: { id: interview.id }, select: { status: true } });
+    if (current?.status === "InProgress") throw new OrchestratorError(409, "An answer just arrived. Select End again to include it.");
     return {
       status: "Evaluating" as const,
       score: interview.score,
@@ -508,7 +530,7 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
         data: {
           status: "Done",
           score: Math.round(evalResult.overallScore),
-          overallScore: evalResult.overallScore,
+          overallScore: evalResult.unscored ? null : evalResult.overallScore,
           feedback: evalResult.feedback,
           evaluation: evalResult as any,
           modelName: evalResult.modelName,
@@ -518,7 +540,7 @@ export async function completeAndEvaluateInterview(interviewId: string, ownerUse
       });
 
       // Persist the job atomically with the result.
-      if (interview.userId) {
+      if (interview.userId && !evalResult.unscored) {
         await enqueueInterviewIntelligence(tx, {
           interviewId: interview.id,
           userId: interview.userId,

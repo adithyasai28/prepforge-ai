@@ -42,7 +42,10 @@ const model = Bun.serve({
       choices: [
         {
           message: {
-            content: JSON.stringify({
+            content: JSON.stringify(prompts.at(-1)?.includes("Review the CURRENT ANSWER") ? {
+              verdict: "explained", score: 8, quote: "", comment: "The board shows a request path.",
+              missing: [], flow: "You started with the client.", probe: "", next: "How would you estimate peak traffic?"
+            } : {
               score: 8,
               feedback: "Specific retry feedback",
               example: "Use a lease.",
@@ -111,7 +114,12 @@ try {
       url.origin === "http://localhost:3001" &&
       url.pathname.startsWith("/api/v1/")
     ) {
+      // Synthetic recognizer summary exercises the real API, persistence and result UI.
+      const data = url.pathname.endsWith("/message") ? route.request().postDataJSON() : undefined;
       const response = await route.fetch({
+        ...(data?.message === "I don't know" && {postData:{...data,speech:{
+          words:32,durationMs:20000,pauses:2,longestMs:2100,provisional:false
+        }}}),
         url: origin + url.pathname + url.search,
         headers: {
           ...route.request().headers(),
@@ -215,6 +223,13 @@ try {
     .locator('[aria-current="step"]')
     .filter({ hasText: "Estimate" })
     .waitFor();
+  await page.getByPlaceholder(/Type your answer/).fill("I don't know");
+  await page.getByText("Send", {exact:true}).click();
+  await page.getByText(/Follow-up/).first().waitFor();
+  await page.reload();
+  await page.getByText(/Follow-up/).first().waitFor();
+  await page.getByText(/Which part of the question/).first().waitFor();
+  await page.locator('[aria-current="step"]').filter({hasText:"Estimate"}).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByText("Whiteboard", { exact: true }).click();
   await page.getByLabel("Client to Cache").waitFor();
@@ -222,6 +237,11 @@ try {
   await page.getByLabel("Shape label").fill("Replica");
   await page.getByRole("button", { name: "End", exact: true }).click();
   await page.getByText("Your final design").waitFor();
+  await page.getByText(/Answer score 0\/10/).waitFor();
+  await page.getByText("Missing here").first().waitFor();
+  await page.getByText("Speaking flow").waitFor();
+  await page.getByText(/6.0 pauses.min.*96 words.min/).first().waitFor();
+  assert(!prompts.at(-1)?.includes("longestMs"));
   await page.getByLabel("Shape 3 Replica").waitFor();
   assert(prompts.at(-1)?.includes("Replica"));
   assert(prompts.at(-1)?.includes("diagramUpdate"));

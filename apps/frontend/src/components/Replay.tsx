@@ -1,9 +1,10 @@
+import { AnswerCoaching, type Coaching } from "./AnswerCoaching";
 import { Whiteboard, type Drawing } from "./Whiteboard";
 import { useState } from "react";
 import { api, getApiError } from "@/lib/api";
 
 type Grade = { turn: number; score: number; comment: string };
-type Message = {
+type Message = Coaching & {
   id: string;
   type: string;
   content: string;
@@ -22,8 +23,8 @@ export function Replay({
   grades: Grade[];
 }) {
   const rounds = transcript.flatMap((m, turn) => {
-    const q = transcript[turn - 1];
-    return m.type === "User" && q?.type === "Assistant" && m.action !== "HINT"
+    const q = transcript.slice(0,turn).findLast(t => t.type === "Assistant" && t.action !== "HINT");
+    return m.type === "User" && q?.type === "Assistant" && m.action !== "HINT" && m.review?.verdict !== "clarification"
       ? [{ q, m, grade: grades.find((g) => g.turn === turn) }]
       : [];
   });
@@ -108,6 +109,7 @@ function Retry({
   return (
     <div className="space-y-3 text-sm">
       <p className="whitespace-pre-wrap">{q.content}</p>
+      <AnswerCoaching {...m} />
       <details>
         <summary className="cursor-pointer text-violet-300">
           Original answer {grade && "· " + grade.score + "/10"}

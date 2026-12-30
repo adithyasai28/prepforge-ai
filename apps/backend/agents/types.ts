@@ -32,6 +32,7 @@ export interface DimensionScore {
 }
 
 export interface StructuredEvaluation {
+  unscored?: boolean;
   answerScores?: { turn: number; score: number; comment: string }[];
   overallScore: number; // 0..10
   feedback: string;
@@ -46,7 +47,19 @@ export interface StructuredEvaluation {
   modelVersion?: string;
 }
 
+// Optional client estimates for coaching only. Never pass timing data to the grader.
+export const speechSchema = z.object({
+  words: z.number().int().min(2).max(100000),
+  durationMs: z.number().int().positive().max(14400000),
+  pauses: z.number().int().nonnegative(),
+  longestMs: z.number().int().nonnegative(),
+  provisional: z.boolean(),
+}).refine(s => s.pauses < s.words && s.longestMs <= s.durationMs &&
+  (s.pauses === 0 ? s.longestMs === 0 : s.longestMs >= 1500 && s.longestMs + (s.pauses-1)*1500 <= s.durationMs));
+
 export interface TurnMessage {
+  speech?: z.infer<typeof speechSchema>;
+  review?: import('./designCoach').AnswerReview;
   type: "Assistant" | "User";
   message: string;
   tests?: import("../judge/cases").TestReport;
@@ -82,6 +95,8 @@ export interface DsaState {
 }
 
 export interface InterviewConfig {
+  probes?: number;
+  lastProbe?: string;
   hld?: import("./hld").Focus;
   drawing?: import("./hld").Drawing;
   github?: string;
@@ -118,6 +133,7 @@ export interface AgentContext {
 }
 
 export interface AgentTurnResult {
+  review?: import('./designCoach').AnswerReview;
   reply: string;
   modelName: string;
   nextQuestionIndex: number;

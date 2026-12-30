@@ -13,6 +13,7 @@ interface HistoryItem {
   status: string;
   score: number;
   overallScore: number | null;
+  unscored?: boolean;
   modelName: string | null;
   createdAt: string;
   _count: { conversations: number };
@@ -109,7 +110,7 @@ export function HistoryPage() {
                 <div className="flex shrink-0 items-center gap-4">
                   {isDone ? (
                     <span className="font-mono text-sm font-semibold text-[#42C98B]">
-                      {item.overallScore ?? item.score}/10
+                      {item.unscored ? "Unscored" : (item.overallScore ?? item.score) + "/10"}
                     </span>
                   ) : (
                     <span className="rounded-full border border-[#F5B85C]/30 bg-[#F5B85C]/10 px-2.5 py-0.5 text-[11px] text-[#F5B85C]">

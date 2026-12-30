@@ -1,3 +1,4 @@
+import { SpeechTracker } from "@/lib/speech";
 import { Whiteboard, blank, type Drawing, type DesignState } from "@/components/Whiteboard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
@@ -286,6 +287,9 @@ export function LiveInterviewPage() {
   const userMeterRef = useRef<(() => number) | null>(null);
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finalizedRef = useRef("");
+  const speech = useRef(new SpeechTracker());
+  const [followUp,setFollowUp] = useState(false);
+  useEffect(() => { speech.current.reset(); }, [interviewId]);
   const latestTranscriptRef = useRef("");
   const baseDraftRef = useRef("");
   const rafRef = useRef<number | null>(null);
@@ -718,9 +722,11 @@ export function LiveInterviewPage() {
     return () => cleanup();
   }, [cleanup]);
 
+  const wrapped = !!design && questionIndex > maxQuestions;
   // 20-second human silence check-in: never interrupts active speech or typing,
   // gently asks if the candidate wants the question repeated or a hint after 20s of silence.
   useEffect(() => {
+    if(wrapped) return;
     const id = setInterval(() => {
       if (
         statusRef.current !== "live" ||
@@ -762,7 +768,7 @@ export function LiveInterviewPage() {
     }, 1000);
 
     return () => clearInterval(id);
-  }, [speakText, stopMic]);
+  }, [speakText, stopMic, wrapped]);
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -790,6 +796,7 @@ export function LiveInterviewPage() {
       setMaxQuestions(data.maxQuestions || 5);
       if (data.dsaState) setDsaState(data.dsaState);
       setDesign(data.design);
+      setFollowUp(!!data.followUp);
       if (data.design) {
         let saved = data.design.drawing ?? blank;
         try {
@@ -877,6 +884,7 @@ export function LiveInterviewPage() {
           action,
           message: text,
           ...(design ? { drawing } : {}),
+          ...(action === "ANSWER" && { speech: speech.current.summary() }),
           ...(submittedCode ? { code: submittedCode } : {}),
           clientTurnId: crypto.randomUUID(),
         });
@@ -890,6 +898,12 @@ export function LiveInterviewPage() {
           const { passed, total, errors, example } = res.data.tests;
           setTestReport(`Last submission · ${passed}/${total} passed${errors ? " · " + errors + " execution errors" : ""}${example ? " · " + example : ""}`);
         }
+        if(action!=="HINT") speech.current.reset();
+        if(action==="SKIP") {
+          setDraft("");
+          setLiveTranscript("");
+        }
+        setFollowUp(!!res.data.followUp);
         setQuestionIndex(res.data.currentQuestionIndex ?? questionIndex);
         if (res.data.difficulty) setDifficulty(res.data.difficulty);
         if (res.data.dsaState) {
@@ -974,6 +988,7 @@ export function LiveInterviewPage() {
       userMeterRef.current = null;
     }
 
+    speech.current.start();
     baseDraftRef.current = draft.trim();
     finalizedRef.current = "";
     latestTranscriptRef.current = baseDraftRef.current;
@@ -1012,6 +1027,7 @@ export function LiveInterviewPage() {
           setUserVoiceActive(true);
           lastActivityAtRef.current = Date.now();
           setSilenceSeconds(0);
+          speech.current.add(payload.channel.alternatives[0].words, !!payload.is_final);
           if (payload.is_final) {
             finalizedRef.current = [finalizedRef.current, chunk].filter(Boolean).join(" ");
           }
@@ -1083,7 +1099,7 @@ export function LiveInterviewPage() {
     : "text-[#9298A8] bg-[#171A23] border-[#272B38]";
   const initLabel = meta ? meta.title : "your interview";
   const userSpeaking = listening && (userVoiceActive || userLevel > 0.06) && !aiSpeaking;
-  const wrapped = !!design?.stages.length && questionIndex>maxQuestions;
+
   const isDsa = category === "DSA" && dsaState !== null;
   const showCodeEditor = isDsa && dsaState.currentStage !== "CLARIFY_AND_APPROACH";
   const activeDsaQ = isDsa
@@ -1163,6 +1179,7 @@ export function LiveInterviewPage() {
         <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-2">
           <button className="shrink-0 rounded-lg bg-cyan-300/10 px-3 py-2 text-xs text-cyan-200 lg:hidden" onClick={()=>showBoard(!mobileBoard)}>{mobileBoard?"Transcript":"Whiteboard"}</button>
           <div className="flex gap-2 overflow-x-auto">
+          {followUp && <span className="shrink-0 rounded-full bg-cyan-300/10 px-3 py-1 text-xs text-cyan-200">Follow-up</span>}
           {design.stages.map((stage,i)=><span key={stage} aria-current={questionIndex===i+1?"step":undefined} className={cn("shrink-0 rounded-full px-3 py-1 text-xs",questionIndex===i+1?"bg-violet-500/20 text-violet-200":questionIndex>i+1?"text-teal-300":"text-slate-400")}>{i+1}. {stage}</span>)}
           {!design.stages.length&&<span className="text-sm text-cyan-200">Design discussion</span>}
           </div>
@@ -1327,7 +1344,7 @@ export function LiveInterviewPage() {
                                 <button
                                   type="button"
                                   onClick={() => void sendAction("HINT")}
-                                  disabled={sending || status !== "live"}
+                                  disabled={wrapped || sending || status !== "live"}
                                   className="inline-flex items-center gap-1 rounded-full border border-[#272B38] bg-[#171A23] px-2.5 py-1 text-[11px] text-[#F5B85C] hover:border-[#F5B85C]/50"
                                 >
                                   <Lightbulb className="size-3" />
@@ -1540,6 +1557,10 @@ export function LiveInterviewPage() {
             <Input
               value={draft}
               onChange={(e) => {
+                if(!e.target.value.trim()) {
+                  speech.current.reset();
+                  if(listening) speech.current.start();
+                }
                 setDraft(e.target.value);
                 lastActivityAtRef.current = Date.now();
                 setSilenceSeconds(0);

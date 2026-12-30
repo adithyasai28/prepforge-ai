@@ -8,9 +8,31 @@ Select one problem and optionally up to five concepts. Problems move through sco
 
 - Drag a box or circle onto the canvas or tap its toolbar button. Select the shape and type its name. Drag the shape to move it.
 - Drag the blue handle to another shape to connect it. Select a line or shape to delete it. Undo, redo and expand are available in the toolbar. Use the board and transcript switch on smaller screens.
-- Each response includes the current diagram. Submit design sends it as an answer and advances the interview. End includes the last changes even when they have not been sent earlier.
+- Each response includes the current diagram. Submit design sends it for review. A follow-up can keep the same stage open. End includes the last changes even when they have not been sent earlier.
 - Unsubmitted edits stay on this browser under the candidate and interview IDs. Submitted snapshots are stored in Message.meta and the latest board in Interview.config. Results show the final diagram. Expand Original answer in replay to see the corresponding board.
 - Limit each board to 36 nodes, 72 directed connections and 48 characters per label. The model receives a structured representation of node IDs, shape types, labels and arrows. Coordinates are for display. Labels go to the configured interview model, so keep sensitive infrastructure details out of diagrams.
+
+## Answer review
+
+The interviewer checks the latest answer against the active question. It tracks the original question, prior gaps and diagram changes during follow-ups. The review uses rules for common cases and the configured Qwen model for semantic evaluation. Without a new diagram, a model grade requires a matching excerpt from the answer. A matching excerpt checks attribution only. The model can still misjudge technical correctness.
+
+| Review | Score out of 10 | Response |
+| --- | --- | --- |
+| Off topic | 0–2 | Redirect to the question |
+| Unsupported | 0–4 | Ask for the mechanism |
+| Partial | 0–6 | Probe a missing step |
+| Explained | 7–10 | Advance or finish |
+| Clarification or unverifiable | Unscored | Request clarification or redirect |
+
+Each stage allows up to two additional attempts, including the final stage. Skip advances immediately. The review stays with the original answer in replay. A stronger follow-up can close a gap. If every assessed answer fell short and the final board has no new evidence, rubric scores are capped at the highest verified answer score.
+
+The server generates the reply before saving the answer and reply together in one transaction. A concurrent change to the interview invalidates the pending turn. Refresh to load the latest accepted pair.
+
+## Speaking flow
+
+The browser uses word timestamps from the existing speech recognizer. A pause is a gap of at least 1.5 seconds between words within one microphone session. Only segments with at least two timed words count. Rates use the combined first-to-last word durations, including internal gaps, and appear after 15 seconds. Interim recognition can revise timestamps, so estimates based on interim words are marked.
+
+Only the summary is saved with an answer. This feature stores no audio or individual word timestamps. Timing is excluded from grading. Typed answers and earlier transcripts without timing have no pause estimate.
 
 ## Tests
 

@@ -25,7 +25,8 @@ export function gradingTranscript(history: TurnMessage[]) {
       return {
         turn,
         role: m.type,
-        grade: isAnswer(m),
+        grade: isAnswer(m) && !m.review,
+        review: m.review && { verdict: m.review.verdict, score: m.review.score, missing: m.review.missing, stage: m.review.stage },
         tests: m.tests,
         text: m.message,
         diagramUpdate: changed ? diagram : undefined,
