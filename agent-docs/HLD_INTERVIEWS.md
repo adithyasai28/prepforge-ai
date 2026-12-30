@@ -12,6 +12,12 @@ Select one problem and optionally up to five concepts. Problems move through sco
 - Unsubmitted edits stay on this browser under the candidate and interview IDs. Submitted snapshots are stored in Message.meta and the latest board in Interview.config. Results show the final diagram. Expand Original answer in replay to see the corresponding board.
 - Limit each board to 36 nodes, 72 directed connections and 48 characters per label. The model receives a structured representation of node IDs, shape types, labels and arrows. Coordinates are for display. Labels go to the configured interview model, so keep sensitive infrastructure details out of diagrams.
 
+## Adaptive failures
+
+When a design interview reaches Resilience, the interviewer checks the current board and the candidate’s answers. It prioritizes a named decision and a directed connection. For example, a client connected to a cache and an earlier answer about expiration can lead to a question about popular entries expiring together. If the candidate proposes retrying, the interviewer can ask what happens when every caller retries at once.
+
+The server chooses a fault locally using component names, arrows and phrases in the transcript. It uses the current board when a candidate redraws the system. With a verbal design alone it can use a stated decision. With neither source it asks about a traffic surge. The original incident stays in the transcript through hints and reloads. The interviewer checks the impact and recovery against the same incident during follow-ups.
+
 ## Answer review
 
 The interviewer checks the latest answer against the active question. It tracks the original question, prior gaps and diagram changes during follow-ups. The review uses rules for common cases and the configured Qwen model for semantic evaluation. Without a new diagram, a model grade requires a matching excerpt from the answer. A matching excerpt checks attribution only. The model can still misjudge technical correctness.

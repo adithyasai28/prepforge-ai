@@ -43,7 +43,9 @@ const model = Bun.serve({
         {
           message: {
             content: JSON.stringify(prompts.at(-1)?.includes("Review the CURRENT ANSWER") ? {
-              verdict: "explained", score: 8, quote: "", comment: "The board shows a request path.",
+              ...(prompts.at(-1)?.includes("I retry the call") ?
+                {verdict:"partial",score:5,quote:"I retry the call"} :
+                {verdict:"explained", score:8, quote: prompts.at(-1)?.includes("TTL of 60 seconds") ? "TTL of 60 seconds" : ""}), comment: "The board shows a request path.",
               missing: [], flow: "You started with the client.", probe: "", next: "How would you estimate peak traffic?"
             } : {
               score: 8,
@@ -230,6 +232,29 @@ try {
   await page.getByText(/Follow-up/).first().waitFor();
   await page.getByText(/Which part of the question/).first().waitFor();
   await page.locator('[aria-current="step"]').filter({hasText:"Estimate"}).waitFor();
+  const skipStage = async (stage: string) => {
+    await page.getByRole("button", {name:"Skip",exact:true}).click();
+    await page.locator('[aria-current="step"]').filter({hasText:stage}).waitFor();
+  };
+  await skipStage("Architecture");
+  await page.getByPlaceholder(/Type your answer/).fill("The client reads from Cache with a TTL of 60 seconds.");
+  await page.getByText("Send",{exact:true}).click();
+  await page.locator('[aria-current="step"]').filter({hasText:"Deep dive"}).waitFor();
+  await skipStage("Resilience");
+  await page.reload();
+  await page.getByText(/from Client to Cache.*expire together/).first().waitFor();
+  await page.getByText(/You said .*TTL of 60 seconds/).first().waitFor();
+  await page.getByPlaceholder(/Type your answer/).fill("No idea");
+  await page.getByText("Send",{exact:true}).click();
+  await page.getByText(/Follow-up/).first().waitFor();
+  await page.reload();
+  await page.getByText(/expire together/).first().waitFor();
+  await page.getByPlaceholder(/Type your answer/).fill("I retry the call.");
+  await page.getByText("Send",{exact:true}).click();
+  await page.getByText(/every caller/).first().waitFor();
+  assert(prompts.at(-1)?.includes("failureScenario"));
+  await page.reload();
+  await page.getByText(/every caller/).first().waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByText("Whiteboard", { exact: true }).click();
   await page.getByLabel("Client to Cache").waitFor();
@@ -237,7 +262,7 @@ try {
   await page.getByLabel("Shape label").fill("Replica");
   await page.getByRole("button", { name: "End", exact: true }).click();
   await page.getByText("Your final design").waitFor();
-  await page.getByText(/Answer score 0\/10/).waitFor();
+  await page.getByText(/Answer score 0\/10/).first().waitFor();
   await page.getByText("Missing here").first().waitFor();
   await page.getByText("Speaking flow").waitFor();
   await page.getByText(/6.0 pauses.min.*96 words.min/).first().waitFor();
@@ -247,7 +272,7 @@ try {
   assert(prompts.at(-1)?.includes("diagramUpdate"));
   await page.getByText(/Original answer/).first().click();
   await page.locator("#replay").getByLabel("Client to Cache").waitFor();
-  console.log("HLD search, arrows, resume, hints, mobile and evaluation OK");
+  console.log("HLD search, arrows, resume, hints, adaptive incident, mobile and evaluation OK");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

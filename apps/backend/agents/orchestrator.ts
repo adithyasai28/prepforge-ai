@@ -213,6 +213,7 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
     type: m.type,
     message: m.message,
     action: m.action as TurnAction | null,
+    failureScenario: (m.meta as Pick<TurnMessage, "failureScenario"> | null)?.failureScenario,
     review: (m.meta as Pick<TurnMessage, "review"> | null)?.review,
     tests: (m.meta as Pick<TurnMessage, "tests"> | null)?.tests,
     drawing: (m.meta as Pick<TurnMessage, "drawing"> | null)?.drawing,

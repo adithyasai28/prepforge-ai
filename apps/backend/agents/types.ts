@@ -58,6 +58,7 @@ export const speechSchema = z.object({
   (s.pauses === 0 ? s.longestMs === 0 : s.longestMs >= 1500 && s.longestMs + (s.pauses-1)*1500 <= s.durationMs));
 
 export interface TurnMessage {
+  failureScenario?: boolean;
   speech?: z.infer<typeof speechSchema>;
   review?: import('./designCoach').AnswerReview;
   type: "Assistant" | "User";

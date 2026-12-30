@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { decide, reviewDesign, reconcile } from "../agents/designCoach";
+import { failureQuestion, recoveryProbe } from "../agents/failureScenario";
+import { systemDesignAgent } from "../agents/systemDesign.agent";
 import { gradingTranscript } from "../agents/answerScores";
 import {
   speechSchema,
@@ -161,4 +163,172 @@ test("speech stats are validated and excluded from evaluation", () => {
   expect(gradingTranscript([{ ...user(undefined), speech }])).not.toContain(
     "pauses",
   );
+});
+
+const design: AgentContext = {
+  ...ctx,
+  currentQuestionIndex: 4,
+  config: {
+    hld: { problem: "Twitter/X", concepts: [] },
+    drawing: {
+      nodes: ["API", "Redis", "Orders DB", "Kafka"].map((label, i) => ({
+        id: i + 1,
+        kind: "box",
+        label,
+        x: 0,
+        y: i * 80,
+      })),
+      edges: [
+        [1, 2],
+        [1, 3],
+        [3, 4],
+      ],
+    },
+  },
+};
+const said = (message: string): TurnMessage => ({
+  ...user(undefined),
+  message,
+});
+
+test("policies change the fault on a real directed edge", () => {
+  const previous = [
+    said("I set a TTL of 30 seconds on Redis."),
+    ask("Would you introduce Kafka?"),
+    { ...said("Use Kafka"), action: "HINT" as const },
+  ];
+  const expiry = failureQuestion(
+    design,
+    previous,
+    "We can estimate throughput later.",
+  );
+  expect(expiry).toContain("from API to Redis");
+  expect(expiry).toContain("TTL of 30 seconds");
+  expect(expiry).toContain("expire together");
+  expect(expiry).not.toContain("Kafka");
+  const timeout = failureQuestion(design, [], "The API retries Redis twice.");
+  expect(timeout).toContain("from API to Redis");
+  expect(timeout).toContain("retry policy");
+  expect(failureQuestion(design, [], "I set the TTL to 30 seconds.")).toContain(
+    "expire together",
+  );
+  const queue = failureQuestion(
+    design,
+    previous,
+    "I partition Kafka by customer ID.",
+  );
+  expect(queue).toContain("from Orders DB to Kafka");
+  expect(queue).toContain("one key");
+});
+
+test("current drawing wins over removed components and stale answers", () => {
+  const changed = {
+    ...design,
+    config: {
+      drawing: {
+        nodes: design.config.drawing!.nodes.filter((n) => n.id !== 2),
+        edges: [[3, 1] as [number, number]],
+      },
+    },
+  };
+  const question = failureQuestion(
+    changed,
+    [said("I use Redis as a cache.")],
+    "",
+  );
+  expect(question).not.toContain("Redis");
+  expect(question).toContain("from Orders DB to API");
+  const disconnected = failureQuestion(changed, [], "I use Kafka for events.");
+  expect(disconnected).toContain("At Kafka");
+  expect(disconnected).not.toContain("to Kafka");
+  expect(disconnected).toContain("delivered again");
+  expect(
+    failureQuestion(
+      design,
+      [said("I retry Redis twice.")],
+      "I no longer retry Redis.",
+    ),
+  ).not.toContain("retry policy");
+});
+
+test("verbal designs and empty boards avoid fabricated connections", () => {
+  expect(
+    failureQuestion(ctx, [said("I keep a standby replica in PostgreSQL.")], ""),
+  ).toContain("replication falls");
+  expect(failureQuestion(ctx, [], "")).toContain("Peak traffic");
+  expect(failureQuestion(ctx, [ask("Would you use Redis?")], "")).not.toContain(
+    "Redis",
+  );
+  expect(failureQuestion(design, [], "I write to Orders DB.")).toContain(
+    "confirmation is lost",
+  );
+});
+
+test("bounded probes keep the stage open and preserve the original incident across hints", async () => {
+  const prior = [
+    {
+      ...said("We use Cache with a TTL of 90 seconds."),
+      drawing: design.config.drawing,
+    },
+    ask("Explain this path?"),
+  ];
+  const first = await reviewDesign(design, prior, "No idea");
+  expect(first.nextQuestionIndex).toBe(4);
+  expect(first.meta.failureScenario).toBeUndefined();
+  const turn = await reviewDesign(
+    { ...design, config: { ...design.config, probes: 2 } },
+    prior,
+    "No idea",
+  );
+  expect(turn.nextQuestionIndex).toBe(5);
+  expect(turn.meta.failureScenario).toBe(true);
+  expect(turn.reply).toContain("TTL of 90 seconds");
+  const incident = { ...ask(turn.reply), failureScenario: true };
+  const follow = await reviewDesign(
+    ctx,
+    [incident, { ...ask("Consider the symptom."), action: "HINT" }],
+    "No idea",
+  );
+  expect(follow.reply).toBe(turn.reply);
+  expect(follow.nextQuestionIndex).toBe(5);
+  const finish = await reviewDesign(
+    { ...ctx, config: { probes: 2 } },
+    [incident],
+    "No idea",
+  );
+  expect(finish.nextQuestionIndex).toBe(6);
+  expect(finish.reply).toContain("End");
+});
+
+test("skip reaches resilience and theory sessions keep their concept stress test", async () => {
+  const skipped = await systemDesignAgent.generateTurn(
+    design,
+    [said("Redis has a TTL of 30 seconds.")],
+    "SKIP",
+  );
+  expect(skipped.reply).toContain("expire together");
+  expect(skipped.nextQuestionIndex).toBe(5);
+  const concept = await reviewDesign(
+    { ...design, config: { hld: { concepts: ["Caching"] }, probes: 2 } },
+    [],
+    "No idea",
+  );
+  expect(concept.meta.failureScenario).toBeUndefined();
+});
+
+test("follow-ups stress proposed mitigations and respect negative answers", () => {
+  const review = {
+    stage: 5,
+    score: 4,
+    verdict: "partial" as const,
+    comment: "Limited",
+    flow: "",
+    missing: [],
+  };
+  const probe = (text: string) => recoveryProbe("incident", text, 0, review);
+  expect(probe("Retry the call")).toContain("every caller");
+  expect(probe("Do not retry the call")).toBeUndefined();
+  expect(probe("Use a fallback")).toContain("alternate path");
+  expect(probe("Promote a standby")).toContain("thirty seconds");
+  expect(probe("Use idempotency")).toContain("two copies");
 });

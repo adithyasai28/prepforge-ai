@@ -1,3 +1,5 @@
+import { enteringResilience, failureQuestion } from "./failureScenario";
+import { getQwenModelId } from "../llm/qwen";
 import { reviewDesign, reconcile } from "./designCoach";
 import { catalog, concepts, designEvidence, stageInstruction } from "./hld";
 import { runQwenEvaluation, runQwenTurn, validateRubricWeights } from "./base";
@@ -106,18 +108,28 @@ Edges are directed pairs of component IDs. When the board is populated, refer to
 Rules:
 ${systemDesignAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
   },
-  generateTurn: (ctx, history, action, userMessage) =>
-    action === "ANSWER"
-      ? reviewDesign(ctx, history, userMessage ?? "")
-      : runQwenTurn(
-          systemDesignAgent.systemPromptBuilder(ctx) +
-            "\n" +
-            stageInstruction(ctx.config, ctx.currentQuestionIndex, action),
-          ctx,
-          history,
-          action,
-          userMessage,
-        ),
+  generateTurn: async (ctx, history, action, userMessage) => {
+    if (action === "ANSWER")
+      return reviewDesign(ctx, history, userMessage ?? "");
+    if (action === "SKIP" && enteringResilience(ctx)) {
+      return {
+        reply: failureQuestion(ctx, history, ""),
+        modelName: getQwenModelId(),
+        nextQuestionIndex: ctx.currentQuestionIndex + 1,
+        nextDifficulty: ctx.difficulty,
+        meta: { category: ctx.category, action, failureScenario: true },
+      };
+    }
+    return runQwenTurn(
+      systemDesignAgent.systemPromptBuilder(ctx) +
+        "\n" +
+        stageInstruction(ctx.config, ctx.currentQuestionIndex, action),
+      ctx,
+      history,
+      action,
+      userMessage,
+    );
+  },
   evaluate: async (ctx, history) =>
     reconcile(
       await runQwenEvaluation(
