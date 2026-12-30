@@ -1,3 +1,4 @@
+import { encoderAvailable,indexEvidence } from "./neural";
 import { prisma } from "../db";
 import { eventBus } from "../infra/eventBus";
 import { isAnswer } from "../agents/answerScores";
@@ -263,6 +264,7 @@ export async function initializeIntelligenceEngine(): Promise<void> {
         `event:interview_completed:${payload.interviewId}`
       );
       if (event.status !== "COMPLETED") throw new Error("Incomplete intelligence event");
+      if(await encoderAvailable())await indexEvidence(payload.interviewId);
       return event;
     }
   );

@@ -480,3 +480,11 @@ python3 ml/datasets/validate_dataset.py ml/datasets/v1
 - **No browser-exposed AI keys.** Deepgram TTS/STT, OpenRouter, and Gemini calls are all proxied through `apps/backend`.
 - **Per-user data isolation.** Every interview, resume, skill profile, recommendation, and vector search query enforces `userId === req.user.id`.
 - If you ever paste an API key into a log or chat while debugging, rotate it before going public.
+
+### Local hybrid retrieval
+
+Install pgvector on the PostgreSQL server matching your server major version before deploying migrations. The local verification used PostgreSQL 16 and pgvector 0.8.1. The database migration enables the extension, so use a role with extension privileges or have the administrator enable it first.
+
+Run `sh ml/setup-encoder.sh` from the repository root with Python 3.11 and curl. This downloads the pinned Xenova all-MiniLM-L6-v2 tokenizer and quantized ONNX model into an ignored virtual environment. From apps/backend run `bunx prisma migrate deploy`, `bunx prisma generate`, and `bun intelligence/neural.ts` to index existing answers. Restart the backend. Repeat the indexing command after installing the model on an existing deployment.
+
+The local worker embeds new interview evidence in batches. Retrieval filters by account and optional category, combines cosine similarity and PostgreSQL full-text rank, and deduplicates questions. Full-text search remains available while vectors are pending or the encoder is offline. Each uncached query starts a local process. Measure process startup and search latency on your hardware before scaling.

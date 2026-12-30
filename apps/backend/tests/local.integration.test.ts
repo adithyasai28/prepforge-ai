@@ -14,7 +14,7 @@ const enabled = process.env.LOCAL_INTEGRATION === "1" &&
 const integration = enabled ? test : test.skip;
 
 async function until(condition: () => Promise<boolean>) {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 180; i++) {
     if (await condition()) return;
     await Bun.sleep(40);
   }
@@ -97,6 +97,11 @@ integration("real sessions, redaction, atomic replay, evidence and cache revisio
     }));
     const rows = await prisma.skillEvidence.findMany({ where: { userId: id }, orderBy: { answer: "asc" } });
     expect(rows.map(row => row.score)).toEqual([3, null]);
+    const {encoderAvailable}=await import("../intelligence/neural");
+    if(await encoderAvailable()){
+      const vectors=await prisma.$queryRaw<{dim:number}[]>`SELECT vector_dims("neuralVector") AS dim FROM "SkillEvidence" WHERE "userId"=${id}`;
+      expect(vectors.map(r=>r.dim)).toEqual([384,384]);
+    }
     expect((await api("/progress",false)).status).toBe(401);
     const requests=await Promise.all([api("/progress"),api("/progress")]);
     for(const response of requests){
@@ -337,3 +342,25 @@ integration(
     }
   },
 );
+
+integration("hybrid search combines exact matches with local semantic recall and enforces ownership",async()=>{
+ const {encoderAvailable,indexEvidence}=await import("../intelligence/neural");
+ const {retrieveCandidateRagContext}=await import("../intelligence/rag");
+ const id=crypto.randomUUID();
+ await prisma.user.create({data:{id,username:id,email:id+"@example.test",passwordHash:"unused"}});
+ try{
+   await prisma.skillEvidence.createMany({data:["How do you keep a service running when a server crashes?","Explain binary tree traversal","Describe the XQ42 circuit breaker"].map(question=>({
+     question,answer:"Example",userId:id,interviewId:id,competency:"SYSTEM_DESIGN",category:"SYSTEM_DESIGN",outcome:"DEVELOPING",score:6
+   }))});
+   const neural=await encoderAvailable();
+   if(neural)expect(await indexEvidence(id)).toBe(3);
+   const search=(queryText:string,userId=id)=>retrieveCandidateRagContext({userId,queryText});
+   expect((await search("XQ42")).items[0]?.signals.keyword).toBeGreaterThan(0);
+   if(neural){
+     const hit=(await search("maintaining uptime during machine failures")).items[0];
+     expect(hit?.question).toContain("server crashes");
+     expect(hit?.signals.semantic).toBeGreaterThan(0.32);
+   }
+   expect((await retrieveCandidateRagContext({userId:id,category:"DSA",queryText:"XQ42"})).items).toEqual([]);
+ }finally{await prisma.user.delete({where:{id}})}
+},20000);

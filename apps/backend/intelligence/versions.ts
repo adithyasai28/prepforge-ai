@@ -4,6 +4,7 @@
  * and never silently mix incompatible embedding versions.
  */
 export const VERSION_REGISTRY = {
+  neuralModel: "minilm-l6-v2-q8-751bff3-v1",
   embeddingModel: "local-hash-ngram-v1",
   embeddingDimensions: 256,
   rubricVersion: "rubric-v2.0",

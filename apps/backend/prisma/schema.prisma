@@ -233,6 +233,8 @@ model SkillEvidence {
   strengths             Json?
   missingConcepts       Json?
   improvements          Json?
+  neuralVector Unsupported("vector(384)")?
+  neuralVersion String?
   embedding             Json?
   embeddingModelVersion String?
   llmModelVersion       String?
