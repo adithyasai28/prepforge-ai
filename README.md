@@ -1,5 +1,7 @@
 # PrepForge AI — Multi-Agent AI Interview Preparation Platform
 
+Start with the [interview handbook](agent-docs/PREPFORGE_INTERVIEW_GUIDE.md) or [download the printable PDF](agent-docs/PrepForge-Interview-Guide.pdf). It follows a candidate from registration to skill-specific retesting, with worked examples, database diagrams and interview questions. The [LaTeX résumé entry](agent-docs/PrepForge-Resume.tex) fits two bullets.
+
 [Local workers, cache coherence, admin setup and JavaScript grading](agent-docs/LOCAL_SYSTEM_DESIGN.md)
 
 PrepForge is a voice and text interview coach for GitHub projects, coding, CS fundamentals, system design, résumés and HR. It saves answers, code and feedback in PostgreSQL. Later sessions can revisit weak skills and ask about failures in a candidate’s design.
@@ -32,8 +34,8 @@ PrepForge AI simulates real software engineering interviews through **6 isolated
 
 | # | Card / Category | Engine | What It Does |
 |---|---|---|---|
-| 1 | **GitHub Project Interview** | OpenRouter (`openai/gpt-4o-mini`) + Gemini (`gemini-3.5-flash`) | Scrapes your real GitHub repositories and probes architecture, tech tradeoffs, debugging, and scaling. |
-| 2 | **DSA Interview** | Qwen 2.5 (OpenRouter API or local MLX) + PostgreSQL Bank | Selects **2 real DB questions from 2 different chosen topics** and guides you through: *Clarify & Approach → Code Editor → Walkthrough → Edge Cases → Time & Space Complexity*. |
+| 1 | **GitHub Project Interview** | OpenRouter (`openai/gpt-4o-mini`) + Gemini (`gemini-3.5-flash`) | Uses public repository names, descriptions and star counts to ask about decisions, trade-offs and ownership. |
+| 2 | **DSA Interview** | Qwen 2.5 (OpenRouter API or local MLX) + PostgreSQL Bank | Selects **two distinct questions, preferring different selected topics when available** and guides you through: *Clarify & Approach → Code Editor → Walkthrough → Edge Cases → Time & Space Complexity*. |
 | 3 | **CS Fundamentals** | Qwen 2.5 | Progressive conceptual rounds across **OOP, Operating Systems, DBMS, and Computer Networks**. |
 | 4 | **HLD System Design** | Qwen 2.5 | Distributed architecture, capacity estimation, caching, sharding, queues, reliability, and tradeoffs calibrated to your seniority. |
 | 5 | **Resume-Based Interview** | Qwen 2.5 + PDF Parser | Extracts skills, projects, experience, and flags vague/unquantified claims from uploaded PDF resumes. Never invents unverified experience. |
@@ -44,7 +46,7 @@ PrepForge AI simulates real software engineering interviews through **6 isolated
 - **Automatic Seniority Calibration (`SKILL.md`):** No manual *Beginner / Intermediate / Advanced* dropdowns — every agent dynamically calibrates question rigor and rubric grading from your `experienceYears`.
 - **Natural Voice Interaction:** High-clarity **Deepgram Aura-2 TTS** (`aura-2-thalia-en`) for interviewer speech and **Deepgram Nova-3 STT** (`nova-3`) live microphone transcription via a backend WebSocket proxy (keeps API keys strictly server-side).
 - **Persistent History & Crash Recovery:** Every message, code submission, stage transition, and evaluation is persisted in PostgreSQL. Refreshing the browser restores your exact session without duplicating questions.
-- **Candidate Intelligence Engine (`/intelligence`):** Non-blocking background job queue, decoupled `InterviewCompleted` event bus, bounded LRU+TTL caches, idempotency, dead-letter handling, local cosine vector store, RAG context injection, semantic search, and explainable practice recommendations.
+- **Performance Insights** — Inspect the original question, compare assisted and independent attempts, open a targeted drill and review recent progress by skill. Retrieval uses PostgreSQL full-text search and optional local MiniLM embeddings.
 - **Complete Dark Developer UI:** Linear-inspired dark theme (`#08090D` / `#101218` / `#8B7CFF` / `#43D9E8`) with **Inter** & **JetBrains Mono**.
 
 ---
@@ -275,7 +277,7 @@ erDiagram
 
 ## 6. Self-Built Candidate Intelligence Engine
 
-Built in pure TypeScript with **zero paid infrastructure** (no Redis, no Kafka, no Pinecone):
+PostgreSQL persists jobs and evidence. A process-local heap orders ready jobs and bounded caches speed up repeat reads. Provider usage and hosting costs depend on configuration.
 
 | Component | File | Data Structure / Algorithm |
 |---|---|---|
@@ -459,7 +461,7 @@ The hosted app uses a single Render web service, `prepforge-ai`, and a dedicated
 ## 12. Testing & Verification
 
 ```bash
-# Backend unit tests (BinaryHeap, LruTtlCache, Embeddings, VectorStore, Recommender)
+# Backend checks. Run integration tests in a seeded disposable database.
 (cd apps/backend && bun test)
 
 # Backend TypeScript check
@@ -470,6 +472,16 @@ python3 ml/datasets/validate_dataset.py ml/datasets/v1
 ```
 
 ---
+
+### Live interview regression
+
+The opt-in [provider check](apps/backend/tests/live-provider.ts) uses real model calls and can incur charges. Run it from `apps/backend` after generating Prisma, deploying migrations and seeding the question bank in an isolated local database. Set `DATABASE_URL` to the loopback database `prepforge_test` and clear `DIRECT_URL` before migrating. Keep provider keys in the ignored backend environment file.
+
+```sh
+ALLOW_LIVE_INTERVIEWS=yes bun tests/live-provider.ts
+```
+
+The check creates synthetic accounts, replays message IDs, resumes an open question, checks the coding stage, completes a design session and compares a later capacity drill with a fresh account. The Chrome test uses a controlled model and simulated recognizer data. Run that separately for repeatable UI checks.
 
 ## 13. Security & Open-Source Notes
 
