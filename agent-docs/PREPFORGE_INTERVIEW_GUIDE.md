@@ -1,15 +1,5 @@
 # PrepForge AI interview handbook
 
-Use the [PDF edition](PrepForge-Interview-Guide.pdf) for offline review or keep this Markdown open beside the source. From section 3 onward, short backend paths are relative to `apps/backend`. The PDF footer shows the chapter number.
-
-Start with the [beginner’s dictionary](#a-beginners-dictionary) and [source tour](#the-questions-id-ask-a-new-contributor) when studying from scratch.
-
-**Choose a starting point**
-
-- **First day** — Read sections 01–06, then trace a session with the network tab open.
-- **Technical round** — Rehearse sections 07–15 using the worked URL shortener and worker-crash examples.
-- **Ten minutes left** — Review sections 01, 18 and 22. Practise answering the questions in sections 20 and 21 aloud.
-
 - 01 · [A two-minute interview review](#a-two-minute-interview-review)
 - 02 · [Start with one candidate](#start-with-one-candidate)
 - 03 · [How the pieces fit together](#how-the-pieces-fit-together)
