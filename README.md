@@ -1,9 +1,5 @@
 # PrepForge AI — Multi-Agent AI Interview Preparation Platform
 
-Start with the [interview handbook](agent-docs/PREPFORGE_INTERVIEW_GUIDE.md) or [download the printable PDF](agent-docs/PrepForge-Interview-Guide.pdf). It follows a candidate from registration to skill-specific retesting, with worked examples, database diagrams and interview questions. The [LaTeX résumé entry](agent-docs/PrepForge-Resume.tex) fits two bullets.
-
-[Local workers, cache coherence, admin setup and JavaScript grading](agent-docs/LOCAL_SYSTEM_DESIGN.md)
-
 PrepForge is a voice and text interview coach for GitHub projects, coding, CS fundamentals, system design, résumés and HR. It saves answers, code and feedback in PostgreSQL. Later sessions can revisit weak skills and ask about failures in a candidate’s design.
 
 The hosted app runs on **Render** with **Neon PostgreSQL** and **Prisma 7**. Deepgram handles speech. OpenRouter and optional local Qwen handle interview turns. The GitHub path also uses Gemini. Background jobs, caching and optional MiniLM inference run locally in the application environment.
