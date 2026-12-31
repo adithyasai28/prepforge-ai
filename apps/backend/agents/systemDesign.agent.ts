@@ -2,6 +2,7 @@ import { enteringResilience, failureQuestion } from "./failureScenario";
 import { getQwenModelId } from "../llm/qwen";
 import { reviewDesign, reconcile } from "./designCoach";
 import { catalog, concepts, designEvidence, stageInstruction } from "./hld";
+import { adaptiveDive } from "../intelligence/adaptive";
 import { runQwenEvaluation, runQwenTurn, validateRubricWeights } from "./base";
 import type { AgentDefinition, EvaluationDimension } from "./types";
 
@@ -118,6 +119,16 @@ ${systemDesignAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
         nextQuestionIndex: ctx.currentQuestionIndex + 1,
         nextDifficulty: ctx.difficulty,
         meta: { category: ctx.category, action, failureScenario: true },
+      };
+    }
+    if (action==="SKIP") {
+      const drill=adaptiveDive(ctx,history);
+      if(drill) return {
+        reply:drill.question,
+        modelName:getQwenModelId(),
+        nextQuestionIndex:ctx.currentQuestionIndex+1,
+        nextDifficulty:ctx.difficulty,
+        meta:{category:ctx.category,action,targetSkill:drill.skill}
       };
     }
     return runQwenTurn(

@@ -1,4 +1,5 @@
-import { callQwenChat } from "../llm/qwen";
+import { parseTurn, probePolicy } from "./followUp";
+import { callQwenChat, getQwenModelId } from "../llm/qwen";
 import { computeWeightedScore, buildQwenMessages, runQwenEvaluation, validateRubricWeights } from "./base";
 import type {
   AgentContext,
@@ -164,7 +165,8 @@ ${dsaAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
       difficulty: "medium",
     };
 
-    const instruction = [
+    const assessApproach = action === "ANSWER" && curStage === "CLARIFY_AND_APPROACH";
+    const instruction = assessApproach ? "Assess the approach for " + activeQ.title + " only. Never explain an algorithm, disclose missing steps or write code. " + probePolicy(ctx,action) : [
       transitionNote,
       getStageInstruction(
         nextStage,
@@ -182,25 +184,43 @@ ${dsaAgent.guardrails.map((g) => `- ${g}`).join("\n")}`;
     const systemPrompt = `${dsaAgent.systemPromptBuilder(ctx)}\n\n## Crucial Seniority Policy (SKILL.md)\n${ctx.skillPolicy}${ragSection}`;
     const messages = buildQwenMessages(systemPrompt, history, instruction, userMessage);
 
-    const { content, model } = await callQwenChat(messages, {
-      temperature: 0.35,
-      maxTokens: 450,
-    });
+    const {content, model} = assessApproach && (ctx.config.probes??0)>=2
+      ? {content:"[CODE]",model:getQwenModelId()}
+      : await callQwenChat(messages,{temperature:0.35,maxTokens:450});
 
+    const decision = parseTurn(content, ctx, action);
+    // Accept a plain editor invitation when a provider ignores the control tag.
+    // Keep all model-generated implementation details out of the transition.
+    const ready = /^\s*\[CODE\]\s*$/i.test(content) ||
+      (!content.includes("?") && /\b(?:implement|submit your code|start coding|write your solution)\b/i.test(content) &&
+        !/\b(?:excellent|great|good|fantastic|try using|you could|you should)\b/i.test(content));
+    const followUp = assessApproach && (ctx.config.probes ?? 0) < 2 && !ready;
+    const stage = followUp ? curStage : nextStage;
+    let reply = decision.reply;
+    if (assessApproach) {
+      if (!followUp) {
+        reply = "Please implement your approach in the editor and submit your code when ready.";
+      } else if (!decision.followUp) {
+        reply = ctx.config.probes
+          ? "How would your approach handle one concrete input from start to finish?"
+          : "What information do you need at each step, and how would you use it?";
+      }
+    }
     return {
-      reply: content,
+      reply,
       modelName: model,
       nextQuestionIndex: nextIdx + 1,
       nextDifficulty: ctx.difficulty,
       nextDsaQuestionIndex: nextIdx,
-      nextDsaStage: nextStage,
+      nextDsaStage: stage,
       meta: {
         category: "DSA",
         action,
         questionId: activeQ.id,
         questionTitle: activeQ.title,
         questionTopic: activeQ.topic,
-        stage: nextStage,
+        stage,
+        followUp,
         dsaQuestionIndex: nextIdx,
         seniorityTitle: ctx.seniorityTitle,
       },

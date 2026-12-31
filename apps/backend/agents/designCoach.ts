@@ -25,7 +25,7 @@ const judgement = z.object({
     "clarification",
   ]),
   score: z.number().min(0).max(10),
-  quote: z.string().max(240),
+  quote: z.string().max(600),
   comment: z.string().trim().min(1).max(320),
   missing: z.array(z.string().trim().min(1).max(150)).max(3),
   flow: z.string().trim().max(250),
@@ -43,8 +43,8 @@ const guide = `Review the CURRENT ANSWER against the specific question asked. Tr
 First identify the exact thing requested in asked. Judge whether the answer addresses it and provides the mechanism, assumption or trade-off requested. For failureScenario, check the stated fault against the actual path, the impact and the proposed recovery. Grade the trade-off at the candidate’s level. Accept valid alternatives. A hypothetical fault is interviewer context, never candidate evidence. For follow-ups also check which gaps from the original stage are still open. Separate relevance from technical depth. Ignore praise, hints and facts supplied by the interviewer. An old drawing is not new evidence. Credit a new relevant diagram or concise, precise answer. Use earlier replies only to interpret the current explanation. Never grade from backgroundForNextQuestionOnly. For an explanation, a quote that merely names the technology is insufficient. Keep the probe grounded in the same failureScenario when present. Use probe to ask about the first missing step. Ask how it works before asking about trade-offs.
 Classify off_topic (0–2) when the reply answers a different question, unsupported (0–4) when it only names a tool or strategy without explaining the requested mechanism, partial (0–6) for relevant but incomplete or mistaken reasoning, explained (7–10) for a supported, technically sound answer to the actual request. A meta request or genuine clarification is clarification, never an achievement. Do not penalize accent, grammar, fillers or timing.
 Return one JSON object. Required fields:
-verdict, score (number), quote (verbatim candidate excerpt containing the relevant reasoning, or empty for diagram-only), comment (specific reason for the grade), missing (array of up to three unanswered aspects, empty if none), flow (one concrete observation about logical order and how to improve it, e.g. state the decision before the example), probe (one short open question that elicits the missing reasoning without giving a solution), next (one question for the NEXT stage if advancement is needed).
-Each question should be a single sentence. No praise, instruction, solution, example answer, tool suggestions, wrap-up or answers embedded in questions. No markdown. Never assume that a technique guarantees balance or correctness.`;
+verdict, score (number), quote (copy 5 to 15 consecutive words exactly, a verbatim candidate excerpt containing the relevant reasoning, or empty for diagram-only), comment (specific reason for the grade), missing (array of up to three unanswered aspects, empty if none), flow (one concrete observation about logical order and how to improve it, e.g. state the decision before the example), probe (one short open question that elicits the missing reasoning without giving a solution), next (one question for the NEXT stage if advancement is needed).
+Use the field next only for nextStage even when the current answer is incomplete. Never repeat asked or original in next. Each question should be a single sentence. No praise, instruction, solution, example answer, tool suggestions, wrap-up or answers embedded in questions. No markdown. Never assume that a technique guarantees balance or correctness.`;
 
 const unsafe =
   /\b(great|good (?:job|choice|overview)|excellent|fantastic|perfect|awesome|well done|you should|you could|consider using|for example|such as|what about using|why not|have you tried|by using|how about|wrap up|click end|correct answer)\b/i;
@@ -236,10 +236,10 @@ export function decide(
         : verdict === "unsupported"
           ? "I need a little more detail on the mechanism. "
           : "";
-    const probe = question(
-      verdict === "unverified" ? "" : (data?.probe ?? ""),
-      fallback,
-    );
+    const named = verdict === "unsupported" && answer.match(/\b(?:consistent hashing|round[ -]robin|least connections)\b/i)?.[0];
+    const probe = named
+      ? "How would " + named + " route one incoming request to a particular instance in your design?"
+      : question(verdict === "unverified" ? "" : (data?.probe ?? ""), fallback);
     reply = intro + (ctx.config.lastProbe?.endsWith(probe) ? fallback : probe);
   } else if (finished) {
     reply =
@@ -249,7 +249,7 @@ export function decide(
       "Select End when you’re ready for feedback.";
   } else {
     reply = question(
-      verdict === "unverified" ? "" : (data?.next ?? ""),
+      verdict === "unverified" || probes >= 2 ? "" : (data?.next ?? ""),
       nextPrompt(ctx),
     );
   }
@@ -289,6 +289,13 @@ function adaptTurn(
   answer: string,
   turn: AgentTurnResult,
 ) {
+  // An exhausted probe budget should advance even when the model repeats
+  // the first prompt. Keep diagram-specific deep dives and incidents below.
+  const previousQuestions = history.filter(m=>m.type==="Assistant").map(m=>m.message);
+  if (!turn.meta.followUp && turn.nextQuestionIndex <= ctx.maxQuestions &&
+      previousQuestions.some(q=>q.endsWith(turn.reply))) {
+    turn.reply = nextPrompt(ctx);
+  }
   if (turn.meta.followUp) {
     const incident = history.findLast((m) => m.failureScenario);
     if (incident && turn.review && turn.review.verdict !== "clarification") {
@@ -387,7 +394,7 @@ export async function reviewDesign(
       { role: "system", content: guide },
       { role: "user", content: JSON.stringify(input) },
     ],
-    { temperature: 0.1, maxTokens: 550 },
+    { temperature: 0.1, maxTokens: 850 },
   );
   let raw: unknown;
   try {
@@ -395,12 +402,20 @@ export async function reviewDesign(
   } catch {
     /* Fail closed: ask for clarification and withhold a grade. */
   }
-  return adaptTurn(
-    ctx,
-    history,
-    answer,
-    decide(ctx, answer, raw, newDiagram, model),
-  );
+  let turn = decide(ctx, answer, raw, newDiagram, model);
+  if (turn.review?.verdict === "unverified") {
+    // One repair attempt. A failed repair still leaves the turn ungraded.
+    try {
+      const retry = await callQwenChat([
+        { role: "system", content: guide + " The last response could not be validated. Return compact JSON. Copy a short exact substring of answer into quote, preserving punctuation. Use at most 3 missing items." },
+        { role: "user", content: JSON.stringify(input) },
+      ], { temperature: 0, maxTokens: 850 });
+      turn = decide(ctx, answer, extractJsonObject(retry.content), newDiagram, retry.model);
+    } catch {
+      // Keep the original unverified review if the provider is unavailable.
+    }
+  }
+  return adaptTurn(ctx, history, answer, turn);
 }
 
 export function reconcile(

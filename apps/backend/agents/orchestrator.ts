@@ -141,7 +141,7 @@ export async function createInterviewSession(params: {
   };
 }
 
-async function loadScopedContext(interviewId: string, ownerUserId?: string) {
+async function loadScopedContext(interviewId: string, ownerUserId?: string, drawing?: Drawing) {
   const interview = await prisma.interview.findFirst({
     where: {
       id: interviewId,
@@ -164,13 +164,19 @@ async function loadScopedContext(interviewId: string, ownerUserId?: string) {
   const seniority = deriveSeniorityFromExperience(experienceYears);
   const skillPolicy = loadSkillPolicy();
 
+  if (drawing && interview.category === "SYSTEM_DESIGN") config.drawing = drawing;
+
   // Retrieve concise personalized RAG evidence for authenticated candidates
   let ragContext = "";
   if (interview.userId) {
     const querySeed = [
-      interview.category,
+      // Category is already a SQL filter. Include the active problem and board
+      // in the search, including diagram updates from the current request.
       ...(config.topics ?? []),
+      ...(config.drawing?.nodes.map(node=>node.label) ?? []),
       ...(config.subjects ?? []),
+      config.focus,
+      config.dsaQuestions?.[config.dsaQuestionIndex ?? 0]?.title,
       interview.conversations[interview.conversations.length - 1]?.message || "",
     ]
       .filter(Boolean)
@@ -339,15 +345,14 @@ export async function handleInterviewTurn(params: {
   clientTurnId?: string;
 }) {
   const { interviewId, ownerUserId, action, message, code, clientTurnId } = params;
-  const { interview, agent, ctx, history } = await loadScopedContext(interviewId, ownerUserId);
-  const config = (interview.config ?? {}) as InterviewConfig;
+  const { interview, agent, ctx, history } = await loadScopedContext(interviewId, ownerUserId, params.drawing);
+  const config = ctx.config;
 
   if (interview.status === "Evaluating") throw new OrchestratorError(409, "Evaluation in progress.");
   if (interview.status === "Done") {
     throw new OrchestratorError(409, "This interview has already been completed.");
   }
 
-  if (params.drawing && interview.category === "SYSTEM_DESIGN") config.drawing = params.drawing;
 
   const trimmedMsg = message?.trim() || "";
   const trimmedCode = code?.trim() || "";
@@ -419,7 +424,7 @@ export async function handleInterviewTurn(params: {
     : displayUserMsg;
   const turn = await agent.generateTurn(ctx, history, action, agentInput);
 
-  if (ctx.category === "SYSTEM_DESIGN" && action !== "HINT") {
+  if (action !== "HINT") {
     if (turn.meta.followUp) {
       config.probes = (config.probes ?? 0) + 1;
       config.lastProbe = turn.reply;

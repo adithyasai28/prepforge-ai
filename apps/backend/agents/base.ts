@@ -1,3 +1,4 @@
+import { parseTurn, probePolicy } from "./followUp";
 import { designEvidence } from "./hld";
 import { answerInstructions, gradingTranscript, readAnswerScores } from "./answerScores";
 import { callQwenChat, type QwenMessage } from "../llm/qwen";
@@ -136,22 +137,23 @@ ${ctx.skillPolicy}${ragSection}`;
   const instruction = ctx.category === "SYSTEM_DESIGN" && ctx.currentQuestionIndex >= ctx.maxQuestions && action === "SKIP"
     ? "Wrap up the interview and invite the candidate to click End."
     : buildActionInstruction(action, ctx);
-  const messages = buildQwenMessages(calibratedSystemPrompt, history, instruction, userMessage);
+  const messages = buildQwenMessages([calibratedSystemPrompt,probePolicy(ctx,action)].filter(Boolean).join("\n"), history, instruction, userMessage);
   const { content, model } = await callQwenChat(messages, {
     temperature: 0.4,
     maxTokens: 340,
   });
 
-  const increment = action === "START" || action === "SKIP" || action === "ANSWER" ? 1 : 0;
+  const {reply,followUp,increment}=parseTurn(content,ctx,action);
 
   return {
-    reply: content,
+    reply,
     modelName: model,
     nextQuestionIndex: ctx.currentQuestionIndex + increment,
     nextDifficulty: ctx.difficulty,
     meta: {
       category: ctx.category,
       action,
+      followUp,
       hinted: action === "HINT",
       difficulty: ctx.difficulty,
       seniorityTitle: ctx.seniorityTitle,
@@ -230,6 +232,5 @@ ${transcript || "(No conversation recorded)"}`;
     topicsToRevise: coerceStringArray(parsed.topicsToRevise),
     recommendedDifficulty: coerceDifficulty(parsed.recommendedDifficulty, ctx.difficulty),
     modelName: model,
-    modelVersion: "lora-v1",
   };
 }

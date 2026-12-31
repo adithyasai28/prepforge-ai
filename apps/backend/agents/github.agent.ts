@@ -1,4 +1,4 @@
-import { guidance } from "../intelligence/adaptive";
+import { parseTurn, probePolicy } from "./followUp";
 import { generateInterviewReply } from "../sideband";
 import { calculateResult } from "../result";
 import type { AgentDefinition, EvaluationDimension } from "./types";
@@ -44,19 +44,19 @@ export const githubAgent: AgentDefinition = {
           ? `[Candidate Seniority: ${ctx.seniorityTitle}, ${ctx.experienceYears} yrs — ${ctx.seniorityGuidance}]\nI'd like to skip this question and move to another question about my GitHub projects.`
           : `[Candidate Seniority: ${ctx.seniorityTitle}, ${ctx.experienceYears} yrs — ${ctx.seniorityGuidance}]\n${userMessage || "Start the interview with your first question calibrated to my seniority level."}`;
 
-    const reply = await generateInterviewReply(
+    const raw = await generateInterviewReply(
       ctx.githubMetadata ?? {},
       history.map((h) => ({ type: h.type, message: h.message })),
-      [promptMsg,guidance(ctx.config)].filter(Boolean).join("\n")
+      [promptMsg,ctx.ragContext,probePolicy(ctx,action)].filter(Boolean).join("\n")
     );
 
-    const increment = action === "HINT" ? 0 : 1;
+    const {reply,followUp,increment}=parseTurn(raw,ctx,action);
     return {
       reply,
       modelName: process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini",
       nextQuestionIndex: ctx.currentQuestionIndex + increment,
       nextDifficulty: ctx.difficulty,
-      meta: { category: "GITHUB", action, provider: "openrouter" },
+      meta: { category: "GITHUB", action, followUp, provider: "openrouter" },
     };
   },
   evaluate: async (ctx, history) => {
