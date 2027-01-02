@@ -493,3 +493,7 @@ Install pgvector on the PostgreSQL server matching your server major version bef
 Run `sh ml/setup-encoder.sh` from the repository root with Python 3.11 and curl. This downloads the pinned Xenova all-MiniLM-L6-v2 tokenizer and quantized ONNX model into an ignored virtual environment. From apps/backend run `bunx prisma migrate deploy`, `bunx prisma generate`, and `bun intelligence/neural.ts` to index existing answers. Restart the backend. Repeat the indexing command after installing the model on an existing deployment.
 
 The local worker embeds new interview evidence in batches. Retrieval filters by account and optional category, combines cosine similarity and PostgreSQL full-text rank, and deduplicates questions. Full-text search remains available while vectors are pending or the encoder is offline. Each uncached query starts a local process. Measure process startup and search latency on your hardware before scaling.
+
+## 14. License
+
+PrepForge AI is licensed under the [MIT License](LICENSE).
